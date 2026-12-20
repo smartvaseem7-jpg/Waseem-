@@ -1,0 +1,32 @@
+name: Deploy WASEEM AI function
+on:
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout test branch
+        uses: actions/checkout@v4
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Firebase CLI
+        run: npm install -g firebase-tools
+      - name: Store Gemini and admin secrets in Firebase
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          WASEEM_ADMIN_EMAILS: ${{ secrets.WASEEM_ADMIN_EMAILS }}
+        run: |
+          test -n "$GEMINI_API_KEY"
+          test -n "$WASEEM_ADMIN_EMAILS"
+          printf '%s' "$GEMINI_API_KEY" > "$RUNNER_TEMP/gemini_key"
+          printf '%s' "$WASEEM_ADMIN_EMAILS" > "$RUNNER_TEMP/admin_emails"
+          firebase functions:secrets:set GEMINI_API_KEY --project wm-point-e9196 --data-file "$RUNNER_TEMP/gemini_key"
+          firebase functions:secrets:set ADMIN_EMAILS --project wm-point-e9196 --data-file "$RUNNER_TEMP/admin_emails"
+      - name: Deploy only WASEEM AI callable
+        run: firebase deploy --only functions:waseemAsk --project wm-point-e9196 --non-interactive
