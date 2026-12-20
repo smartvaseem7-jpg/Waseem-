@@ -2,7 +2,7 @@ const { initializeApp, getApps, cert } = require("firebase-admin/app");
 const { getAuth } = require("firebase-admin/auth");
 const { getFirestore } = require("firebase-admin/firestore");
 
-const ALLOWED_ORIGIN = "https://smartvaseem7-jpg.github.io";
+const ALLOWED_ORIGINS = ["https://smartvaseem7-jpg.github.io", "https://waseem-ai-test.vercel.app"];
 const COLLECTIONS = [
   "machineTeam","machineTeamSupplierHistory","machineTeamSuppliers",
   "dryerBatches","dryerPeriods","dryerTeam","dryerWeight","dryerWorkerNames",
@@ -37,11 +37,12 @@ function safeValue(value) {
 }
 
 module.exports = async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", ALLOWED_ORIGIN);
+  const origin = req.headers.origin || "";
+  if (ALLOWED_ORIGINS.includes(origin)) res.setHeader("Access-Control-Allow-Origin", origin);
   res.setHeader("Vary", "Origin");
   res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-  if (req.headers.origin && req.headers.origin !== ALLOWED_ORIGIN) {
+  if (origin && !ALLOWED_ORIGINS.includes(origin)) {
     return res.status(403).json({ error: "Origin not allowed." });
   }
   if (req.method === "OPTIONS") return res.status(204).end();
