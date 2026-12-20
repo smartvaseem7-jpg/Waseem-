@@ -75,7 +75,35 @@ module.exports = async function handler(req, res) {
     if (!question) return res.status(400).json({ error: "Please enter a question." });
 
     const snapshot = {};
+    const today = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Colombo", year: "numeric", month: "2-digit", day: "2-digit"
+    }).format(new Date());
+
+    // Machine Team daily entries are stored in a document whose ID is YYYY-MM-DD.
+    // Read the exact Sri Lanka calendar-day document instead of an arbitrary 12-doc sample.
+    try {
+      const todayDoc = await db.collection("machineTeam").doc(today).get();
+      snapshot.machineTeam = todayDoc.exists
+        ? [{ id: todayDoc.id, ...safeValue(todayDoc.data()) }]
+        : [];
+      snapshot.machineTeamTodayStatus = todayDoc.exists ? "loaded" : "no document for today";
+    } catch {
+      snapshot.machineTeam = { unavailable: true };
+      snapshot.machineTeamTodayStatus = "unavailable";
+    }
+
+    // The current active-supplier balances are stored separately in one document.
+    try {
+      const activeDoc = await db.collection("machineTeamSuppliers").doc("current").get();
+      snapshot.machineTeamSuppliersCurrent = activeDoc.exists
+        ? { id: activeDoc.id, ...safeValue(activeDoc.data()) }
+        : null;
+    } catch {
+      snapshot.machineTeamSuppliersCurrent = { unavailable: true };
+    }
+
     for (const name of COLLECTIONS) {
+      if (name === "machineTeam" || name === "machineTeamSuppliers") continue;
       try {
         const result = await db.collection(name).limit(12).get();
         snapshot[name] = result.docs.map(doc => ({ id: doc.id, ...safeValue(doc.data()) }));
@@ -88,12 +116,13 @@ module.exports = async function handler(req, res) {
       "You are WASEEM AI, a careful assistant for SHAM COCO business records.",
       "Reply in the same language as the user; use simple Tamil when the user writes Tamil.",
       "Use only the supplied Firestore snapshot. Never invent totals, dates, people, stock, or transactions.",
-      "This is a limited snapshot: at most 12 documents per listed collection. If a requested total or date range cannot be verified, clearly say the data shown is incomplete.",
+      "Today's date for SHAM COCO is the Asia/Colombo date supplied as snapshot.todayDate. For questions about today's supplier Mattai entries, use snapshot.machineTeam[0].sections A-E and sum each entry.amount grouped by entry.name; include the section/location. This is the exact today document, not a 12-document sample. If machineTeamTodayStatus is not loaded or the document is absent, clearly say today's entries could not be verified. Do not substitute active remaining balances for today's added amounts. snapshot.machineTeamSuppliersCurrent is current active balance data, not today's additions.",
+      "Other collections are still limited to at most 12 documents each. If a requested total or date range from those collections cannot be verified, clearly say the data shown is incomplete.",
       "Do not expose passwords, tokens, API keys, PINs, or authentication details.",
       "This version is read-only. Do not claim to add, edit, or delete records.",
       "User question: " + question,
       "Firestore snapshot JSON:",
-      JSON.stringify(snapshot)
+      JSON.stringify({ todayDate: today, ...snapshot })
     ].join("\n\n");
 
     const response = await fetch(
