@@ -92,6 +92,18 @@ module.exports = async function handler(req, res) {
       snapshot.machineTeamTodayStatus = "unavailable";
     }
 
+    // Store powder stock is stored separately by date; its kg field is actual powder weight, not Mattai count.
+    try {
+      const storeDoc = await db.collection("storeStock").doc(today).get();
+      snapshot.storeStockToday = storeDoc.exists
+        ? [{ id: storeDoc.id, ...safeValue(storeDoc.data()) }]
+        : [];
+      snapshot.storeStockTodayStatus = storeDoc.exists ? "loaded" : "no document for today";
+    } catch {
+      snapshot.storeStockToday = { unavailable: true };
+      snapshot.storeStockTodayStatus = "unavailable";
+    }
+
     // The current active-supplier balances are stored separately in one document.
     try {
       const activeDoc = await db.collection("machineTeamSuppliers").doc("current").get();
@@ -103,7 +115,7 @@ module.exports = async function handler(req, res) {
     }
 
     for (const name of COLLECTIONS) {
-      if (name === "machineTeam" || name === "machineTeamSuppliers") continue;
+      if (name === "machineTeam" || name === "machineTeamSuppliers" || name === "storeStock") continue;
       try {
         const result = await db.collection(name).limit(12).get();
         snapshot[name] = result.docs.map(doc => ({ id: doc.id, ...safeValue(doc.data()) }));
@@ -116,7 +128,7 @@ module.exports = async function handler(req, res) {
       "You are WASEEM AI, a careful assistant for SHAM COCO business records.",
       "Reply in the same language as the user; use simple Tamil when the user writes Tamil.",
       "Use only the supplied Firestore snapshot. Never invent totals, dates, people, stock, or transactions.",
-      "Today's date for SHAM COCO is the Asia/Colombo date supplied as snapshot.todayDate. For questions about today's supplier Mattai entries, use snapshot.machineTeam[0].sections A-E and sum each entry.amount grouped by entry.name; include the section/location. This is the exact today document, not a 12-document sample. If machineTeamTodayStatus is not loaded or the document is absent, clearly say today's entries could not be verified. Do not substitute active remaining balances for today's added amounts. snapshot.machineTeamSuppliersCurrent is current active balance data, not today's additions.",
+      "CRITICAL UNIT RULE: Mattai / supplier entries in machineTeam sections A-E are COUNTS (pieces/units), NEVER kilograms. Their amount fields must be described as Mattai count, not kg. Do not convert Mattai count to kg or label it kg. Active supplier remainingQuantity and opening quantities are also Mattai counts. Only actual powder/weight records such as storeStock.kg and dryerWeight values are kilograms. Today's date is snapshot.todayDate (Asia/Colombo). For today's Mattai entries, use snapshot.machineTeam[0].sections A-E and sum each section.entries[].amount grouped by name; label every result Mattai (count), not kg. For today's Store powder stock, use snapshot.storeStockToday[0].kg and teams[].kg; these are actual powder kilograms, not Mattai. Clearly distinguish these record types. If the exact daily document is absent/unavailable, say it could not be verified. Never substitute active remaining Mattai balances for today's added entries.",
       "Other collections are still limited to at most 12 documents each. If a requested total or date range from those collections cannot be verified, clearly say the data shown is incomplete.",
       "Do not expose passwords, tokens, API keys, PINs, or authentication details.",
       "This version is read-only. Do not claim to add, edit, or delete records.",
