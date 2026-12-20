@@ -163,6 +163,12 @@ module.exports = async function handler(req, res) {
         sourceRecordCounts: { stockDocuments: stockSnap.size, lorryDocuments: loadsSnap.size, monthlyReports: reportsSnap.size }
       };
       snapshot.storeCurrentBalanceStatus = "calculated from all Store records using Store page rules";
+      snapshot.storeCurrentLorryLoads = activeLoads.map(l => ({
+        date: l.date, lorry: l.lorry || "", kg: Math.round((Number(l.kg) || 0) * 100) / 100,
+        note: l.note || ""
+      }));
+      snapshot.storeCurrentLorryOutKg = outKg;
+      snapshot.storeCurrentLorryOutStatus = "calculated from active Lorry records using Store page month-close rules";
     } catch (error) {
       snapshot.storeStockToday = { unavailable: true };
       snapshot.storeStockTodayStatus = "unavailable";
@@ -211,6 +217,25 @@ module.exports = async function handler(req, res) {
         "குறிப்பு: இது Store பக்கத்தின் active balance கணக்கை பயன்படுத்தி கணக்கிடப்பட்டது."
       ].join("\\n");
       return res.status(200).json({ answer });
+    }
+
+    // Current Lorry Out questions use the same active loads as the Store/Lorry page.
+    const asksCurrentLorryOut = /(lorry|லாரி|லோரி)/i.test(question)
+      && /(out|load|போச்சு|போன|சென்ற|எவ்வளவு|எத்தனை|தற்போதைய|இப்போதைய|இப்போது|மொத்தம்)/i.test(question);
+    if (asksCurrentLorryOut) {
+      if (snapshot.storeCurrentLorryOutStatus !== "calculated from active Lorry records using Store page month-close rules") {
+        return res.status(200).json({ answer: "Daily Expenses Lorry பதிவுகளை இப்போது படிக்க முடியவில்லை. சரிபார்க்காமல் மொத்தத்தைச் சொல்ல மாட்டேன்." });
+      }
+      const fmt = n => Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const loads = snapshot.storeCurrentLorryLoads || [];
+      const details = loads.length ? loads.map(l => l.date + " – " + (l.lorry || "Lorry") + ": " + fmt(l.kg) + " kg").join("\n") : "தற்போதைய active Lorry Out பதிவுகள் இல்லை."; 
+      return res.status(200).json({ answer: [
+        "Daily Expenses பக்கத்தின் தற்போதைய Lorry Out கணக்குப்படி:",
+        "மொத்த Lorry Out: " + fmt(snapshot.storeCurrentLorryOutKg) + " kg",
+        "கடைசி closed report-க்கு பிறகான தற்போதைய பதிவுகள்:",
+        details,
+        "குறிப்பு: மாத report-ல் ஏற்கனவே close செய்யப்பட்ட பழைய loads இதில் சேர்க்கப்படவில்லை."
+      ].join("\n") });
     }
 
     const prompt = [
