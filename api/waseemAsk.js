@@ -190,6 +190,29 @@ module.exports = async function handler(req, res) {
       }
     }
 
+    // For current Store balance questions, return the exact calculated values directly.
+    // This avoids an LLM rephrasing or changing authoritative numeric totals.
+    const asksCurrentStoreBalance = /(store|ஸ்டோர்|இருப்பு|balance|பவுடர் இருப்பு)/i.test(question)
+      && /(balance|இருப்பு|எவ்வளவு|என்ன|current|இப்போதைய|இப்போது|மொத்தம்)/i.test(question);
+    if (asksCurrentStoreBalance) {
+      const s = snapshot.storeCurrentBalance || {};
+      if (s.unavailable || snapshot.storeCurrentBalanceStatus === "unavailable") {
+        return res.status(200).json({ answer: "Daily Expenses Store கணக்கை இப்போது படிக்க முடியவில்லை. சரிபார்க்காமல் இருப்புத் தொகையைச் சொல்ல மாட்டேன்." });
+      }
+      const fmt = n => Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const answer = [
+        "Daily Expenses Store பக்கத்தின் கணக்குப்படி:",
+        "இப்போதைய Store balance: " + fmt(s.balanceKg) + " kg",
+        "Opening carry: " + fmt(s.openingCarryKg) + " kg",
+        "புதிய Stock In: " + fmt(s.newStockInKg) + " kg",
+        "Lorry Out: " + fmt(s.lorryOutKg) + " kg",
+        "கணக்கு: Opening carry + Stock In - Lorry Out",
+        "கடைசி closed report தேதி: " + (s.lastClosedReportEnd || "இல்லை"),
+        "குறிப்பு: இது Store பக்கத்தின் active balance கணக்கை பயன்படுத்தி கணக்கிடப்பட்டது."
+      ].join("\\n");
+      return res.status(200).json({ answer });
+    }
+
     const prompt = [
       "You are WASEEM AI, a careful assistant for SHAM COCO business records.",
       "Reply in the same language as the user; use simple Tamil when the user writes Tamil.",
