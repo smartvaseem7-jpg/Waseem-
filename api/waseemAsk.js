@@ -92,16 +92,82 @@ module.exports = async function handler(req, res) {
       snapshot.machineTeamTodayStatus = "unavailable";
     }
 
-    // Store powder stock is stored separately by date; its kg field is actual powder weight, not Mattai count.
+    // Read all Store records and calculate the live balance using the same rules as the Store page.
+    // A monthly report closes older records; only the unclosed remainder carries forward.
     try {
-      const storeDoc = await db.collection("storeStock").doc(today).get();
-      snapshot.storeStockToday = storeDoc.exists
-        ? [{ id: storeDoc.id, ...safeValue(storeDoc.data()) }]
-        : [];
-      snapshot.storeStockTodayStatus = storeDoc.exists ? "loaded" : "no document for today";
-    } catch {
+      const [stockSnap, loadsSnap, reportsSnap] = await Promise.all([
+        db.collection("storeStock").get(),
+        db.collection("storeLoads").get(),
+        db.collection("storeReports").get()
+      ]);
+      const rawIns = [], rawLoads = [], reports = [];
+      stockSnap.forEach(doc => {
+        const d = doc.data() || {}, kg = Math.round((Number(d.kg) || 0) * 100) / 100;
+        const teams = (Array.isArray(d.teams) ? d.teams : []).map(t => ({
+          name: String(t.name || ""), kg: Math.round((Number(t.kg) || 0) * 100) / 100
+        })).filter(t => t.kg > 0);
+        if (kg > 0) rawIns.push({ date: d.date || doc.id, kg, teams });
+      });
+      rawIns.sort((a,b) => a.date.localeCompare(b.date));
+      loadsSnap.forEach(doc => {
+        const d = doc.data() || {};
+        if (d.date && Number(d.kg) > 0) rawLoads.push({
+          id: doc.id, date: d.date, kg: Number(d.kg),
+          alloc: Array.isArray(d.alloc) ? d.alloc : null
+        });
+      });
+      rawLoads.sort((a,b) => a.date.localeCompare(b.date));
+      reportsSnap.forEach(doc => reports.push({ id: doc.id, ...(doc.data() || {}) }));
+
+      const boundary = reports.reduce((m,r) => r.end && r.end > m ? r.end : m, "");
+      let activeIns = rawIns.slice();
+      let activeLoads = rawLoads.slice();
+      if (boundary) {
+        const rem = {};
+        rawIns.forEach(r => { rem[r.date] = r.kg; });
+        const closedLoads = rawLoads.filter(l => l.date <= boundary);
+        const legacy = [];
+        closedLoads.forEach(l => {
+          if (l.alloc && l.alloc.length) {
+            l.alloc.forEach(a => { rem[a.date] = (rem[a.date] || 0) - (Number(a.kg) || 0); });
+          } else legacy.push(l);
+        });
+        legacy.sort((a,b) => a.date.localeCompare(b.date)).forEach(l => {
+          let need = l.kg;
+          Object.keys(rem).sort().forEach(d => {
+            if (need <= 0.0001 || d > l.date) return;
+            const take = Math.min(need, Math.max(0, rem[d] || 0));
+            if (take > 0) { rem[d] -= take; need -= take; }
+          });
+        });
+        activeIns = [];
+        rawIns.forEach(r => {
+          if (r.date > boundary) activeIns.push(r);
+          else {
+            const left = Math.round((rem[r.date] || 0) * 100) / 100;
+            if (left > 0.0001) activeIns.push({ ...r, kg: left, carried: true });
+          }
+        });
+        activeLoads = rawLoads.filter(l => l.date > boundary);
+      }
+      const openingKg = Math.round(activeIns.filter(r => r.carried).reduce((a,r) => a + r.kg, 0) * 100) / 100;
+      const newInKg = Math.round(activeIns.filter(r => !r.carried).reduce((a,r) => a + r.kg, 0) * 100) / 100;
+      const outKg = Math.round(activeLoads.reduce((a,r) => a + r.kg, 0) * 100) / 100;
+      const balanceKg = Math.round((openingKg + newInKg - outKg) * 100) / 100;
+      snapshot.storeStockToday = rawIns.filter(r => r.date === today);
+      snapshot.storeStockTodayStatus = snapshot.storeStockToday.length ? "loaded" : "no document for today";
+      snapshot.storeCurrentBalance = {
+        balanceKg, openingCarryKg: openingKg, newStockInKg: newInKg,
+        lorryOutKg: outKg, lastClosedReportEnd: boundary || null,
+        calculation: "active opening carry + unclosed stock in - unclosed lorry out",
+        sourceRecordCounts: { stockDocuments: stockSnap.size, lorryDocuments: loadsSnap.size, monthlyReports: reportsSnap.size }
+      };
+      snapshot.storeCurrentBalanceStatus = "calculated from all Store records using Store page rules";
+    } catch (error) {
       snapshot.storeStockToday = { unavailable: true };
       snapshot.storeStockTodayStatus = "unavailable";
+      snapshot.storeCurrentBalance = { unavailable: true };
+      snapshot.storeCurrentBalanceStatus = "unavailable";
     }
 
     // The current active-supplier balances are stored separately in one document.
@@ -115,7 +181,7 @@ module.exports = async function handler(req, res) {
     }
 
     for (const name of COLLECTIONS) {
-      if (name === "machineTeam" || name === "machineTeamSuppliers" || name === "storeStock") continue;
+      if (name === "machineTeam" || name === "machineTeamSuppliers" || name === "storeStock" || name === "storeLoads" || name === "storeReports") continue;
       try {
         const result = await db.collection(name).limit(12).get();
         snapshot[name] = result.docs.map(doc => ({ id: doc.id, ...safeValue(doc.data()) }));
@@ -129,7 +195,7 @@ module.exports = async function handler(req, res) {
       "Reply in the same language as the user; use simple Tamil when the user writes Tamil.",
       "Use only the supplied Firestore snapshot. Never invent totals, dates, people, stock, or transactions.",
       "CRITICAL UNIT RULE: Mattai / supplier entries in machineTeam sections A-E are COUNTS (pieces/units), NEVER kilograms. Their amount fields must be described as Mattai count, not kg. Do not convert Mattai count to kg or label it kg. Active supplier remainingQuantity and opening quantities are also Mattai counts. Only actual powder/weight records such as storeStock.kg and dryerWeight values are kilograms. Today's date is snapshot.todayDate (Asia/Colombo). For today's Mattai entries, use snapshot.machineTeam[0].sections A-E and sum each section.entries[].amount grouped by name; label every result Mattai (count), not kg. For today's Store powder stock, use snapshot.storeStockToday[0].kg and teams[].kg; these are actual powder kilograms, not Mattai. Clearly distinguish these record types. If the exact daily document is absent/unavailable, say it could not be verified. Never substitute active remaining Mattai balances for today's added entries.",
-      "Other collections are still limited to at most 12 documents each. If a requested total or date range from those collections cannot be verified, clearly say the data shown is incomplete.",
+      "Store balance is authoritative only from snapshot.storeCurrentBalance.balanceKg, calculated from ALL storeStock, storeLoads and storeReports records using the same month-close and allocation logic as the Store page. When asked for current Store balance, report this exact number in kg and show its opening carry + new stock in - lorry out components. Do not use a monthly report closing balance as the current live balance. If storeCurrentBalanceStatus is unavailable, say the live balance could not be verified. Other collections are still limited to at most 12 documents each. If a requested total or date range from those collections cannot be verified, clearly say the data shown is incomplete.",
       "Do not expose passwords, tokens, API keys, PINs, or authentication details.",
       "This version is read-only. Do not claim to add, edit, or delete records.",
       "User question: " + question,
