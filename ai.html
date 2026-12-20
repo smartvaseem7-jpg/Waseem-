@@ -9,7 +9,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
 <script>
 const firebaseConfig={apiKey:"AIzaSyA4Kh806eyIy3yjuRmmF6HSKM93xwtQ00A",authDomain:"wm-point-e9196.firebaseapp.com",projectId:"wm-point-e9196",appId:"1:708620946182:web:620dabf9c46418d92dec87"};
-firebase.initializeApp(firebaseConfig);const auth=firebase.auth();const API_URL="https://waseem-ai-test.vercel.app/api/waseemAsk";const $=id=>document.getElementById(id);
+firebase.initializeApp(firebaseConfig);const auth=firebase.auth();const API_URL="/api/waseemAsk";const $=id=>document.getElementById(id);
 function status(t){$("status").textContent=t}function addMessage(t,w){const d=document.createElement("div");d.className="msg "+w;d.textContent=t;$("chat").appendChild(d);$("chat").scrollTop=$("chat").scrollHeight}
 $("loginBtn").onclick=async()=>{$("loginStatus").textContent="Signing in...";try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);$("loginStatus").textContent=""}catch(e){$("loginStatus").textContent=e.message}};
 auth.onAuthStateChanged(u=>{$("login").classList.toggle("hide",!!u);$("assistant").classList.toggle("hide",!u)});
