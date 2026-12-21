@@ -13,7 +13,20 @@ firebase.initializeApp(firebaseConfig);const auth=firebase.auth();const API_URL=
 function status(t){$("status").textContent=t}function addMessage(t,w){const d=document.createElement("div");d.className="msg "+w;d.textContent=t;$("chat").appendChild(d);$("chat").scrollTop=$("chat").scrollHeight}
 let voiceEnabled=false;let conversationMode=false;let waitingForAnswer=false;
 function startConversationListening(){if(!conversationMode||!recognition||waitingForAnswer)return;try{recognition.start();$("voiceHint").textContent="🎙️ கேட்கிறேன்... பேசுங்கள்."}catch(e){$("voiceHint").textContent="மைக் மீண்டும் தொடங்கவில்லை. உரையாடல் பொத்தானை மீண்டும் அழுத்துங்கள்.";conversationMode=false;$("conversationBtn").textContent="🗣️ உரையாடல் தொடங்கு"}}
+function cleanSpeechText(text){
+ return String(text||"")
+  .replace(/\*{1,3}([^*]+)\*{1,3}/g,"$1")
+  .replace(/_{1,3}([^_]+)_{1,3}/g,"$1")
+  .replace(/\`{1,3}([^\`]+)\`{1,3}/g,"$1")
+  .replace(/^\\s{0,3}#{1,6}\\s*/gm,"")
+  .replace(/^\\s*[-*+]\\s+/gm,"")
+  .replace(/^\\s*\\d+[.)]\\s+/gm,"")
+  .replace(/[>*_#~|]/g," ")
+  .replace(/\\s+/g," ")
+  .trim();
+}
 function speakAnswer(text){
+ text=cleanSpeechText(text);
  if(!("speechSynthesis" in window)){$("voiceHint").textContent="இந்த browser-ல் குரல் வசதி இல்லை.";return}
  if(!voiceEnabled){$("voiceHint").textContent="முதலில் 🔊 குரலை இயக்கு பொத்தானை அழுத்துங்கள்.";return}
  const synth=window.speechSynthesis;synth.cancel();
