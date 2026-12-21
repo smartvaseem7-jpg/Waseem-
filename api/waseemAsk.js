@@ -76,6 +76,48 @@ module.exports = async function handler(req, res) {
     const question = String(req.body?.question || "").trim().slice(0, 1500);
     if (!question) return res.status(400).json({ error: "Please enter a question." });
 
+    // General assistant mode: avoid loading private business collections unless the question is about SHAM COCO records.
+    const history = Array.isArray(req.body?.history) ? req.body.history.slice(-8).map(m => ({
+      role: m?.role === "model" ? "model" : "user",
+      text: String(m?.text || "").slice(0, 1800)
+    })).filter(m => m.text) : [];
+    const webSearch = req.body?.webSearch === true;
+    const businessQuestion = /(sham|coco|daily expenses|daily expense|supplier|mattai|machine team|dryer team|dryer weight|store balance|lorry out|salary history|food cash|worker loan|expenses|ஸ்டோர்|சப்ளையர்|மட்டை|மெஷின்|மிஷின்|டிரையர்|லாரி|செலவு|சம்பளம்|கடன்|இருப்பு|பவுடர்)/i.test(question);
+
+    if (!businessQuestion) {
+      const generalPrompt = [
+        "You are WASEEM AI, a helpful general-purpose assistant.",
+        "Answer questions across everyday knowledge, learning, writing, reasoning and practical topics.",
+        "Reply in the same language as the latest user message. If Tamil is used, answer naturally in simple Tamil. Do not switch to English unless requested.",
+        "Be accurate and clear. If uncertain, say so. For current facts, use the supplied Google Search grounding when available and distinguish verified facts from uncertainty.",
+        "Do not claim to have accessed private files, accounts, or live records unless provided in this request.",
+        "Recent conversation:",
+        ...history.map(m => (m.role === "model" ? "Assistant: " : "User: ") + m.text),
+        "User: " + question
+      ].join("\\n");
+      const requestBody = {
+        contents: [{ role: "user", parts: [{ text: generalPrompt }] }],
+        generationConfig: { temperature: 0.45, maxOutputTokens: 1200 }
+      };
+      if (webSearch) requestBody.tools = [{ google_search: {} }];
+      const aiResponse = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=" + encodeURIComponent(process.env.GEMINI_API_KEY),
+        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(requestBody) }
+      );
+      if (!aiResponse.ok) {
+        const detail = await aiResponse.text().catch(() => "");
+        console.error("Gemini general request failed:", aiResponse.status, detail.slice(0, 500));
+        if (aiResponse.status === 429) return res.status(429).json({ error: "AI சேவை இப்போது அதிகப் பயன்பாட்டில் உள்ளது அல்லது API quota முடிந்துள்ளது. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்." });
+        return res.status(502).json({ error: "WASEEM AI சேவையுடன் தொடர்பு கொள்ள முடியவில்லை. பின்னர் முயற்சிக்கவும்." });
+      }
+      const aiResult = await aiResponse.json();
+      const generalAnswer = aiResult.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\\n").trim();
+      if (!generalAnswer) return res.status(502).json({ error: "AI பதில் கிடைக்கவில்லை. மீண்டும் முயற்சிக்கவும்." });
+      const chunks = aiResult.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+      const sources = [...new Map(chunks.map(c => c.web).filter(w => w?.uri).map(w => [w.uri, { title: w.title || w.uri, url: w.uri }])).values()].slice(0, 6);
+      return res.status(200).json({ answer: generalAnswer, sources, searched: webSearch });
+    }
+
     const snapshot = {};
     const today = new Intl.DateTimeFormat("en-CA", {
       timeZone: "Asia/Colombo", year: "numeric", month: "2-digit", day: "2-digit"
@@ -279,7 +321,7 @@ module.exports = async function handler(req, res) {
     ].join("\n\n");
 
     const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(process.env.GEMINI_API_KEY),
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=" + encodeURIComponent(process.env.GEMINI_API_KEY),
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
