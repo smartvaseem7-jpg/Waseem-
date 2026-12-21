@@ -5,13 +5,13 @@
 </style></head><body>
 <header><b>WASEEM AI</b><a href="./">← Business Desk</a></header><main>
 <section class="panel" id="login"><h1>Sign in to WASEEM AI</h1><p class="hint">Use your existing authorized business account. Only approved admin accounts can ask questions about business records.</p><input id="email" type="email" autocomplete="username" placeholder="Admin email"><input id="password" type="password" autocomplete="current-password" placeholder="Password"><button id="loginBtn">Sign in</button><div id="loginStatus" class="hint"></div></section>
-<section class="panel hide" id="assistant"><h1>Business Assistant</h1><p class="hint">Ask in Tamil or English about SHAM COCO business records. This first test version is read-only.</p><div class="quick"><button data-q="இன்றைய supplier details சொல்லு">இன்றைய Supplier</button><button data-q="Summarize machine team and dryer team records">Team Summary</button><button data-q="இன்றைய expenses என்ன?">Expenses</button><button data-q="What records are available to you?">Available Data</button></div><div id="chat" aria-live="polite"><div class="msg bot">வணக்கம்! SHAM COCO business records பற்றி கேளுங்கள்.</div></div><div class="row"><input id="question" placeholder="உங்கள் கேள்வியை எழுதுங்கள்..." maxlength="1500"><button id="sendBtn">Send</button></div><div class="row" style="margin-top:9px"><button id="micBtn" class="voicebtn" type="button">🎙️ பேசு</button><button id="conversationBtn" class="voicebtn" type="button">🗣️ உரையாடல் தொடங்கு</button><button id="voiceEnableBtn" class="voicebtn" type="button">🔊 குரலை இயக்கு</button><button id="stopVoiceBtn" class="voicebtn stop" type="button">⏹️ நிறுத்து</button></div><p class="hint" id="voiceHint">மைக் அழுத்திப் பேசுங்கள். பதிலை WASEEM AI குரலில் சொல்லும்.</p><div class="row" style="margin-top:8px"><button id="logoutBtn" style="background:#6b7468">Sign out</button></div><div id="status"></div></section></main>
+<section class="panel hide" id="assistant"><h1>Business Assistant</h1><p class="hint">பொது அறிவு, படிப்பு, எழுதுதல் மற்றும் SHAM COCO business records பற்றி தமிழில் அல்லது English-ல் கேளுங்கள். Business records read-only.</p><label class="hint" style="display:flex;align-items:center;gap:8px;margin:10px 0"><input id="webSearch" type="checkbox" style="width:auto;margin:0"> இணையத்தில் தேடி புதிய தகவல்களுடன் பதில் பெற</label><div class="quick"><button data-q="இன்றைய supplier details சொல்லு">இன்றைய Supplier</button><button data-q="Summarize machine team and dryer team records">Team Summary</button><button data-q="இன்றைய expenses என்ன?">Expenses</button><button data-q="What records are available to you?">Available Data</button></div><div id="chat" aria-live="polite"><div class="msg bot">வணக்கம்! SHAM COCO business records பற்றி கேளுங்கள்.</div></div><div class="row"><input id="question" placeholder="உங்கள் கேள்வியை எழுதுங்கள்..." maxlength="1500"><button id="sendBtn">Send</button></div><div class="row" style="margin-top:9px"><button id="micBtn" class="voicebtn" type="button">🎙️ பேசு</button><button id="conversationBtn" class="voicebtn" type="button">🗣️ உரையாடல் தொடங்கு</button><button id="voiceEnableBtn" class="voicebtn" type="button">🔊 குரலை இயக்கு</button><button id="stopVoiceBtn" class="voicebtn stop" type="button">⏹️ நிறுத்து</button></div><p class="hint" id="voiceHint">மைக் அழுத்திப் பேசுங்கள். பதிலை WASEEM AI குரலில் சொல்லும்.</p><div class="row" style="margin-top:8px"><button id="logoutBtn" style="background:#6b7468">Sign out</button></div><div id="status"></div></section></main>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
 <script>
 const firebaseConfig={apiKey:"AIzaSyA4Kh806eyIy3yjuRmmF6HSKM93xwtQ00A",authDomain:"wm-point-e9196.firebaseapp.com",projectId:"wm-point-e9196",appId:"1:708620946182:web:620dabf9c46418d92dec87"};
 firebase.initializeApp(firebaseConfig);const auth=firebase.auth();const API_URL="/api/waseemAsk";const $=id=>document.getElementById(id);
 function status(t){$("status").textContent=t}function addMessage(t,w){const d=document.createElement("div");d.className="msg "+w;d.textContent=t;$("chat").appendChild(d);$("chat").scrollTop=$("chat").scrollHeight}
-let voiceEnabled=false;let conversationMode=false;let waitingForAnswer=false;
+let voiceEnabled=false;let conversationMode=false;let waitingForAnswer=false;let chatHistory=[];
 function startConversationListening(){if(!conversationMode||!recognition||waitingForAnswer)return;try{recognition.start();$("voiceHint").textContent="🎙️ கேட்கிறேன்... பேசுங்கள்."}catch(e){$("voiceHint").textContent="மைக் மீண்டும் தொடங்கவில்லை. உரையாடல் பொத்தானை மீண்டும் அழுத்துங்கள்.";conversationMode=false;$("conversationBtn").textContent="🗣️ உரையாடல் தொடங்கு"}}
 function cleanSpeechText(text){
  return String(text||"")
@@ -62,6 +62,26 @@ $("conversationBtn").onclick=()=>{if(!recognition){$("voiceHint").textContent="�
 $("stopVoiceBtn").onclick=()=>{conversationMode=false;waitingForAnswer=false;if("speechSynthesis" in window)window.speechSynthesis.cancel();if(recognition&&listening)recognition.stop();$("conversationBtn").textContent="🗣️ உரையாடல் தொடங்கு";$("voiceHint").textContent="குரல் நிறுத்தப்பட்டது."};
 $("loginBtn").onclick=async()=>{$("loginStatus").textContent="Signing in...";try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);$("loginStatus").textContent=""}catch(e){$("loginStatus").textContent=e.message}};
 auth.onAuthStateChanged(u=>{$("login").classList.toggle("hide",!!u);$("assistant").classList.toggle("hide",!u)});
-async function send(q){q=(q||$("question").value).trim();if(!q)return;if(conversationMode)waitingForAnswer=true;addMessage(q,"user");$("question").value="";$("sendBtn").disabled=true;status("பதில் தயாராகிறது...");try{const user=auth.currentUser;if(!user)throw new Error("Please sign in again.");const token=await user.getIdToken();const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({question:q})});const data=await r.json();if(!r.ok)throw new Error(data.error||"Request failed.");addMessage(data.answer||"பதில் கிடைக்கவில்லை.","bot");speakAnswer(data.answer||"பதில் கிடைக்கவில்லை.");status("")}catch(e){status("Error: "+(e.message||"Please try again"));if(conversationMode){waitingForAnswer=false;setTimeout(startConversationListening,700)}}finally{$("sendBtn").disabled=false}}
+async function send(q){
+ q=(q||$("question").value).trim();if(!q)return;
+ if(conversationMode)waitingForAnswer=true;
+ addMessage(q,"user");$("question").value="";$("sendBtn").disabled=true;status("பதில் தயாராகிறது...");
+ try{
+  const user=auth.currentUser;if(!user)throw new Error("Please sign in again.");
+  const token=await user.getIdToken();
+  const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({question:q,history:chatHistory.slice(-8),webSearch:$("webSearch").checked})});
+  const data=await r.json();if(!r.ok)throw new Error(data.error||"Request failed.");
+  addMessage(data.answer||"பதில் கிடைக்கவில்லை.","bot");
+  chatHistory.push({role:"user",text:q},{role:"model",text:data.answer||""});chatHistory=chatHistory.slice(-12);
+  if(Array.isArray(data.sources)&&data.sources.length){
+   const wrap=document.createElement("div");wrap.className="msg bot";
+   const heading=document.createElement("b");heading.textContent="ஆதாரங்கள் / Sources";wrap.appendChild(heading);
+   data.sources.forEach(s=>{const a=document.createElement("a");a.href=s.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=s.title||s.url;a.style.display="block";a.style.color="#315f3b";a.style.marginTop="6px";wrap.appendChild(a)});
+   $("chat").appendChild(wrap);$("chat").scrollTop=$("chat").scrollHeight;
+  }
+  speakAnswer(data.answer||"பதில் கிடைக்கவில்லை.");status("");
+ }catch(e){status("Error: "+(e.message||"Please try again"));if(conversationMode){waitingForAnswer=false;setTimeout(startConversationListening,700)}}
+ finally{$("sendBtn").disabled=false}
+}
 $("sendBtn").onclick=()=>send();$("question").addEventListener("keydown",e=>{if(e.key==="Enter")send()});document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>send(b.dataset.q));$("logoutBtn").onclick=()=>auth.signOut();
 </script></body></html>
