@@ -31,6 +31,49 @@ function getServices() {
   return { auth: getAuth(), db: getFirestore() };
 }
 
+async function callOpenAI(prompt, options = {}) {
+  const requestBody = {
+    model: "gpt-6.3-astra",
+    input: prompt,
+    max_output_tokens: options.maxOutputTokens || 1200
+  };
+  if (options.webSearch) requestBody.tools = [{ type: "web_search" }];
+
+  const response = await fetch("https://api.openai.com/v1/responses", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + process.env.OPENAI_API_KEY
+    },
+    body: JSON.stringify(requestBody)
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(result.error?.message || "OpenAI request failed.");
+    error.status = response.status;
+    error.code = result.error?.code || "";
+    throw error;
+  }
+
+  const outputItems = Array.isArray(result.output) ? result.output : [];
+  const answer = outputItems
+    .filter(item => item.type === "message")
+    .flatMap(item => Array.isArray(item.content) ? item.content : [])
+    .filter(part => part.type === "output_text" && part.text)
+    .map(part => part.text)
+    .join("\\n")
+    .trim() || String(result.output_text || "").trim();
+
+  const sources = [...new Map(outputItems
+    .filter(item => item.type === "message")
+    .flatMap(item => Array.isArray(item.content) ? item.content : [])
+    .flatMap(part => Array.isArray(part.annotations) ? part.annotations : [])
+    .filter(a => a.type === "url_citation" && a.url)
+    .map(a => [a.url, { title: a.title || a.url, url: a.url }])).values()].slice(0, 8);
+
+  return { answer, sources };
+}
+
 function safeValue(value) {
   if (value && typeof value.toDate === "function") return value.toDate().toISOString();
   if (Array.isArray(value)) return value.map(safeValue);
@@ -58,7 +101,7 @@ module.exports = async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed." });
 
   try {
-    if (!process.env.GEMINI_API_KEY || !process.env.ADMIN_EMAILS || !process.env.FIREBASE_SERVICE_ACCOUNT) {
+    if (!process.env.OPENAI_API_KEY || !process.env.ADMIN_EMAILS || !process.env.FIREBASE_SERVICE_ACCOUNT) {
       return res.status(500).json({ error: "Server setup is incomplete." });
     }
 
@@ -89,33 +132,23 @@ module.exports = async function handler(req, res) {
         "You are WASEEM AI, a helpful general-purpose assistant.",
         "Answer questions across everyday knowledge, learning, writing, reasoning and practical topics.",
         "Reply in the same language as the latest user message. If Tamil is used, answer naturally in simple Tamil. Do not switch to English unless requested.",
-        "Be accurate and clear. If uncertain, say so. For current facts, use the supplied Google Search grounding when available and distinguish verified facts from uncertainty.",
+        "Be accurate and clear. If uncertain, say so. For current facts, use the supplied web search results when available and distinguish verified facts from uncertainty.",
         "Do not claim to have accessed private files, accounts, or live records unless provided in this request.",
         "Recent conversation:",
         ...history.map(m => (m.role === "model" ? "Assistant: " : "User: ") + m.text),
         "User: " + question
       ].join("\n");
-      const requestBody = {
-        contents: [{ role: "user", parts: [{ text: generalPrompt }] }],
-        generationConfig: { temperature: 0.45, maxOutputTokens: 1200 }
-      };
-      if (webSearch) requestBody.tools = [{ google_search: {} }];
-      const aiResponse = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-helium:generateContent?key=" + encodeURIComponent(process.env.GEMINI_API_KEY),
-        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(requestBody) }
-      );
-      if (!aiResponse.ok) {
-        const detail = await aiResponse.text().catch(() => "");
-        console.error("Gemini general request failed:", aiResponse.status, detail.slice(0, 500));
-        if (aiResponse.status === 429) return res.status(429).json({ error: "AI சேவை இப்போது அதிகப் பயன்பாட்டில் உள்ளது அல்லது API quota முடிந்துள்ளது. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்." });
+      let generalResult;
+      try {
+        generalResult = await callOpenAI(generalPrompt, { webSearch, maxOutputTokens: 1200 });
+      } catch (error) {
+        console.error("OpenAI general request failed:", error.status || "network", error.code || "", error.message);
+        if (error.status === 429) return res.status(429).json({ error: "OpenAI API பயன்பாட்டு வரம்பு அல்லது billing limit எட்டப்பட்டுள்ளது. கணக்கின் API usage/billing-ஐ பெற்றோர் அல்லது பாதுகாவலர் சரிபார்க்க வேண்டும்." });
+        if (error.status === 401) return res.status(502).json({ error: "OpenAI API Key சரியாக அமைக்கப்படவில்லை. Vercel Environment Variables-ல் சரிபார்க்கவும்." });
         return res.status(502).json({ error: "WASEEM AI சேவையுடன் தொடர்பு கொள்ள முடியவில்லை. பின்னர் முயற்சிக்கவும்." });
       }
-      const aiResult = await aiResponse.json();
-      const generalAnswer = aiResult.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n").trim();
-      if (!generalAnswer) return res.status(502).json({ error: "AI பதில் கிடைக்கவில்லை. மீண்டும் முயற்சிக்கவும்." });
-      const chunks = aiResult.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
-      const sources = [...new Map(chunks.map(c => c.web).filter(w => w?.uri).map(w => [w.uri, { title: w.title || w.uri, url: w.uri }])).values()].slice(0, 6);
-      return res.status(200).json({ answer: generalAnswer, sources, searched: webSearch });
+      if (!generalResult.answer) return res.status(502).json({ error: "AI பதில் கிடைக்கவில்லை. மீண்டும் முயற்சிக்கவும்." });
+      return res.status(200).json({ answer: generalResult.answer, sources: generalResult.sources, searched: webSearch });
     }
 
     const snapshot = {};
@@ -320,25 +353,17 @@ module.exports = async function handler(req, res) {
       JSON.stringify({ todayDate: today, ...snapshot })
     ].join("\n\n");
 
-    const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-helium:generateContent?key=" + encodeURIComponent(process.env.GEMINI_API_KEY),
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.2, maxOutputTokens: 900 }
-        })
-      }
-    );
-    if (!response.ok) {
-      console.error("Gemini request failed:", response.status);
+    let businessResult;
+    try {
+      businessResult = await callOpenAI(prompt, { maxOutputTokens: 900 });
+    } catch (error) {
+      console.error("OpenAI business request failed:", error.status || "network", error.code || "", error.message);
+      if (error.status === 429) return res.status(429).json({ error: "OpenAI API பயன்பாட்டு வரம்பு அல்லது billing limit எட்டப்பட்டுள்ளது. பின்னர் முயற்சிக்கவும்." });
+      if (error.status === 401) return res.status(502).json({ error: "OpenAI API Key சரியாக அமைக்கப்படவில்லை. Vercel Environment Variables-ல் சரிபார்க்கவும்." });
       return res.status(502).json({ error: "AI service failed. Please try again later." });
     }
-    const result = await response.json();
-    const answer = result.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n").trim();
-    if (!answer) return res.status(502).json({ error: "AI returned an empty response." });
-    return res.status(200).json({ answer });
+    if (!businessResult.answer) return res.status(502).json({ error: "AI returned an empty response." });
+    return res.status(200).json({ answer: businessResult.answer });
   } catch (error) {
     console.error("WASEEM AI request failed:", error.message);
     return res.status(500).json({ error: "WASEEM AI could not complete the request." });
