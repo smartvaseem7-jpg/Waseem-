@@ -18,11 +18,11 @@ function cleanSpeechText(text){
   .replace(/\*{1,3}([^*]+)\*{1,3}/g,"$1")
   .replace(/_{1,3}([^_]+)_{1,3}/g,"$1")
   .replace(/\`{1,3}([^\`]+)\`{1,3}/g,"$1")
-  .replace(/^\\s{0,3}#{1,6}\\s*/gm,"")
-  .replace(/^\\s*[-*+]\\s+/gm,"")
-  .replace(/^\\s*\\d+[.)]\\s+/gm,"")
+  .replace(/^\s{0,3}#{1,6}\s*/gm,"")
+  .replace(/^\s*[-*+]\s+/gm,"")
+  .replace(/^\s*\d+[.)]\s+/gm,"")
   .replace(/[>*_#~|]/g," ")
-  .replace(/\\s+/g," ")
+  .replace(/\s+/g," ")
   .trim();
 }
 function speakAnswer(text){
@@ -31,15 +31,19 @@ function speakAnswer(text){
  if(!voiceEnabled){$("voiceHint").textContent="முதலில் 🔊 குரலை இயக்கு பொத்தானை அழுத்துங்கள்.";return}
  const synth=window.speechSynthesis;synth.cancel();
  const u=new SpeechSynthesisUtterance(text);
- const tamil=/[\\u0B80-\\u0BFF]/.test(text);
+ const tamil=/[\u0B80-\u0BFF]/.test(text);
  const voices=synth.getVoices();
- const chosen=voices.find(v=>tamil&&/^ta(-|$)/i.test(v.lang))||voices.find(v=>/^en(-|$)/i.test(v.lang));
+ const chosen=tamil?voices.find(v=>/^ta(-|$)/i.test(v.lang)):voices.find(v=>/^en(-|$)/i.test(v.lang));
+ if(tamil&&!chosen){
+  $("voiceHint").textContent="தமிழ் குரல் இந்த laptop-ல் இல்லை. Windows Settings > Time & language > Language & region-ல் Tamil மொழி மற்றும் Speech voice சேர்த்து Chrome-ஐ மீண்டும் திறக்கவும்.";
+  return;
+ }
  if(chosen)u.voice=chosen;
- u.lang=tamil?(chosen?.lang||"ta-IN"):(chosen?.lang||"en-US");
+ u.lang=tamil?(chosen.lang||"ta-IN"):(chosen?.lang||"en-US");
  u.rate=0.9;u.pitch=1;
- u.onstart=()=>{$("voiceHint").textContent="🔊 AI பேசுகிறது..."};
+ u.onstart=()=>{$("voiceHint").textContent="🔊 AI தமிழில் பேசுகிறது..."};
  u.onend=()=>{if(conversationMode){$("voiceHint").textContent="பதில் முடிந்தது. உங்கள் அடுத்த கேள்வியைக் கேட்கிறேன்...";waitingForAnswer=false;setTimeout(startConversationListening,450)}else{$("voiceHint").textContent="குரல் முடிந்தது. மீண்டும் கேள்வி கேட்கலாம்."}};
- u.onerror=()=>{$("voiceHint").textContent="குரல் இயங்கவில்லை. Android Text-to-speech அமைப்பைச் சரிபார்க்கவும்."};
+ u.onerror=()=>{$("voiceHint").textContent="குரல் இயங்கவில்லை. Windows Tamil speech voice அமைப்பைச் சரிபார்க்கவும்."};
  synth.speak(u);
 }
 $("voiceEnableBtn").onclick=()=>{
