@@ -101,7 +101,7 @@ module.exports = async function handler(req, res) {
       };
       if (webSearch) requestBody.tools = [{ google_search: {} }];
       const aiResponse = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=" + encodeURIComponent(process.env.GEMINI_API_KEY),
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-helium:generateContent?key=" + encodeURIComponent(process.env.GEMINI_API_KEY),
         { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(requestBody) }
       );
       if (!aiResponse.ok) {
@@ -321,7 +321,7 @@ module.exports = async function handler(req, res) {
     ].join("\n\n");
 
     const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=" + encodeURIComponent(process.env.GEMINI_API_KEY),
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-helium:generateContent?key=" + encodeURIComponent(process.env.GEMINI_API_KEY),
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
