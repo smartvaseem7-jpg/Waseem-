@@ -5,13 +5,37 @@
 </style></head><body>
 <header><b>WASEEM AI</b><a href="./">← Business Desk</a></header><main>
 <section class="panel" id="login"><h1>Sign in to WASEEM AI</h1><p class="hint">Use your existing authorized business account. Only approved admin accounts can ask questions about business records.</p><input id="email" type="email" autocomplete="username" placeholder="Admin email"><input id="password" type="password" autocomplete="current-password" placeholder="Password"><button id="loginBtn">Sign in</button><div id="loginStatus" class="hint"></div></section>
-<section class="panel hide" id="assistant"><h1>Business Assistant</h1><p class="hint">Ask in Tamil or English about SHAM COCO business records. This first test version is read-only.</p><div class="quick"><button data-q="இன்றைய supplier details சொல்லு">இன்றைய Supplier</button><button data-q="Summarize machine team and dryer team records">Team Summary</button><button data-q="இன்றைய expenses என்ன?">Expenses</button><button data-q="What records are available to you?">Available Data</button></div><div id="chat" aria-live="polite"><div class="msg bot">வணக்கம்! SHAM COCO business records பற்றி கேளுங்கள்.</div></div><div class="row"><input id="question" placeholder="உங்கள் கேள்வியை எழுதுங்கள்..." maxlength="1500"><button id="sendBtn">Send</button></div><div class="row" style="margin-top:9px"><button id="micBtn" class="voicebtn" type="button">🎙️ பேசு</button><button id="stopVoiceBtn" class="voicebtn stop" type="button">🔇 குரலை நிறுத்து</button></div><p class="hint" id="voiceHint">மைக் அழுத்திப் பேசுங்கள். பதிலை WASEEM AI குரலில் சொல்லும்.</p><div class="row" style="margin-top:8px"><button id="logoutBtn" style="background:#6b7468">Sign out</button></div><div id="status"></div></section></main>
+<section class="panel hide" id="assistant"><h1>Business Assistant</h1><p class="hint">Ask in Tamil or English about SHAM COCO business records. This first test version is read-only.</p><div class="quick"><button data-q="இன்றைய supplier details சொல்லு">இன்றைய Supplier</button><button data-q="Summarize machine team and dryer team records">Team Summary</button><button data-q="இன்றைய expenses என்ன?">Expenses</button><button data-q="What records are available to you?">Available Data</button></div><div id="chat" aria-live="polite"><div class="msg bot">வணக்கம்! SHAM COCO business records பற்றி கேளுங்கள்.</div></div><div class="row"><input id="question" placeholder="உங்கள் கேள்வியை எழுதுங்கள்..." maxlength="1500"><button id="sendBtn">Send</button></div><div class="row" style="margin-top:9px"><button id="micBtn" class="voicebtn" type="button">🎙️ பேசு</button><button id="voiceEnableBtn" class="voicebtn" type="button">🔊 குரலை இயக்கு</button><button id="stopVoiceBtn" class="voicebtn stop" type="button">⏹️ நிறுத்து</button></div><p class="hint" id="voiceHint">மைக் அழுத்திப் பேசுங்கள். பதிலை WASEEM AI குரலில் சொல்லும்.</p><div class="row" style="margin-top:8px"><button id="logoutBtn" style="background:#6b7468">Sign out</button></div><div id="status"></div></section></main>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
 <script>
 const firebaseConfig={apiKey:"AIzaSyA4Kh806eyIy3yjuRmmF6HSKM93xwtQ00A",authDomain:"wm-point-e9196.firebaseapp.com",projectId:"wm-point-e9196",appId:"1:708620946182:web:620dabf9c46418d92dec87"};
 firebase.initializeApp(firebaseConfig);const auth=firebase.auth();const API_URL="/api/waseemAsk";const $=id=>document.getElementById(id);
 function status(t){$("status").textContent=t}function addMessage(t,w){const d=document.createElement("div");d.className="msg "+w;d.textContent=t;$("chat").appendChild(d);$("chat").scrollTop=$("chat").scrollHeight}
-function speakAnswer(text){if(!("speechSynthesis" in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=/[\\u0B80-\\u0BFF]/.test(text)?"ta-IN":"en-US";u.rate=0.95;u.pitch=1;window.speechSynthesis.speak(u)}
+let voiceEnabled=false;
+function speakAnswer(text){
+ if(!("speechSynthesis" in window)){$("voiceHint").textContent="இந்த browser-ல் குரல் வசதி இல்லை.";return}
+ if(!voiceEnabled){$("voiceHint").textContent="முதலில் 🔊 குரலை இயக்கு பொத்தானை அழுத்துங்கள்.";return}
+ const synth=window.speechSynthesis;synth.cancel();
+ const u=new SpeechSynthesisUtterance(text);
+ const tamil=/[\\u0B80-\\u0BFF]/.test(text);
+ const voices=synth.getVoices();
+ const chosen=voices.find(v=>tamil&&/^ta(-|$)/i.test(v.lang))||voices.find(v=>/^en(-|$)/i.test(v.lang));
+ if(chosen)u.voice=chosen;
+ u.lang=tamil?(chosen?.lang||"ta-IN"):(chosen?.lang||"en-US");
+ u.rate=0.9;u.pitch=1;
+ u.onstart=()=>{$("voiceHint").textContent="🔊 AI பேசுகிறது..."};
+ u.onend=()=>{$("voiceHint").textContent="குரல் முடிந்தது. மீண்டும் கேள்வி கேட்கலாம்."};
+ u.onerror=()=>{$("voiceHint").textContent="குரல் இயங்கவில்லை. Android Text-to-speech அமைப்பைச் சரிபார்க்கவும்."};
+ synth.speak(u);
+}
+$("voiceEnableBtn").onclick=()=>{
+ if(!("speechSynthesis" in window)){$("voiceHint").textContent="இந்த browser-ல் குரல் வசதி இல்லை.";return}
+ voiceEnabled=true;const u=new SpeechSynthesisUtterance("குரல் இயக்கப்பட்டது");u.lang="ta-IN";u.rate=0.9;
+ const v=window.speechSynthesis.getVoices().find(x=>/^ta(-|$)/i.test(x.lang));if(v)u.voice=v;
+ u.onend=()=>{$("voiceHint").textContent="குரல் இயக்கப்பட்டது. இனி AI பதில்கள் பேசும்."};
+ u.onerror=()=>{$("voiceHint").textContent="Text-to-speech குரல் கிடைக்கவில்லை. Android அமைப்பில் குரலைச் சரிபார்க்கவும்."};
+ window.speechSynthesis.cancel();window.speechSynthesis.speak(u);
+};
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;let recognition=null,listening=false;
 if(SpeechRecognition){recognition=new SpeechRecognition();recognition.lang="ta-IN";recognition.continuous=false;recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onstart=()=>{listening=true;$("micBtn").textContent="⏹️ நிறுத்து";$("voiceHint").textContent="கேட்கிறேன்... இப்போது பேசுங்கள்."};recognition.onresult=e=>{const heard=e.results[0][0].transcript;$("question").value=heard;send(heard)};recognition.onerror=e=>{$("voiceHint").textContent="மைக் பிழை: "+e.error+". மைக் அனுமதியைச் சரிபார்க்கவும்."};recognition.onend=()=>{listening=false;$("micBtn").textContent="🎙️ பேசு";if($("voiceHint").textContent==="கேட்கிறேன்... இப்போது பேசுங்கள்.")$("voiceHint").textContent="மைக் அழுத்திப் பேசுங்கள். பதிலை WASEEM AI குரலில் சொல்லும்."}}
 else{$("micBtn").disabled=true;$("voiceHint").textContent="இந்த browser-ல் voice typing ஆதரவு இல்லை. Android Chrome-ல் திறந்து முயற்சிக்கவும்."}
