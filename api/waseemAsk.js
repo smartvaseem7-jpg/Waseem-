@@ -82,7 +82,7 @@ module.exports = async function handler(req, res) {
       text: String(m?.text || "").slice(0, 1800)
     })).filter(m => m.text) : [];
     const webSearch = req.body?.webSearch === true;
-    const businessQuestion = /(sham|coco|daily expenses|daily expense|supplier|mattai|machine team|dryer team|dryer weight|store balance|lorry out|salary history|food cash|worker loan|expenses|ஸ்டோர்|சப்ளையர்|மட்டை|மெஷின்|மிஷின்|டிரையர்|லாரி|செலவு|சம்பளம்|கடன்|இருப்பு|பவுடர்)/i.test(question);
+    const businessQuestion = /(sham coco|daily expenses|daily expense|supplier|mattai|machine team|dryer team|dryer weight|store balance|lorry out|salary history|food cash|worker loan|expenses|ஸ்டோர்|சப்ளையர்|மட்டை|மெஷின்|மிஷின்|டிரையர்|லாரி|செலவு|சம்பளம்|கடன்|இருப்பு|பவுடர்)/i.test(question);
 
     if (!businessQuestion) {
       const generalPrompt = [
@@ -94,7 +94,7 @@ module.exports = async function handler(req, res) {
         "Recent conversation:",
         ...history.map(m => (m.role === "model" ? "Assistant: " : "User: ") + m.text),
         "User: " + question
-      ].join("\\n");
+      ].join("\n");
       const requestBody = {
         contents: [{ role: "user", parts: [{ text: generalPrompt }] }],
         generationConfig: { temperature: 0.45, maxOutputTokens: 1200 }
@@ -111,7 +111,7 @@ module.exports = async function handler(req, res) {
         return res.status(502).json({ error: "WASEEM AI சேவையுடன் தொடர்பு கொள்ள முடியவில்லை. பின்னர் முயற்சிக்கவும்." });
       }
       const aiResult = await aiResponse.json();
-      const generalAnswer = aiResult.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\\n").trim();
+      const generalAnswer = aiResult.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n").trim();
       if (!generalAnswer) return res.status(502).json({ error: "AI பதில் கிடைக்கவில்லை. மீண்டும் முயற்சிக்கவும்." });
       const chunks = aiResult.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
       const sources = [...new Map(chunks.map(c => c.web).filter(w => w?.uri).map(w => [w.uri, { title: w.title || w.uri, url: w.uri }])).values()].slice(0, 6);
@@ -267,7 +267,7 @@ module.exports = async function handler(req, res) {
         "கணக்கு: Opening carry + Stock In - Lorry Out",
         "கடைசி closed report தேதி: " + (s.lastClosedReportEnd || "இல்லை"),
         "குறிப்பு: இது Store பக்கத்தின் active balance கணக்கை பயன்படுத்தி கணக்கிடப்பட்டது."
-      ].join("\\n");
+      ].join("\n");
       return res.status(200).json({ answer });
     }
 
