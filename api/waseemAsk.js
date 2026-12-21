@@ -33,7 +33,7 @@ function getServices() {
 
 function safeValue(value) {
   if (value && typeof value.toDate === "function") return value.toDate().toISOString();
-  if (Array.isArray(value)) return value.slice(0, 30).map(safeValue);
+  if (Array.isArray(value)) return value.map(safeValue);
   if (value && typeof value === "object") {
     const clean = {};
     for (const [key, item] of Object.entries(value)) {
@@ -42,7 +42,7 @@ function safeValue(value) {
     }
     return clean;
   }
-  return typeof value === "string" ? value.slice(0, 1000) : value;
+  return value;
 }
 
 module.exports = async function handler(req, res) {
@@ -81,16 +81,20 @@ module.exports = async function handler(req, res) {
       timeZone: "Asia/Colombo", year: "numeric", month: "2-digit", day: "2-digit"
     }).format(new Date());
 
-    // Machine Team daily entries are stored in a document whose ID is YYYY-MM-DD.
-    // Read the exact Sri Lanka calendar-day document instead of an arbitrary 12-doc sample.
+    // Read the COMPLETE Machine Team history, including every date document.
+    // Keep a separate exact-day pointer for deterministic today's answers.
     try {
-      const todayDoc = await db.collection("machineTeam").doc(today).get();
-      snapshot.machineTeam = todayDoc.exists
-        ? [{ id: todayDoc.id, ...safeValue(todayDoc.data()) }]
-        : [];
-      snapshot.machineTeamTodayStatus = todayDoc.exists ? "loaded" : "no document for today";
+      const machineSnap = await db.collection("machineTeam").get();
+      snapshot.machineTeam = machineSnap.docs
+        .map(doc => ({ id: doc.id, ...safeValue(doc.data()) }))
+        .sort((a, b) => String(a.id).localeCompare(String(b.id)));
+      snapshot.machineTeamToday = snapshot.machineTeam.find(doc => doc.id === today) || null;
+      snapshot.machineTeamCoverage = "complete collection read; all available date documents loaded";
+      snapshot.machineTeamTodayStatus = snapshot.machineTeamToday ? "loaded" : "no document for today";
     } catch {
       snapshot.machineTeam = { unavailable: true };
+      snapshot.machineTeamToday = null;
+      snapshot.machineTeamCoverage = "unavailable";
       snapshot.machineTeamTodayStatus = "unavailable";
     }
 
@@ -188,24 +192,14 @@ module.exports = async function handler(req, res) {
       snapshot.machineTeamSuppliersCurrent = { unavailable: true };
     }
 
-    // Small reference/configuration collections are read completely so the assistant
-    // knows the current worker directory, rates, settings and account roster.
-    // Transaction/history collections remain sampled until a question-aware
-    // date/name query is implemented; never present a sample as a full history.
-    const completeCollections = new Set([
-      "dryerWorkerNames", "machineWorkerNames", "workerDirectory", "workerCards",
-      "workerLoans", "supplierAccounts", "settings", "appSettings",
-      "machineRate", "machineOpeningsFix", "machineSupplierBaselineFix"
-    ]);
+    // Read every document in every configured history/reference collection.
+    // No 12-document sample limit: historical totals must use the complete available collection.
     for (const name of COLLECTIONS) {
       if (name === "machineTeam" || name === "machineTeamSuppliers" || name === "storeStock" || name === "storeLoads" || name === "storeReports") continue;
       try {
-        const ref = db.collection(name);
-        const result = completeCollections.has(name) ? await ref.get() : await ref.limit(12).get();
+        const result = await db.collection(name).get();
         snapshot[name] = result.docs.map(doc => ({ id: doc.id, ...safeValue(doc.data()) }));
-        snapshot[name + "Coverage"] = completeCollections.has(name)
-          ? "complete collection read"
-          : "sample only: at most 12 documents; not suitable for full-history totals";
+        snapshot[name + "Coverage"] = "complete collection read; all available documents loaded";
       } catch {
         snapshot[name] = { unavailable: true };
         snapshot[name + "Coverage"] = "unavailable";
@@ -258,8 +252,8 @@ module.exports = async function handler(req, res) {
       "You are WASEEM AI, a careful assistant for SHAM COCO business records.",
       "Reply in the same language as the user; use simple Tamil when the user writes Tamil.",
       "Use only the supplied Firestore snapshot. Never invent totals, dates, people, stock, or transactions.",
-      "CRITICAL UNIT RULE: Mattai / supplier entries in machineTeam sections A-E are COUNTS (pieces/units), NEVER kilograms. Their amount fields must be described as Mattai count, not kg. Do not convert Mattai count to kg or label it kg. Active supplier remainingQuantity and opening quantities are also Mattai counts. Only actual powder/weight records such as storeStock.kg and dryerWeight values are kilograms. Today's date is snapshot.todayDate (Asia/Colombo). For today's Mattai entries, use snapshot.machineTeam[0].sections A-E and sum each section.entries[].amount grouped by name; label every result Mattai (count), not kg. For today's Store powder stock, use snapshot.storeStockToday[0].kg and teams[].kg; these are actual powder kilograms, not Mattai. Clearly distinguish these record types. If the exact daily document is absent/unavailable, say it could not be verified. Never substitute active remaining Mattai balances for today's added entries.",
-      "Store balance is authoritative only from snapshot.storeCurrentBalance.balanceKg, calculated from ALL storeStock, storeLoads and storeReports records using the same month-close and allocation logic as the Store page. When asked for current Store balance, report this exact number in kg and show its opening carry + new stock in - lorry out components. Do not use a monthly report closing balance as the current live balance. If storeCurrentBalanceStatus is unavailable, say the live balance could not be verified. Other collections are still limited to at most 12 documents each. If a requested total or date range from those collections cannot be verified, clearly say the data shown is incomplete.",
+      "CRITICAL UNIT RULE: Mattai / supplier entries in machineTeam sections A-E are COUNTS (pieces/units), NEVER kilograms. Their amount fields must be described as Mattai count, not kg. Do not convert Mattai count to kg or label it kg. Active supplier remainingQuantity and opening quantities are also Mattai counts. Only actual powder/weight records such as storeStock.kg and dryerWeight values are kilograms. Today's date is snapshot.todayDate (Asia/Colombo). For today's Mattai entries, use snapshot.machineTeamToday.sections A-E and sum each section.entries[].amount grouped by name; label every result Mattai (count), not kg. For today's Store powder stock, use snapshot.storeStockToday[0].kg and teams[].kg; these are actual powder kilograms, not Mattai. Clearly distinguish these record types. If the exact daily document is absent/unavailable, say it could not be verified. Never substitute active remaining Mattai balances for today's added entries.",
+      "Store balance is authoritative only from snapshot.storeCurrentBalance.balanceKg, calculated from ALL storeStock, storeLoads and storeReports records using the same month-close and allocation logic as the Store page. When asked for current Store balance, report this exact number in kg and show its opening carry + new stock in - lorry out components. Do not use a monthly report closing balance as the current live balance. If storeCurrentBalanceStatus is unavailable, say the live balance could not be verified. All configured collections are read with get() and no document limit. Use the full historical documents supplied in the snapshot for date-range and lifetime calculations. If any collection is unavailable, or the model context cannot contain the full supplied snapshot, clearly disclose the limitation instead of claiming full coverage.",
       "DAILY EXPENSES MODULE KNOWLEDGE: The website contains Daily Expenses, Machine Team, Dryer Team, Dryer Weight, Store, Loan, Salary/Salary History, Notes, Month Reports, Supplier Portal/Accounts, Worker Access/Cards/Directory, Settings, sound/notification settings and dashboard views. Treat the Daily Expenses website as the source of truth; this assistant is read-only.",
       "DAILY EXPENSES CASH RULES: Each expenses/{YYYY-MM-DD} document contains cashEntries[] (legacy cashReceived may exist) and items[]. Cash received for the day is the sum of cashEntries.amount, or legacy cashReceived when cashEntries is absent. Expense total is the sum of items[].price. Total cash available = recomputed previous-day balance + today's cash received. Day closing balance = total cash available - today's expense total. The website recomputes previous balance from the fresh-start baseline; do not trust stale opening values embedded in old documents. If no exact date records or full date chain are available, do not guess.",
       "MACHINE TEAM DETAIL: Sections A, B, C, D and E are separate Mattai locations. Each section has opening, entries[] (name, amount, time), cut/cutEntries and balance. entries[].amount and cut amounts are Mattai pieces/counts, not kg. For one day, section balance = opening + sum(entries.amount) - sum(cutEntries.amount); legacy section.cut may be used if cutEntries is absent. mtTotals adds opening, added, cut and balance across A-E. The website's continuous balance baseline is 2026-10-02; there is no weekly reset. For a selected date, opening is replayed from all earlier saved machineTeam documents from that baseline, with running balance never below zero. Active supplier balances are rebuilt from named supplier additions and cuts, then reconciled to the location balance. Never infer powder kg from Mattai count.",
@@ -271,12 +265,12 @@ module.exports = async function handler(req, res) {
       "SALARY HISTORY: salaryHistory records are grouped by paidDate, team and period. totalSalary is the saved amount; loanDeducted is shown separately; calcTotal is the calculated net; actualPaid, when present, is a separate actual amount. Dryer Team Food Cash history rows are separate from ordinary salary rows. Do not add food cash twice if it is already included in the period's calculated payment.",
       "SUPPLIER & WORKER PORTALS: supplierAccounts and machineTeamSuppliers are supplier-facing account/current-balance data; supplier portal can show supplier summaries by date range and location. workerDirectory and workerCards describe worker login/card/public team details; workerAccess is access configuration. Never expose passwords, PINs, tokens, or secret fields even if present in the database.",
       "NOTES, REPORTS & DASHBOARD: notes are user-entered operational notes; appSettings/settings/machineRate and fix/baseline collections affect application configuration or calculation baselines. Month Report has live and closed/document views and uses the same module records; do not treat dashboard summaries as independent source transactions. For every answer state which module/date range the number belongs to, and separate actual kg, Mattai count, cash, salary and loan amounts.",
-      "DATA COVERAGE RULE: Coverage metadata identifies whether a collection was read completely or sampled. Any collection marked 'sample only' or 'at most 12 documents' must never be used for full-history totals, all-worker lists, lifetime sums or complete date-range claims. State that the snapshot is incomplete and request a narrower date/name question only if needed. Never imply complete knowledge merely because a collection name is present.",
+      "DATA COVERAGE RULE: Each collection has coverage metadata. A collection marked complete was fully fetched from Firestore at request time. A collection marked unavailable cannot support totals. Use all supplied historical records for requested date ranges and lifetime calculations; never invent missing documents or claim records exist when they do not.",
       "MACHINE TEAM RULES: machineTeam documents are keyed by Sri Lanka date YYYY-MM-DD. sections.A-E each contain opening, entries[], cutting fields and balance. Mattai entries[].amount are piece counts only, never kg. Per-location balance = opening + today's entries - today's cuts. Across dates, carry forward is continuous from baseline 2026-10-02; replay earlier days' entries and cuts, never assume a weekly reset. machineTeamSuppliers/current contains active supplier balances; remainingQuantity and originalOpeningQuantity are Mattai counts. A supplier delete can remove that supplier's historic additions/cuts and affect later balances.",
       "DRYER RULES: Dryer Team pay is based on actual kg × configured RATE_PER_KG (currently website code's rate constant); workers may share a team's kg equally when multiple names are listed. Worker calculation includes kg salary + noKg/fixed salary + food cash - loan deduction. If an actual/manual total exists, distinguish it from the calculated amount. Food cash is separately recorded/grouped by worker. Dryer Weight records are actual powder kilograms; only records explicitly sent to Store count as Store stock.",
       "STORE RULES: Store stock comes from storeStock records sent from Dryer Weight, with kg and optional teams[].kg. Lorry out comes from storeLoads. Store current balance follows active stock after last closed report: opening carry + new stock in - active lorry out. storeReports closes a date boundary and records monthly opening/in/out/closing plus stock/load allocations. Do not mix old closed reports with current active loads or call a monthly closing value the current balance.",
       "DAILY EXPENSES RULES: expenses documents contain cashEntries[] (or legacy cashReceived), items[] with price, opening, date and month. Day balance = previous opening balance + cash received - expense item prices. Monthly expense totals sum item prices. Salary History paid totals are based on paidDate and totalSalary. workerLoans loanBalance is the current outstanding loan balance; do not confuse it with lifetime loan issued.",
-      "DATA COMPLETENESS RULE: Most other collections are currently sampled with limit(12), so their snapshots may be incomplete. Never claim a full historical/monthly/all-worker total from a sampled collection. If a question needs a complete date range, exact worker history, or all transactions, say the available snapshot is limited and do not guess. Prefer exact date documents or complete deterministic calculations where implemented.",
+      "DATA COMPLETENESS RULE: All configured collections are fetched without a 12-document limit. If a collection is unavailable or the supplied snapshot is too large to fit the AI request, disclose that limitation; do not guess or claim 100% coverage.",
       "Do not expose passwords, tokens, API keys, PINs, or authentication details.",
       "This version is read-only. Do not claim to add, edit, or delete records.",
       "User question: " + question,
