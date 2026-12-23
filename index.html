@@ -1,65 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#1f3d24">
-<title>WASEEM — Business Dashboard</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>S.H.A.M Coco Production</title>
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#3B6B35" />
+<link rel="apple-touch-icon" href="logo.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="SHAM Expenses" />
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-messaging-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-functions-compat.js"></script>
 <style>
-:root{--forest:#1f3d24;--green:#3b6b35;--green2:#2e5233;--cream:#f3ecd9;--paper:#fbf8f0;--gold:#d8c89a;--ink:#283528;--muted:#7d8478;--line:#e8e1d1;--white:#fffefa;--shadow:0 12px 32px rgba(42,55,37,.07)}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif}button{font:inherit}.app{min-height:100vh;display:flex}.sidebar{width:258px;background:var(--forest);color:#f8f3e6;padding:28px 18px;display:flex;flex-direction:column;flex-shrink:0}.brand{display:flex;align-items:center;gap:12px;padding:0 10px 32px;border-bottom:1px solid rgba(255,255,255,.13)}.brand-mark{width:42px;height:42px;border:1px solid #bda96d;border-radius:13px;display:grid;place-items:center;color:#e2d3a9;font-family:Fraunces,serif;font-size:21px}.brand-name{font-family:Fraunces,serif;font-size:21px;letter-spacing:.5px}.brand-sub{font-size:10px;color:#c5cbbd;letter-spacing:2px;margin-top:3px}.nav-label{font-size:10px;letter-spacing:1.8px;color:#aebba9;margin:27px 12px 11px}.nav{display:grid;gap:6px}.nav a{color:#dce4d6;text-decoration:none;padding:12px 13px;border-radius:11px;display:flex;align-items:center;gap:12px;font-size:13px;transition:.2s}.nav a:hover,.nav a.active{background:#35583a;color:#fff}.nav a.active{box-shadow:inset 3px 0 #d8c89a}.nav svg{width:18px;height:18px;opacity:.9}.sidebar-bottom{margin-top:auto;padding:18px 10px 0;border-top:1px solid rgba(255,255,255,.13);font-size:11px;color:#b9c4b4;line-height:1.7}.main{flex:1;min-width:0;padding:30px 38px 40px;max-width:1600px;margin:0 auto;width:100%}.topbar{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:32px}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--green);font-weight:700;text-transform:uppercase}.page-title{font-family:Fraunces,serif;font-size:32px;color:var(--forest);margin:7px 0 0}.top-actions{display:flex;align-items:center;gap:12px}.date-chip,.profile{border:1px solid var(--line);background:var(--white);border-radius:12px;padding:10px 14px;font-size:12px;color:#596453}.profile{display:flex;align-items:center;gap:9px}.avatar{width:28px;height:28px;border-radius:9px;background:var(--cream);display:grid;place-items:center;color:var(--forest);font-weight:700}.welcome{background:var(--forest);border-radius:20px;padding:28px 30px;color:#fff;position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:20px;box-shadow:var(--shadow)}.welcome:after{content:"";position:absolute;width:260px;height:260px;border:1px solid rgba(216,200,154,.2);border-radius:50%;right:8%;top:-155px;box-shadow:0 0 0 28px rgba(216,200,154,.035),0 0 0 58px rgba(216,200,154,.025)}.welcome h2{font-family:Fraunces,serif;font-size:25px;font-weight:600;margin:0 0 8px}.welcome p{margin:0;color:#d3ddce;font-size:13px}.welcome-tag{z-index:1;border:1px solid rgba(216,200,154,.45);border-radius:12px;padding:10px 14px;color:#e4d6ae;font-size:11px;letter-spacing:1px;white-space:nowrap}.section-head{display:flex;justify-content:space-between;align-items:end;margin:30px 0 15px}.section-head h3{font-family:Fraunces,serif;font-size:20px;color:var(--forest);margin:0}.section-head span{font-size:11px;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.stat{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:19px;box-shadow:0 5px 18px rgba(42,55,37,.025)}.stat-top{display:flex;justify-content:space-between;align-items:center}.stat-icon{width:36px;height:36px;border-radius:11px;background:#edf1e7;color:var(--green);display:grid;place-items:center}.stat-icon svg{width:18px;height:18px}.stat-label{font-size:11px;color:var(--muted);margin-top:14px}.stat-value{font-family:Fraunces,serif;color:var(--forest);font-size:25px;margin-top:5px}.stat-note{font-size:10px;color:#8a9184;margin-top:4px}.modules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.module{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:19px;display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;transition:transform .2s,box-shadow .2s,border-color .2s}.module:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--gold)}.module-icon{width:44px;height:44px;border-radius:13px;background:var(--cream);color:var(--forest);display:grid;place-items:center;flex-shrink:0}.module-icon svg{width:21px;height:21px}.module h4{font-size:13px;margin:0 0 4px;color:var(--forest)}.module p{font-size:10px;margin:0;color:var(--muted)}.arrow{margin-left:auto;color:#a5a58f;font-size:20px}.bottom-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:15px;margin-top:25px}.panel{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:20px}.panel h3{font-family:Fraunces,serif;color:var(--forest);font-size:18px;margin:0 0 5px}.panel .sub{font-size:11px;color:var(--muted);margin-bottom:17px}.activity{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #f0ebdf}.activity:first-of-type{border-top:0}.activity-dot{width:9px;height:9px;background:#9eae86;border-radius:50%;flex-shrink:0}.activity strong{font-size:12px;font-weight:600}.activity small{display:block;font-size:10px;color:var(--muted);margin-top:3px}.activity time{margin-left:auto;font-size:10px;color:#9a9d91}.quick-note{background:#f5f0e3;border:1px solid #e9dfc5;border-radius:12px;padding:15px;font-size:12px;line-height:1.7;color:#68715e}.quick-note strong{color:var(--forest)}.footer{text-align:center;font-size:10px;color:#9a9d91;margin-top:28px}.mobile-menu{display:none;background:var(--forest);border:0;color:#fff;border-radius:10px;padding:9px}.mobile-menu svg{width:20px;height:20px}
-@media(max-width:1050px){.main{padding:25px}.stats{grid-template-columns:repeat(2,1fr)}.modules{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:700px){.sidebar{position:fixed;z-index:10;left:-270px;top:0;bottom:0;transition:left .25s;width:258px;box-shadow:12px 0 30px #15251a33}.sidebar.open{left:0}.main{padding:20px 15px 28px}.mobile-menu{display:grid;place-items:center}.topbar{align-items:flex-start;margin-bottom:22px}.page-title{font-size:25px}.date-chip{display:none}.profile{padding:7px 9px}.welcome{padding:23px 20px}.welcome h2{font-size:21px}.welcome-tag{display:none}.stats{gap:10px}.stat{padding:14px}.stat-value{font-size:21px}.modules{grid-template-columns:1fr;gap:10px}.bottom-grid{grid-template-columns:1fr}.section-head{margin-top:25px}}
-</style>
-</head>
-<body>
-<div class="app">
-<aside class="sidebar" id="sidebar">
-  <div class="brand"><div class="brand-mark">W</div><div><div class="brand-name">WASEEM</div><div class="brand-sub">BUSINESS DESK</div></div></div>
-  <div class="nav-label">MAIN MENU</div>
-  <nav class="nav">
-    <a class="active" href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>Dashboard</a>
-    <a href="#matta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 8h16l-1 12H5L4 8Z"/><path d="M8 8V5a4 4 0 0 1 8 0v3"/></svg>Matta Sanction</a>
-    <a href="#machine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.8.1l-.2.1h-3.4l-.1-.2a1.7 1.7 0 0 0-1.6-1l-.2.1-3-1.7.1-.2a1.7 1.7 0 0 0-.1-1.8l-.1-.2v-3.4l.2-.1a1.7 1.7 0 0 0 1-1.6l-.1-.2 1.7-3 .2.1a1.7 1.7 0 0 0 1.8-.1l.2-.1h3.4l.1.2a1.7 1.7 0 0 0 1.6 1l.2-.1 3 1.7-.1.2a1.7 1.7 0 0 0 .1 1.8l.1.2v3.4Z"/></svg>Machine Team</a>
-    <a href="#dryer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19V9l8-5 8 5v10"/><path d="M8 19v-6h8v6M3 19h18"/></svg>Dryer Team</a>
-    <a href="#salary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M8 15h3"/></svg>Salary</a>
-    <a href="#loan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Loan</a>
-  </nav>
-  <div class="sidebar-bottom">Simple. Clear. Organized.<br>Manage your daily business in one place.</div>
-</aside>
-<main class="main" id="home">
-  <header class="topbar">
-    <div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div><div class="eyebrow">YOUR WORKSPACE</div><h1 class="page-title">Dashboard</h1></div></div>
-    <div class="top-actions"><div class="date-chip" id="today">Today</div><div class="profile"><div class="avatar">W</div><span>Waseem</span></div></div>
-  </header>
-  <section class="welcome"><div><h2>Welcome back, Waseem</h2><p>Here’s your business workspace at a glance.</p></div><div class="welcome-tag">BUSINESS OVERVIEW</div></section>
-  <div class="section-head"><h3>Overview</h3><span>Your workspace shortcuts</span></div>
-  <section class="stats">
-    <div class="stat"><div class="stat-top"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></div></div><div class="stat-label">Matta Sanction</div><div class="stat-value">—</div><div class="stat-note">Open section to view details</div></div>
-    <div class="stat"><div class="stat-top"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg></div></div><div class="stat-label">Machine Team</div><div class="stat-value">—</div><div class="stat-note">Open section to view details</div></div>
-    <div class="stat"><div class="stat-top"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19h16M6 19V9l6-4 6 4v10M9 19v-6h6v6"/></svg></div></div><div class="stat-label">Dryer Team</div><div class="stat-value">—</div><div class="stat-note">Open section to view details</div></div>
-    <div class="stat"><div class="stat-top"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></div></div><div class="stat-label">Salary & Loan</div><div class="stat-value">—</div><div class="stat-note">Open section to view details</div></div>
-  </section>
-  <div class="section-head"><h3>Quick Access</h3><span>Choose a section to get started</span></div>
-  <section class="modules">
-    <a class="module" href="#matta"><div class="module-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 8h16l-1 12H5L4 8Z"/><path d="M8 8V5a4 4 0 0 1 8 0v3"/></svg></div><div><h4>Matta Sanction</h4><p>Supplier and matta details</p></div><span class="arrow">›</span></a>
-    <a class="module" href="#machine"><div class="module-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19 13.5a7 7 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7 7 0 0 0-2.6-1.5L13.5 2h-4L9 5a7 7 0 0 0-2.6 1.5L4 5.5 2 9l2 1.5a7 7 0 0 0 0 3L2 15l2 3.5 2.4-1A7 7 0 0 0 9 19l.5 3h4l.5-3a7 7 0 0 0 2.6-1.5l2.4 1 2-3.5Z"/></svg></div><div><h4>Machine Team</h4><p>Machine work records</p></div><span class="arrow">›</span></a>
-    <a class="module" href="#dryer"><div class="module-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19V9l8-5 8 5v10M8 19v-6h8v6M3 19h18"/></svg></div><div><h4>Dryer Team</h4><p>Dryer work and daily records</p></div><span class="arrow">›</span></a>
-    <a class="module" href="#salary"><div class="module-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M8 15h3"/></svg></div><div><h4>Salary</h4><p>Worker salary details</p></div><span class="arrow">›</span></a>
-    <a class="module" href="#loan"><div class="module-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div><h4>Loan</h4><p>Loan and balance details</p></div><span class="arrow">›</span></a>
-  </section>
-  <section class="bottom-grid">
-    <div class="panel"><h3>Workspace Activity</h3><div class="sub">Your recent updates will appear here</div><div class="activity"><span class="activity-dot"></span><div><strong>Workspace created</strong><small>Your business dashboard is ready to use</small></div><time>Just now</time></div><div class="activity"><span class="activity-dot"></span><div><strong>Quick access added</strong><small>All main sections are available above</small></div><time>Today</time></div></div>
-    <div class="panel"><h3>Quick Note</h3><div class="sub">A simple place to stay organized</div><div class="quick-note"><strong>Welcome to your workspace.</strong><br>This is your new dashboard. Your records and totals can be connected to each section as we build them.</div></div>
-  </section>
-  <div class="footer">WASEEM BUSINESS DESK · YOUR WORKSPACE</div>
-</main>
-</div>
-<script>
-const menu=document.getElementById('sidebar');document.getElementById('menuBtn').addEventListener('click',()=>menu.classList.toggle('open'));document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.nav a').forEach(x=>x.classList.remove('active'));a.classList.add('active');menu.classList.remove('open')}));document.getElementById('today').textContent=new Intl.DateTimeFormat('en-LK',{weekday:'short',day:'2-digit',month:'short',year:'numeric'}).format(new Date());
-</script>
-</body>
-</html>
