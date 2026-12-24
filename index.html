@@ -47,7 +47,9 @@ body.locked #authPanel p.muted{line-height:1.65}
 
 #loginPage{display:none}
 body.locked{min-height:100vh;overflow-x:hidden}
-body.locked header,body.locked .nav,body.locked .warning,body.locked main{display:none!important}
+body.locked header,body.locked .nav,body.locked .warning{display:none!important}
+body.locked main{display:block!important;min-height:100vh;width:100%;max-width:none;margin:0;padding:0!important}
+body.locked main> :not(#loginPage){display:none!important}
 body.locked #loginPage{display:grid;min-height:100vh;width:100%;padding:clamp(22px,5vw,70px);grid-template-columns:minmax(0,1fr) minmax(320px,480px);align-items:center;gap:clamp(25px,7vw,90px);background:radial-gradient(ellipse at 15% 15%,#d7ecdf 0%,transparent 42%),linear-gradient(125deg,#073c2b 0%,#0c6040 52%,#eaf2ec 52%,#f8faf8 100%)}
 body.locked #loginPage:before{content:"PURE QUALITY.\\A TRUSTED BUSINESS.\\A\\A WASEEM COCONUT OIL\\A\\A Manage your oil loads, bottling, shop sales and payments in one secure place.";white-space:pre-line;display:block;color:#fff;font-size:clamp(25px,4vw,48px);font-weight:850;line-height:1.28;letter-spacing:-.04em;max-width:600px}
 body.locked #authPanel{grid-column:2;grid-row:1;width:100%;max-width:480px;margin:0;padding:clamp(22px,3vw,36px);border-radius:22px;box-shadow:0 22px 60px rgba(4,39,25,.18)}
