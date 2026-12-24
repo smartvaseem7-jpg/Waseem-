@@ -27,6 +27,20 @@ button[type=button],.remove{background:#eef3ef;color:#315743;border-color:#dce7d
 @media print{header,.nav,.noprint,.warning{display:none!important}body{background:white}main{padding:0;max-width:none}.card{border:0;box-shadow:none;padding:0}table{min-width:0}td,th{font-size:11px;padding:6px}}
 </style><header><h2>WASEEM — COCONUT PURE OIL</h2><div>Load • Bottling • Shop Bills • Collections • Reports</div></header><main>
 <div class="warning">முக்கியம்: இந்த முதல் பதிப்பு data-வை இந்த browser/device-ல் மட்டும் சேமிக்கும். பல சாதனங்களில் பகிர்ந்து பயன்படுத்த database இணைப்பு தேவை. அடிக்கடி Backup எடுக்கவும்.</div>
+
+<style>
+#authPanel{max-width:520px;margin:28px auto;padding:24px;background:white;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+#authPanel h2{margin:0 0 8px}#authPanel button{margin-top:12px}#cloudStatus{padding:10px 13px;border-radius:9px;background:#edf4ee;color:#315743;font-size:13px;margin:12px 0}
+body.locked main> :not(#authPanel){display:none!important}
+</style>
+<div id="authPanel">
+<h2>Secure Cloud Login</h2>
+<p class="muted">உங்கள் Supabase account email மற்றும் password மூலம் Login செய்யுங்கள். அதே account-ஐ phone மற்றும் laptop இரண்டிலும் பயன்படுத்தவும்.</p>
+<div id="cloudStatus">Cloud connection இன்னும் தொடங்கவில்லை.</div>
+<form id="loginForm"><label>Email</label><input name="email" type="email" autocomplete="username" required><label>Password</label><input name="password" type="password" autocomplete="current-password" required><button type="submit">Login & Sync</button></form>
+<div class="grid"><button type="button" id="refreshCloud">Refresh Cloud Data</button><button type="button" id="logoutCloud">Logout</button></div>
+<p class="muted">புதிய account உருவாக்க வேண்டாம். Supabase-ல் ஏற்கனவே உருவாக்கிய account-ஐ பயன்படுத்தவும்.</p>
+</div>
 <nav class="nav noprint" id="nav"></nav>
 <section id="home" class="show"><h2>Dashboard</h2><div class="grid" id="stats"></div><div class="card"><h3>Active Loads</h3><div id="active"></div></div></section>
 <section id="loads"><div class="card"><h2>Oil Load Purchase</h2><form id="loadForm"><div class="grid"><div><label>Load Number</label><input name="number" placeholder="Auto number"></div><div><label>Date</label><input name="date" type="date" required></div><div><label>Litres</label><input name="litres" type="number" min=".01" step=".01" required></div><div><label>Purchase Cost (Rs)</label><input name="purchase" type="number" min="0" step=".01" required></div><div><label>Transport (Rs)</label><input name="transport" type="number" min="0" value="0"></div><div><label>Loading / Other (Rs)</label><input name="extra" type="number" min="0" value="0"></div></div><button>Save Load</button></form></div><div class="card"><h3>Load List</h3><div id="loadTable" class="scroll"></div></div></section>
@@ -82,4 +96,133 @@ $('#printPeriod').onclick=()=>{let a=$('#from').value,b=$('#to').value,s=D.sales
 $('#backup').onclick=()=>{let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:'application/json'}));a.href=u;a.download='waseem-oil-backup.json';a.click();URL.revokeObjectURL(u)};
 $('#restore').onchange=e=>{let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.loads||!d.sales||!d.shops)throw 0;if(confirm('Replace existing records with backup?')){D=d;save()}}catch(x){alert('Invalid backup')}};r.readAsText(e.target.files[0])};
 document.querySelectorAll('form input[type=date]').forEach(x=>x.value=today());render();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=>{
+'use strict';
+const SUPABASE_URL='https://idwtwtedwrbsmhzbradn.supabase.co';
+const SUPABASE_KEY='sb_publishable_fLaU92vZz6n9XFceGwwE_Q_5VW0gK7J';
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const statusEl=document.getElementById('cloudStatus');
+const setStatus=(msg,bad=false)=>{statusEl.textContent=msg;statusEl.style.background=bad?'#fff0ed':'#edf4ee';statusEl.style.color=bad?'#9b3528':'#315743'};
+const uid=()=>crypto.randomUUID();
+const hasLocal=()=>['loads','bottles','shops','sales','payments'].some(k=>(D[k]||[]).length);
+let cloudReady=false, syncQueue=Promise.resolve(), busy=false;
+document.body.classList.add('locked');
+
+function normalizeLocal(){
+ const lm=new Map(),sm=new Map(),shm=new Map(),pm=new Map();
+ for(const l of D.loads){const old=l.id;if(!old||!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(old))l.id=uid();lm.set(old,l.id)}
+ for(const s of D.shops){const old=s.id;if(!old||!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(old))s.id=uid();shm.set(old,s.id)}
+ for(const s of D.sales){const old=s.id;if(!old||!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(old))s.id=uid();sm.set(old,s.id)}
+ for(const b of D.bottles){if(!b.id||!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(b.id))b.id=uid();b.load=lm.get(b.load)||b.load;b._dbIds=b._dbIds||{}}
+ for(const s of D.sales){s.shop=shm.get(s.shop)||s.shop;s.lines=s.lines||[];for(const x of s.lines){if(!x.id||!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(x.id))x.id=uid();x.load=lm.get(x.load)||x.load} }
+ for(const p of D.payments){if(!p.id||!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(p.id))p.id=uid();p.sale=sm.get(p.sale)||p.sale;p.load=lm.get(p.load)||p.load}
+ for(const l of D.loads){l._expenseIds=l._expenseIds||{transport:uid(),extra:uid()};}
+}
+
+async function upsert(table,rows){
+ if(!rows.length)return;
+ const {error}=await client.from(table).upsert(rows,{onConflict:'id'});
+ if(error)throw new Error(table+': '+error.message);
+}
+async function uploadAll(){
+ normalizeLocal();
+ const loads=D.loads.map(l=>({id:l.id,load_number:l.number,received_date:l.date,litres:l.litres,purchase_price:l.purchase,notes:l.notes||null}));
+ await upsert('oil_loads',loads);
+ const expenses=[];
+ for(const l of D.loads){
+  l._expenseIds=l._expenseIds||{transport:uid(),extra:uid()};
+  if(Number(l.transport)>0)expenses.push({id:l._expenseIds.transport,load_id:l.id,expense_date:l.date,description:'Transport',amount:Number(l.transport)});
+  if(Number(l.extra)>0)expenses.push({id:l._expenseIds.extra,load_id:l.id,expense_date:l.date,description:'Loading / Other',amount:Number(l.extra)});
+ }
+ await upsert('load_expenses',expenses);
+ const bottles=[];
+ for(const b of D.bottles){
+  b._dbIds=b._dbIds||{};
+  for(const [kind,size] of [['q250',250],['q500',500],['q1000',1000]]){
+   const qty=Number(b[kind])||0;if(qty<=0)continue;
+   b._dbIds[kind]=b._dbIds[kind]||uid();
+   bottles.push({id:b._dbIds[kind],load_id:b.load,production_date:b.date,bottle_size_ml:size,quantity:qty});
+  }
+ }
+ await upsert('bottling',bottles);
+ await upsert('shops',D.shops.map(s=>({id:s.id,shop_name:s.name,phone:s.phone||'',address:s.address||''})));
+ const sales=D.sales.map(s=>({id:s.id,shop_id:s.shop,bill_number:s.bill,sale_date:s.date,notes:s.note||null}));
+ await upsert('sales',sales);
+ const items=[];
+ for(const s of D.sales)for(const x of s.lines){
+  items.push({id:x.id,sale_id:s.id,load_id:x.load,bottle_size_ml:x.kind==='q250'?250:x.kind==='q500'?500:1000,quantity:x.qty,unit_price:x.price});
+ }
+ await upsert('sale_items',items);
+ await upsert('payments',D.payments.map(p=>({id:p.id,sale_id:p.sale,load_id:p.load,payment_date:p.date,amount:p.amount,payment_method:p.method||'',notes:p.notes||null})));
+}
+
+async function readAll(){
+ const tables=['oil_loads','load_expenses','bottling','shops','sales','sale_items','payments'];
+ const result=await Promise.all(tables.map(t=>client.from(t).select('*')));
+ for(let i=0;i<result.length;i++)if(result[i].error)throw new Error(tables[i]+': '+result[i].error.message);
+ const [loadsR,expensesR,bottlesR,shopsR,salesR,itemsR,paymentsR]=result.map(x=>x.data||[]);
+ const expByLoad={};
+ for(const e of expensesR){expByLoad[e.load_id]=expByLoad[e.load_id]||{transport:0,extra:0,ids:{}};const z=expByLoad[e.load_id];if(/transport/i.test(e.description))z.transport+=Number(e.amount);else z.extra+=Number(e.amount);if(/transport/i.test(e.description))z.ids.transport=e.id;else z.ids.extra=e.id}
+ const loads=loadsR.map(l=>{const z=expByLoad[l.id]||{transport:0,extra:0,ids:{}};return{id:l.id,number:l.load_number,date:l.received_date,litres:Number(l.litres),purchase:Number(l.purchase_price),transport:z.transport,extra:z.extra,_expenseIds:z.ids}});
+ const batchMap=new Map();
+ for(const b of bottlesR){const key=b.load_id+'|'+b.production_date;let v=batchMap.get(key);if(!v){v={id:uid(),load:b.load_id,date:b.production_date,q250:0,q500:0,q1000:0,_dbIds:{}};batchMap.set(key,v)}const k=b.bottle_size_ml===250?'q250':b.bottle_size_ml===500?'q500':'q1000';v[k]+=Number(b.quantity);v._dbIds[k]=b.id}
+ const shops=shopsR.map(s=>({id:s.id,name:s.shop_name,phone:s.phone,address:s.address}));
+ const linesBySale={};for(const x of itemsR){linesBySale[x.sale_id]=linesBySale[x.sale_id]||[];linesBySale[x.sale_id].push({id:x.id,load:x.load_id,kind:x.bottle_size_ml===250?'q250':x.bottle_size_ml===500?'q500':'q1000',qty:Number(x.quantity),price:Number(x.unit_price)})}
+ const sales=salesR.map(s=>({id:s.id,bill:s.bill_number,shop:s.shop_id,date:s.sale_date,lines:linesBySale[s.id]||[],paid:0,note:s.notes||''}));
+ const payments=paymentsR.map(p=>({id:p.id,sale:p.sale_id,load:p.load_id,date:p.payment_date,amount:Number(p.amount),method:p.payment_method||'',notes:p.notes||''}));
+ return{loads,bottles:[...batchMap.values()],shops,sales,payments};
+}
+function validateLegacy(){
+ for(const s of D.sales){
+  const unique=[...new Set((s.lines||[]).map(x=>x.load))];
+  const oldPayments=D.payments.filter(p=>p.sale===s.id&&!p.load);
+  if((Number(s.paid)>0||oldPayments.length)&&unique.length!==1)
+   throw new Error('பழைய Bill '+s.bill+' ஒன்றுக்கு மேற்பட்ட Load-களை கொண்டுள்ளது. அதன் பழைய payment-ஐ எந்த Load-க்கு ஒதுக்குவது தெளிவில்லை. பாதுகாப்புக்காக upload நிறுத்தப்பட்டது.');
+  if(Number(s.paid)>0){D.payments.push({id:uid(),sale:s.id,load:unique[0],date:s.date,amount:Number(s.paid),method:'Legacy initial payment'});s.paid=0}
+  for(const p of oldPayments)p.load=unique[0];
+ }
+}
+async function loadCloud(){
+ setStatus('Cloud data ஏற்றப்படுகிறது...');
+ const cloud=await readAll();
+ const cloudHas=cloud.loads.length+cloud.bottles.length+cloud.shops.length+cloud.sales.length+cloud.payments.length>0;
+ if(cloudHas){
+  localStorage.setItem(K+'_precloud_backup',JSON.stringify(D));
+  D=cloud;localStorage.setItem(K,JSON.stringify(D));render();
+  setStatus('Cloud connected. எல்லா சாதனங்களிலும் ஒரே database பயன்படுத்தப்படுகிறது.');
+ }else if(hasLocal()){
+  const ok=confirm('Supabase cloud database காலியாக உள்ளது. இந்த browser-ல் உள்ள பழைய records-ஐ cloud-க்கு upload செய்யவா? முதலில் local backup பாதுகாக்கப்படும்.');
+  if(ok){validateLegacy();await uploadAll();const fresh=await readAll();D=fresh;localStorage.setItem(K,JSON.stringify(D));render();setStatus('பழைய records cloud-க்கு upload செய்யப்பட்டன.')}
+  else{D={loads:[],bottles:[],shops:[],sales:[],payments:[]};render();setStatus('Cloud காலியாக உள்ளது. பழைய local backup மாற்றப்படவில்லை.')}
+ }else{D=cloud;render();setStatus('Cloud connected. புதிய பதிவுகளைத் தொடங்கலாம்.')}
+ cloudReady=true;document.body.classList.remove('locked');
+}
+async function refresh(){
+ if(busy)return;busy=true;
+ try{await loadCloud()}catch(e){setStatus('Sync error: '+e.message,true);alert('Cloud sync error: '+e.message)}finally{busy=false}
+}
+document.getElementById('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.currentTarget;setStatus('Login செய்கிறது...');
+ const {data,error}=await client.auth.signInWithPassword({email:f.email.value.trim(),password:f.password.value});
+ if(error){setStatus('Login failed: '+error.message,true);return}
+ await refresh();
+});
+document.getElementById('refreshCloud').onclick=refresh;
+document.getElementById('logoutCloud').onclick=async()=>{
+ await client.auth.signOut();cloudReady=false;document.body.classList.add('locked');setStatus('Logged out. மீண்டும் login செய்யவும்.');
+};
+const originalSave=save;
+save=function(){
+ localStorage.setItem(K,JSON.stringify(D));render();
+ if(!cloudReady){setStatus('Local backup மட்டும் சேமிக்கப்பட்டது. Cloud login தேவை.',true);return}
+ syncQueue=syncQueue.then(async()=>{try{await uploadAll();localStorage.setItem(K,JSON.stringify(D));setStatus('Saved to cloud successfully.')}catch(e){setStatus('Cloud save failed: '+e.message,true);alert('Cloud save failed. இந்த browser-ல் local copy உள்ளது. Backup எடுக்கவும். '+e.message)}});
+};
+(async()=>{
+ const {data}=await client.auth.getSession();
+ if(data.session){await refresh()}else{setStatus('Supabase login செய்யவும்.')}
+})();
+})();
 </script></main></html>
