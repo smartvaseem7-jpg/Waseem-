@@ -1,42 +1,29 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WASEEM Coconut Pure Oil</title><style>
-:root{--ink:#1f2a1c;--muted:#5d6857;--line:#dde3d6;--bg:#f5f7f2;--leaf:#1f5c38;--husk:#6b4226;--oil:#e9b42f}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans Tamil",system-ui,Arial,sans-serif;overflow-wrap:anywhere}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;border-bottom:1px solid var(--line);padding:14px 24px 14px 254px}
-header h2{margin:0;font-size:20px}header div{color:var(--muted);font-size:13px}.topright{display:flex;gap:12px;align-items:center}
-main{padding:22px 24px 50px 254px;max-width:1500px;margin:auto}
-.warning{background:#fff8e3;border:1px solid #f0dca0;border-radius:10px;padding:11px 14px;margin-bottom:18px;font-size:14px}
-.nav{position:fixed;top:0;bottom:0;left:0;width:230px;background:var(--husk);padding:18px 12px;display:flex;flex-direction:column;gap:6px;overflow:auto;z-index:5}
-.nav:before{content:"WASEEM\A Coconut Oil";white-space:pre;color:#fff;font-weight:800;font-size:20px;padding:4px 10px 18px}
-button{font:600 15px inherit;font-family:inherit;min-height:46px;padding:10px 18px;border:0;border-radius:10px;background:var(--leaf);color:#fff;cursor:pointer}
-button:hover{filter:brightness(1.12)}:focus-visible{outline:3px solid var(--oil);outline-offset:2px}
-button[type=button],.remove{background:#e8efe2;color:var(--leaf)}
-.nav button{background:transparent;color:#fff;text-align:left;flex:none}.nav button.on{background:var(--oil);color:#2b1c05}
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WASEEM Coconut Pure Oil</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Montserrat:wght@700;800&family=Noto+Sans+Tamil:wght@400;700&display=swap" rel="stylesheet"><style>
+:root{--g:#067a55;--k:#1d1b19;--m:#66645f;--l:#e8e8e4}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#06704e radial-gradient(#ffffff55 1.5px,transparent 2px) 0 0/36px 36px;color:var(--k);font:15px/1.55 Inter,"Noto Sans Tamil",sans-serif;padding:16px;overflow-wrap:anywhere}
+header,main,.nav{max-width:1160px;margin:0 auto}h1,h2,h3,.stat{font-family:Montserrat,"Noto Sans Tamil",sans-serif;line-height:1.2}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border-radius:24px 24px 0 0;padding:16px 24px}header h2{margin:0;font-size:18px}header div{color:var(--m);font-size:13px}.topright{display:flex;gap:10px}
+.nav{display:flex;gap:4px;overflow-x:auto;background:#fff;padding:8px 14px;border-bottom:1px solid var(--l);position:sticky;top:0;z-index:5}
+main{background:#fbfbf9;border-radius:0 0 24px 24px;padding:22px}
+button{font:600 14px Inter,"Noto Sans Tamil",sans-serif;min-height:46px;padding:10px 22px;border-radius:40px;border:1px solid var(--k);background:var(--k);color:#fff;cursor:pointer}button:hover{opacity:.86}:focus-visible{outline:3px solid #2fc28d;outline-offset:2px}
+button[type=button],.remove{background:#fff;color:var(--k);border-color:var(--l);box-shadow:0 4px 14px #0000000d}
+.nav button{flex:none;background:none;border:0;box-shadow:none;color:var(--m)}.nav button.on{background:var(--g);color:#fff}
+.warning{font-size:13px;color:var(--m);border:1px solid var(--l);border-radius:14px;background:#fff;padding:10px 14px;margin-bottom:18px}
 section{display:none}.show{display:block}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
-.card h2{margin:0 0 14px;font-size:21px}.card h3{margin:0 0 12px;font-size:17px;color:var(--leaf)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin-bottom:14px}
-.stat{font-size:25px;font-weight:800;color:var(--leaf)}#stats .card{margin:0;border-left:5px solid var(--oil)}
-label{display:block;font-weight:600;font-size:14px;margin:8px 0 5px}
-input,select{width:100%;min-height:46px;padding:10px 12px;border:1px solid #bcc7b3;border-radius:10px;background:#fff;font:inherit;color:inherit}
-.scroll,#active{overflow-x:auto;max-width:100%}table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:14px;overflow-wrap:normal}th{background:#eef3e9}
-.line{border:1px dashed #bcc7b3;border-radius:10px;padding:12px;margin-bottom:12px}.muted{color:var(--muted);font-size:14px}
-hr{border:0;border-top:1px solid var(--line);margin:18px 0}
-.hero{background:var(--leaf);color:#fff;border-radius:14px;padding:24px;margin-bottom:16px}.hero h1{margin:0;font-size:30px}.hero p{margin:4px 0 0}
-.quick{border:2px solid var(--oil)}.quickbuttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-.dashrow,.activity-shop{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
-.dashrow{grid-template-columns:1fr 1fr}.quick{grid-column:1/-1;order:-1}
-.card,.dashrow>*,.activity-shop>*{min-width:0}
+.card{background:#fff;border:1px solid var(--l);border-radius:22px;padding:22px;margin-bottom:16px;box-shadow:0 12px 32px #0000000a;min-width:0}.card h2,.card h3{margin:0 0 14px}
+.hero{padding:30px 4px 36px}.hero h1{font-size:clamp(34px,6vw,62px);font-weight:800;margin:0 0 14px;letter-spacing:-.02em}.hero h1 span{color:var(--g);display:block}.hero p{color:var(--m);font-size:17px;margin:0 0 20px}.hero button{margin:0 8px 8px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-bottom:14px}.stat{font-size:24px;font-weight:800;color:var(--g)}#stats .card{margin:0}
+.dashrow,.activity-shop{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.quick{background:var(--k);color:#fff}.quickbuttons{display:grid;gap:10px}
+.acc{border:1px solid var(--l);border-radius:16px;padding:14px;margin-bottom:12px}.acc dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0 0}.acc dt{color:var(--m);font-size:12px}.acc dd{margin:0;font-weight:600}.tag{float:right;background:#e3f5ed;color:var(--g);border-radius:20px;padding:3px 12px;font-size:12px}
+label{display:block;font-weight:600;font-size:13px;margin:8px 0 5px}input,select{width:100%;min-height:46px;padding:10px 13px;border:1px solid #d8d8d3;border-radius:14px;background:#fff;font:inherit}
+.scroll,#active{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--l);font-size:13px;overflow-wrap:normal}th{color:var(--m)}
+.line{border:1px dashed #ccc;border-radius:16px;padding:12px;margin-bottom:12px}.muted{color:var(--m);font-size:13px}hr{border:0;border-top:1px solid var(--l)}
 #loginPage{display:none}body.locked header,body.locked .nav,body.locked .warning,body.locked main>:not(#loginPage){display:none!important}
-body.locked main{padding:20px;min-height:100vh;display:grid;place-items:center}
-body.locked #loginPage{display:block;width:min(440px,100%)}
-#authPanel{background:#fff;border:1px solid var(--line);border-top:6px solid var(--oil);border-radius:16px;padding:26px}
-#authPanel:before{content:"WASEEM Coconut Oil";font-weight:800;color:var(--leaf);font-size:22px}
-#authPanel form button{width:100%;margin-top:14px}#cloudStatus{background:#eef3e9;border-radius:10px;padding:10px;margin:12px 0;font-size:14px}
-@media(max-width:760px){header{padding:12px 14px}.topright{display:none}main{padding:0 12px 40px}
-.nav{position:sticky;top:0;width:auto;flex-direction:row;overflow-x:auto;margin:0 -12px 14px;padding:8px}.nav:before{display:none}
-.dashrow{grid-template-columns:1fr}#stats{grid-template-columns:1fr 1fr;gap:10px}#stats .card{padding:12px}.stat{font-size:20px}.quickbuttons{grid-template-columns:1fr 1fr}}
-@media print{header,.nav,.noprint,.warning{display:none!important}body{background:#fff}main{padding:0}.card{border:0;padding:0}}
+body.locked main{background:none;display:grid;place-items:center;min-height:calc(100vh - 32px);padding:0}body.locked #loginPage{display:block;width:min(440px,100%)}
+#authPanel{background:#fff;border-radius:24px;padding:28px}#authPanel:before{content:"WASEEM Coconut Oil";font:800 22px Montserrat,sans-serif;color:var(--g)}#authPanel form button{width:100%;margin-top:14px}#cloudStatus{border-radius:12px;padding:10px;margin:12px 0;background:#edf4ee}
+@media(max-width:700px){body{padding:8px}main{padding:14px}.topright{display:none}.card{padding:16px}#stats{grid-template-columns:1fr 1fr}.stat{font-size:18px}}
+@media print{header,.nav,.noprint,.warning{display:none!important}body{background:#fff;padding:0}}
 </style><header><div><h2>Welcome back, Waseem!</h2><div>Smart Business. Better Growth.</div></div><div class="topright"><span class="datepill" id="todayLabel">📅</span><span>👤 Admin</span><button type="button" id="refreshApp" class="noprint" onclick="location.reload()">↻ Refresh App</button></div></header><main>
 <div class="warning">Cloud database: முதலில் Supabase account-ல் Login செய்யவும். அதே account-ஐ phone மற்றும் laptop இரண்டிலும் பயன்படுத்தினால் பதிவுகள் பகிரப்படும். Internet connection தேவை.</div>
 
@@ -49,7 +36,7 @@ body.locked #loginPage{display:block;width:min(440px,100%)}
 <p class="muted">புதிய account உருவாக்க வேண்டாம். Supabase-ல் ஏற்கனவே உருவாக்கிய account-ஐ பயன்படுத்தவும்.</p>
 </div></div>
 <nav class="nav noprint" id="nav"></nav>
-<section id="home" class="show"><div class="hero"><div><h1><span>WASEEM</span> Coconut Oil</h1><p>Load வாங்கு, Bottle நிரப்பு, Bill போடு, பணம் வசூல் செய்</p></div></div><div class="grid" id="stats"></div><div class="dashrow"><div class="card"><h3>Active Load Details</h3><div id="active"></div></div><div class="card"><h3>Business Summary</h3><div id="summary"></div></div><div class="card quick"><h3>Quick Actions</h3><div class="quickbuttons"><button type="button" data-go="loads">＋ New Oil Load</button><button type="button" data-go="bottle">▣ Add Bottling</button><button type="button" data-go="sales">🛒 New Sale</button><button type="button" data-go="payments">▤ Record Payment</button></div></div></div><div class="activity-shop"><div class="card"><h3>Recent Activity</h3><div id="recent"></div></div><div class="card"><h3>Shop Summary</h3><div id="shopSummary"></div></div></div></section>
+<section id="home" class="show"><div class="hero"><h1><span>உங்கள் எண்ணெய்,</span>உங்கள் கணக்கு.</h1><p>Load, bottle, கடை, காசு எல்லாம் ஒரே இடத்தில்.</p><button data-go="loads">புதிய Load →</button><button type="button" data-go="sales">புதிய Bill</button></div><div class="card"><h3>Load கணக்கு</h3><div id="loadAcc"></div></div><div class="grid" id="stats"></div><div class="dashrow"><div class="card"><h3>Active Load Details</h3><div id="active"></div></div><div class="card"><h3>Business Summary</h3><div id="summary"></div></div><div class="card quick"><h3>Quick Actions</h3><div class="quickbuttons"><button type="button" data-go="loads">＋ New Oil Load</button><button type="button" data-go="bottle">▣ Add Bottling</button><button type="button" data-go="sales">🛒 New Sale</button><button type="button" data-go="payments">▤ Record Payment</button></div></div></div><div class="activity-shop"><div class="card"><h3>Recent Activity</h3><div id="recent"></div></div><div class="card"><h3>Shop Summary</h3><div id="shopSummary"></div></div></div></section>
 <section id="loads"><div class="card"><h2>Oil Load Purchase</h2><p class="muted">வாங்கிய எண்ணெய் load-ஐ இங்கே பதியுங்கள்.</p><form id="loadForm"><div class="grid"><div><label>Load Number</label><input name="number" placeholder="Auto number"></div><div><label>Date</label><input name="date" type="date" required></div><div><label>Litres</label><input name="litres" type="number" min=".01" step=".01" required></div><div><label>Purchase Cost (Rs)</label><input name="purchase" type="number" min="0" step=".01" required></div><div><label>Transport (Rs)</label><input name="transport" type="number" min="0" value="0"></div><div><label>Loading / Other (Rs)</label><input name="extra" type="number" min="0" value="0"></div></div><button>Save Load</button></form></div><div class="card"><h3>Load List</h3><div id="loadTable" class="scroll"></div></div></section>
 <section id="bottle"><div class="card"><h2>Bottling Entry</h2><p class="muted">Load-ஐ தேர்ந்து, நிரப்பிய bottle எண்ணிக்கையை போடுங்கள்.</p><form id="bottleForm"><label>Load</label><select name="load" id="bLoad" required></select><div class="grid"><div><label>250ml quantity</label><input name="q250" type="number" min="0" value="0"></div><div><label>500ml quantity</label><input name="q500" type="number" min="0" value="0"></div><div><label>1L quantity</label><input name="q1000" type="number" min="0" value="0"></div><div><label>Date</label><input name="date" type="date" required></div></div><button>Save Bottling</button></form></div><div class="card"><h3>Bottling history</h3><div id="bottleTable" class="scroll"></div></div></section>
 <section id="shops"><div class="card"><h2>Shop Register</h2><p class="muted">புதிய கடையின் விவரத்தை சேர்க்கவும்.</p><form id="shopForm"><div class="grid"><div><label>Shop name</label><input name="name" required></div><div><label>Phone</label><input name="phone"></div><div><label>Address</label><input name="address"></div></div><button>Save Shop</button></form></div><div class="card" id="shopTable"></div></section>
@@ -69,7 +56,7 @@ function loadSoldValue(loadId){return D.sales.reduce((a,s)=>a+s.lines.filter(x=>
 function loadPaid(loadId){return D.payments.filter(p=>p.load===loadId).reduce((a,p)=>a+p.amount,0)}
 function loadDue(loadId){return Math.max(0,loadSoldValue(loadId)-loadPaid(loadId))}
 function saleLoadDue(saleId,loadId){let s=D.sales.find(x=>x.id===saleId);if(!s)return 0;let value=s.lines.filter(x=>x.load===loadId).reduce((a,x)=>a+x.qty*x.price,0),collected=D.payments.filter(p=>p.sale===saleId&&p.load===loadId).reduce((a,p)=>a+p.amount,0);return Math.max(0,value-collected)}
-function ls(l){let sale=D.sales.filter(s=>s.lines.some(x=>x.load===l.id)),v=loadSoldValue(l.id),left=['q250','q500','q1000'].reduce((a,k)=>a+made(l.id,k)-sold(l.id,k),0);return{sale,v,left,due:loadDue(l.id),cost:l.purchase+l.transport+l.extra,done:left===0&&loadDue(l.id)<=.001&&sale.length>0}}
+function ls(l){let sale=D.sales.filter(s=>s.lines.some(x=>x.load===l.id)),v=loadSoldValue(l.id),left=['q250','q500','q1000'].reduce((a,k)=>a+made(l.id,k)-sold(l.id,k),0);return{sale,v,left,due:loadDue(l.id),cost:l.purchase+l.transport+l.extra,done:l.litres-['q250','q500','q1000'].reduce((a,k,i)=>a+made(l.id,k)*[.25,.5,1][i],0)<.25&&left===0&&loadDue(l.id)<=.001&&sale.length>0}}
 function rows(h,arr){return arr.length?'<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+arr.map(x=>'<tr>'+x.map(y=>'<td>'+y+'</td>').join('')+'</tr>').join('')+'</table>':'<p class="muted">No records yet</p>'}
 function options(a,label){return '<option value="">'+label+'</option>'+a.map(x=>'<option value="'+x.id+'">'+esc(x.number||x.name||x.bill)+'</option>').join('')}
 const tabs=[['home','⌂  Dashboard'],['loads','▣  Oil Loads'],['bottle','▤  Bottling'],['sales','🛒  Sales'],['payments','▤  Payments'],['shops','▦  Shops'],['reports','▧  Reports'],['history','◷  History']];
@@ -89,6 +76,7 @@ const recentRows=[...D.payments.map(p=>({date:p.date,label:'Payment received',de
 $('#recent').innerHTML=recentRows.length?recentRows.map(x=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #edf1ee"><span><b>'+esc(x.label)+'</b><br><small class="muted">'+esc(x.date)+'</small></span><b>'+esc(x.detail)+'</b></div>').join(''):'<p class="muted">No activity yet</p>';
 const shopRows=D.shops.map(sh=>{const ss=D.sales.filter(s=>s.shop===sh.id);return[esc(sh.name),rs(ss.reduce((a,s)=>a+total(s),0)),rs(ss.reduce((a,s)=>a+Math.max(0,total(s)-paid(s)),0))]});
 $('#shopSummary').innerHTML=rows(['Shop Name','Total Sales','Pending'],shopRows);
+$('#loadAcc').innerHTML=D.loads.length?[...D.loads].reverse().map(l=>{const z=ls(l),K3=['q250','q500','q1000'],per=f=>K3.map(k=>names[k]+': '+f(k)).join('<br>'),oil=l.litres-K3.reduce((a,k,i)=>a+made(l.id,k)*[.25,.5,1][i],0);return '<div class="acc"><span class="tag">'+(z.done?'முடிந்தது':'நடக்கிறது')+'</span><b>'+esc(l.number)+'</b> · '+l.litres+' L<dl>'+[['அடித்த bottle',per(k=>made(l.id,k))],['கொடுத்தது',per(k=>sold(l.id,k))],['Balance bottle',per(k=>made(l.id,k)-sold(l.id,k))],['அடிக்காத oil',+oil.toFixed(2)+' L'],['விற்பனை',rs(z.v)],['வந்த காசு',rs(loadPaid(l.id))],['வர வேண்டியது',rs(z.due)]].map(x=>'<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>').join('')+'</dl></div>'}).join(''):'<p class="muted">முதல் Load-ஐ சேர்த்தால் கணக்கு இங்கே வரும்.</p>';
 $('#loadTable').innerHTML=rows(['Load','Date','Litres','Purchase','Expenses','Total cost','Status'],D.loads.map(l=>[esc(l.number),l.date,l.litres,rs(l.purchase),rs(l.transport+l.extra),rs(ls(l).cost),ls(l).done?'Completed':'Active']));
 $('#bLoad').innerHTML=options(act,'Choose load');$('#rLoad').innerHTML=options(D.loads,'Choose load');$('#saleShop').innerHTML=options(D.shops,'Choose shop');$('#paidLoad').innerHTML=options(D.loads,'Choose Load for initial payment');
 $('#bottleTable').innerHTML=rows(['Date','Load','250ml','500ml','1L'],D.bottles.map(x=>[x.date,esc(D.loads.find(l=>l.id===x.load)?.number),x.q250,x.q500,x.q1000]));
