@@ -44,22 +44,35 @@ body.locked #authPanel p.muted{line-height:1.65}
 @media(max-width:760px){header{height:auto;padding:14px 15px}header h2{font-size:18px}header .topright{display:none}main{padding:15px 13px 35px}.nav{position:sticky;top:0;bottom:auto;width:auto;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:5px;padding:8px;margin:0 -13px 17px;overflow-x:auto;box-shadow:0 6px 18px rgba(5,43,29,.14)}.nav:before{display:none}.nav button{flex:0 0 auto;text-align:center;font-size:12px;padding:10px 12px}.card{border-radius:15px;padding:15px;margin:12px 0}.grid{grid-template-columns:1fr;gap:8px}#stats{grid-template-columns:repeat(2,minmax(0,1fr))}#stats .card{padding:14px}.hero{height:130px;padding:18px}.hero:after{font-size:34px;right:12px;bottom:15px}.hero h1{font-size:25px}.hero p{font-size:12px;max-width:210px}.dashrow,.activity-shop{grid-template-columns:1fr}.quick{grid-column:auto}.quick .quickbuttons{grid-template-columns:1fr 1fr}td,th{padding:9px 10px}section>h2{font-size:22px}.topright{display:none}}
 @media(max-width:420px){#stats{grid-template-columns:1fr 1fr}.stat{font-size:21px!important}.quick .quickbuttons{grid-template-columns:1fr}}
 @media print{header,.nav,.noprint,.warning{display:none!important}body{background:white}main{padding:0;max-width:none}.card{border:0;box-shadow:none;padding:0}table{min-width:0}td,th{font-size:11px;padding:6px}}
+
+#loginPage{display:none}
+body.locked{min-height:100vh;overflow-x:hidden}
+body.locked header,body.locked .nav,body.locked .warning,body.locked main{display:none!important}
+body.locked #loginPage{display:grid;min-height:100vh;width:100%;padding:clamp(22px,5vw,70px);grid-template-columns:minmax(0,1fr) minmax(320px,480px);align-items:center;gap:clamp(25px,7vw,90px);background:radial-gradient(ellipse at 15% 15%,#d7ecdf 0%,transparent 42%),linear-gradient(125deg,#073c2b 0%,#0c6040 52%,#eaf2ec 52%,#f8faf8 100%)}
+body.locked #loginPage:before{content:"PURE QUALITY.\\A TRUSTED BUSINESS.\\A\\A WASEEM COCONUT OIL\\A\\A Manage your oil loads, bottling, shop sales and payments in one secure place.";white-space:pre-line;display:block;color:#fff;font-size:clamp(25px,4vw,48px);font-weight:850;line-height:1.28;letter-spacing:-.04em;max-width:600px}
+body.locked #authPanel{grid-column:2;grid-row:1;width:100%;max-width:480px;margin:0;padding:clamp(22px,3vw,36px);border-radius:22px;box-shadow:0 22px 60px rgba(4,39,25,.18)}
+#authPanel{min-width:0;overflow-wrap:anywhere}
+main,section,.card,.grid,.dashrow,.activity-shop,.line{min-width:0;max-width:100%}
+.card,td,th,label,p,h1,h2,h3,small{overflow-wrap:anywhere}
+.scroll{max-width:100%;width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+table{max-width:100%}
+input,select,button{max-width:100%;min-width:0}
+@media(max-width:760px){
+ body.locked #loginPage{min-height:100vh;padding:25px 16px;display:flex;flex-direction:column;justify-content:center;gap:20px;background:linear-gradient(155deg,#073c2b 0%,#0c6040 42%,#eef4ef 42%,#f8faf8 100%)}
+ body.locked #loginPage:before{font-size:23px;line-height:1.25;text-align:center;max-width:420px}
+ body.locked #authPanel{width:100%;max-width:430px;padding:24px}
+}
 </style><header><div><h2>Welcome back, Waseem!</h2><div>Smart Business. Better Growth.</div></div><div class="topright"><span class="datepill" id="todayLabel">📅</span><span>👤 Admin</span></div></header><main>
 <div class="warning">Cloud database: முதலில் Supabase account-ல் Login செய்யவும். அதே account-ஐ phone மற்றும் laptop இரண்டிலும் பயன்படுத்தினால் பதிவுகள் பகிரப்படும். Internet connection தேவை.</div>
 
-<style>
-#authPanel{max-width:520px;margin:28px auto;padding:24px;background:white;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
-#authPanel h2{margin:0 0 8px}#authPanel button{margin-top:12px}#cloudStatus{padding:10px 13px;border-radius:9px;background:#edf4ee;color:#315743;font-size:13px;margin:12px 0}
-body.locked main> :not(#authPanel){display:none!important}
-</style>
-<div id="authPanel">
+<div id="loginPage"><div id="authPanel">
 <h2>Secure Cloud Login</h2>
 <p class="muted">உங்கள் Supabase account email மற்றும் password மூலம் Login செய்யுங்கள். அதே account-ஐ phone மற்றும் laptop இரண்டிலும் பயன்படுத்தவும்.</p>
 <div id="cloudStatus">Cloud connection இன்னும் தொடங்கவில்லை.</div>
 <form id="loginForm"><label>Email</label><input name="email" type="email" autocomplete="username" required><label>Password</label><input name="password" type="password" autocomplete="current-password" required><button type="submit">Login & Sync</button></form>
 <div class="grid"><button type="button" id="refreshCloud">Refresh Cloud Data</button><button type="button" id="logoutCloud">Logout</button></div>
 <p class="muted">புதிய account உருவாக்க வேண்டாம். Supabase-ல் ஏற்கனவே உருவாக்கிய account-ஐ பயன்படுத்தவும்.</p>
-</div>
+</div></div>
 <nav class="nav noprint" id="nav"></nav>
 <section id="home" class="show"><div class="hero"><div><h1><span>WASEEM</span> Coconut Oil</h1><p>Quality You Can Trust • Business You Can Grow</p></div></div><div class="grid" id="stats"></div><div class="dashrow"><div class="card"><h3>Active Load Details</h3><div id="active"></div></div><div class="card"><h3>Business Summary</h3><div id="summary"></div></div><div class="card quick"><h3>Quick Actions</h3><div class="quickbuttons"><button type="button" data-go="loads">＋ New Oil Load</button><button type="button" data-go="bottle">▣ Add Bottling</button><button type="button" data-go="sales">🛒 New Sale</button><button type="button" data-go="payments">▤ Record Payment</button></div></div></div><div class="activity-shop"><div class="card"><h3>Recent Activity</h3><div id="recent"></div></div><div class="card"><h3>Shop Summary</h3><div id="shopSummary"></div></div></div></section>
 <section id="loads"><div class="card"><h2>Oil Load Purchase</h2><form id="loadForm"><div class="grid"><div><label>Load Number</label><input name="number" placeholder="Auto number"></div><div><label>Date</label><input name="date" type="date" required></div><div><label>Litres</label><input name="litres" type="number" min=".01" step=".01" required></div><div><label>Purchase Cost (Rs)</label><input name="purchase" type="number" min="0" step=".01" required></div><div><label>Transport (Rs)</label><input name="transport" type="number" min="0" value="0"></div><div><label>Loading / Other (Rs)</label><input name="extra" type="number" min="0" value="0"></div></div><button>Save Load</button></form></div><div class="card"><h3>Load List</h3><div id="loadTable" class="scroll"></div></div></section>
