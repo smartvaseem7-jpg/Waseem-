@@ -26,11 +26,26 @@ section{display:none}
 section.show{display:block}
 .card{background:#fff;border:1px solid var(--l);border-radius:22px;padding:20px;margin-bottom:16px;box-shadow:0 12px 32px #0000000a;min-width:0}
 .card h2,.card h3{margin:0 0 12px}
-.hero{padding:20px 4px 24px}
+
+/* Hero with Owner Photo Cutout + Drop Shadow */
+.hero{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:20px 8px 28px;flex-wrap:wrap}
+.hero-text{flex:1 1 320px}
 .hero h1{font-size:clamp(30px,5vw,52px);font-weight:800;margin:0 0 10px;letter-spacing:-.02em}
 .hero h1 span{color:var(--g);display:block}
 .hero p{color:var(--m);margin:0 0 16px}
+.hero-photo-wrap{position:relative;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:220px}
+.owner-photo-slot{width:230px;height:250px;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;position:relative;border-radius:20px;transition:transform .2s ease}
+.owner-photo-slot:hover{transform:translateY(-2px)}
+.owner-photo-slot img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 18px 22px rgba(6,80,55,.32)) drop-shadow(0 6px 10px rgba(0,0,0,.22));border:none;background:transparent;display:block}
+.owner-photo-placeholder{width:100%;height:100%;border:2px dashed #c8d4ce;border-radius:20px;background:rgba(6,122,85,.04);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;color:var(--m);font-size:13px;gap:6px}
+.owner-photo-placeholder .icon{font-size:32px;opacity:.7}
+.photo-actions{display:flex;gap:6px;align-items:center}
+.photo-actions button{min-height:32px;padding:4px 12px;font-size:12px;border-radius:999px}
+
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-bottom:14px}
+.load-num-row{display:flex;gap:8px;align-items:center}
+.load-num-row input{flex:1}
+.load-num-row button{flex:0 0 auto;min-height:44px;padding:0 16px;background:var(--g);color:#fff;border-color:var(--g);white-space:nowrap}
 .stat{font-size:22px;font-weight:800;color:var(--g)}
 #stats .card{margin:0}
 .acc{border:1px solid var(--l);border-radius:16px;padding:14px;margin-bottom:12px;background:#fcfcfa}
@@ -54,7 +69,7 @@ hr{border:0;border-top:1px solid var(--l)}
 .edit-head,.edit-actions{display:flex;justify-content:space-between;gap:10px}
 .edit-actions{justify-content:flex-end;margin-top:16px}
 .edit-field{min-width:0}
-@media(max-width:700px){body{padding:8px}main{padding:14px}.card{padding:16px}#stats{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){body{padding:8px}main{padding:14px}.card{padding:16px}#stats{grid-template-columns:1fr 1fr}.hero{justify-content:center;text-align:center}.owner-photo-slot{width:190px;height:210px}}
 @media print{header,.topbar,.noprint{display:none!important}body{background:#fff;padding:0}}
 </style>
 </head>
@@ -81,8 +96,25 @@ hr{border:0;border-top:1px solid var(--l)}
 <main>
   <section id="home" class="show">
     <div class="hero">
-      <h1><span>உங்கள் எண்ணெய்,</span>உங்கள் கணக்கு.</h1>
-      <p>Load, bottle, கடை sale, vangina payment — ellam clear-ah.</p>
+      <div class="hero-text">
+        <h1><span>உங்கள் எண்ணெய்,</span>உங்கள் கணக்கு.</h1>
+        <p>Load (kg), bottle, கடை sale, vangina payment — ellam clear-ah.</p>
+      </div>
+      <div class="hero-photo-wrap noprint">
+        <input type="file" id="ownerPhotoInput" accept="image/*" hidden>
+        <div class="owner-photo-slot" id="ownerPhotoSlot" title="Click to upload your photo">
+          <img id="ownerPhotoImg" alt="Owner Photo" style="display:none">
+          <div class="owner-photo-placeholder" id="ownerPhotoPlaceholder">
+            <span class="icon">📸</span>
+            <b>My Photo</b>
+            <span>Background-removed PNG podunga (shadow auto varum)</span>
+          </div>
+        </div>
+        <div class="photo-actions">
+          <button type="button" id="uploadPhotoBtn">Upload Photo</button>
+          <button type="button" id="removePhotoBtn" style="display:none;color:#b42318">Remove</button>
+        </div>
+      </div>
     </div>
     <div class="grid" id="stats"></div>
     <div class="card">
@@ -100,9 +132,15 @@ hr{border:0;border-top:1px solid var(--l)}
       <h2>Oil Load Purchase</h2>
       <form id="loadForm">
         <div class="grid">
-          <div><label>Load Number</label><input name="number" placeholder="Auto number"></div>
+          <div>
+            <label>Load Number</label>
+            <div class="load-num-row">
+              <input name="number" id="loadNumberInput" readonly>
+              <button type="button" id="nextLoadBtn">Next →</button>
+            </div>
+          </div>
           <div><label>Date</label><input name="date" type="date" required></div>
-          <div><label>Litres</label><input name="litres" type="number" min=".01" step=".01" required></div>
+          <div><label>Weight (kg)</label><input name="litres" type="number" min=".01" step=".01" placeholder="Enter kg" required></div>
           <div><label>Purchase Cost (Rs)</label><input name="purchase" type="number" min="0" step=".01" required></div>
           <div><label>Transport (Rs)</label><input name="transport" type="number" min="0" value="0"></div>
           <div><label>Other Expense (Rs)</label><input name="extra" type="number" min="0" value="0"></div>
@@ -242,6 +280,7 @@ hr{border:0;border-top:1px solid var(--l)}
 
 <script>
 const K='waseem_oil_records_v1';
+const PHOTO_K='waseem_owner_photo_v1';
 let D=JSON.parse(localStorage.getItem(K)||'{"loads":[],"bottles":[],"shops":[],"sales":[],"payments":[],"bottlePayments":[]}');
 D.bottlePayments ||= [];
 const $=s=>document.querySelector(s),id=()=>Math.random().toString(36).slice(2)+Date.now(),today=()=>new Date().toISOString().slice(0,10);
@@ -276,6 +315,72 @@ function rows(h,arr){return arr.length?'<table><tr>'+h.map(x=>'<th>'+x+'</th>').
 function options(a,label){return '<option value="">'+label+'</option>'+a.map(x=>'<option value="'+x.id+'">'+esc(x.number||x.name||x.bill)+'</option>').join('')}
 function editRow(t,r,a){a._editType=t;a._editId=r.id;return a}
 
+/* Auto Load Number with Next button (#1, #2, #3...) */
+function getMaxLoadNum(){
+  let max=0;
+  D.loads.forEach(l=>{
+    let m=String(l.number||'').match(/(\d+)/);
+    if(m) max=Math.max(max, Number(m[1]));
+  });
+  return max;
+}
+function setAutoLoadNumber(step=0){
+  const input=$('#loadNumberInput');
+  if(!input)return;
+  if(step===0){
+    const next=Math.max(getMaxLoadNum()+1, D.loads.length+1);
+    input.value='#'+next;
+  } else {
+    let m=String(input.value||'').match(/(\d+)/);
+    let cur=m?Number(m[1]):getMaxLoadNum();
+    let candidate=cur+step;
+    while(D.loads.some(x=>String(x.number)==='#'+candidate)){
+      candidate++;
+    }
+    input.value='#'+candidate;
+  }
+}
+
+/* Owner Photo Upload / Preview (Transparent cutout with drop-shadow) */
+function loadOwnerPhoto(){
+  const data=localStorage.getItem(PHOTO_K);
+  const img=$('#ownerPhotoImg'), ph=$('#ownerPhotoPlaceholder'), rm=$('#removePhotoBtn');
+  if(data){
+    img.src=data;
+    img.style.display='block';
+    ph.style.display='none';
+    rm.style.display='inline-flex';
+  } else {
+    img.removeAttribute('src');
+    img.style.display='none';
+    ph.style.display='flex';
+    rm.style.display='none';
+  }
+}
+$('#ownerPhotoSlot').onclick=()=>$('#ownerPhotoInput').click();
+$('#uploadPhotoBtn').onclick=()=>$('#ownerPhotoInput').click();
+$('#removePhotoBtn').onclick=()=>{
+  if(confirm('Remove photo?')){
+    localStorage.removeItem(PHOTO_K);
+    loadOwnerPhoto();
+  }
+};
+$('#ownerPhotoInput').onchange=e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      localStorage.setItem(PHOTO_K, r.result);
+      loadOwnerPhoto();
+    }catch(err){
+      alert('Photo size perusa irukku. Konjam chinna size PNG/JPG upload pannunga.');
+    }
+  };
+  r.readAsDataURL(file);
+  e.target.value='';
+};
+
 function goPage(page){
   document.querySelectorAll('main section').forEach(s=>s.classList.toggle('show',s.id===page));
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===page));
@@ -288,6 +393,7 @@ function goPage(page){
 }
 $('#nav').onclick=e=>{let b=e.target.closest('button[data-page]');if(b)goPage(b.dataset.page)};
 $('#todayLabel').textContent=new Date().toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+$('#nextLoadBtn').onclick=()=>setAutoLoadNumber(1);
 
 function render(){
   let act=D.loads.filter(l=>!ls(l).done),done=D.loads.filter(l=>ls(l).done);
@@ -297,7 +403,7 @@ function render(){
 
   $('#loadAcc').innerHTML=D.loads.length?[...D.loads].reverse().map(l=>{
     const z=ls(l),ks=bottleKinds(),per=f=>ks.map(k=>sizeName(k)+': '+f(k)).filter(t=>!t.endsWith(': 0')).join(', ')||'0';
-    return '<div class="acc"><span class="tag">'+(z.done?'Completed':'Active')+'</span><b>'+esc(l.number)+'</b> · '+l.litres+' L'+
+    return '<div class="acc"><span class="tag">'+(z.done?'Completed':'Active')+'</span><b>'+esc(l.number)+'</b> · '+l.litres+' kg'+
       '<dl>'+[
         ['Bottles Made',per(k=>made(l.id,k))],
         ['Sold Bottles',per(k=>sold(l.id,k))],
@@ -315,7 +421,7 @@ function render(){
   });
   $('#shopSummary').innerHTML=rows(['Shop','Total Sale','Paid','Balance Due'],shopRows);
 
-  $('#loadTable').innerHTML=rows(['Load','Date','Litres','Purchase','Expenses','Total cost','Status'],D.loads.map(l=>editRow('load',l,[esc(l.number),l.date,l.litres,rs(l.purchase),rs(l.transport+l.extra),rs(ls(l).cost),ls(l).done?'Completed':'Active'])));
+  $('#loadTable').innerHTML=rows(['Load','Date','Weight (kg)','Purchase','Expenses','Total cost','Status'],D.loads.map(l=>editRow('load',l,[esc(l.number),l.date,l.litres+' kg',rs(l.purchase),rs(l.transport+l.extra),rs(ls(l).cost),ls(l).done?'Completed':'Active'])));
   $('#bLoad').innerHTML=options(act,'Choose load');
   $('#rLoad').innerHTML=options(D.loads,'Choose load');
   $('#saleShop').innerHTML=options(D.shops,'Choose shop');
@@ -334,7 +440,8 @@ function render(){
     let s=D.sales.find(x=>x.id===p.sale),sh=D.shops.find(x=>x.id===s?.shop);
     return editRow('payment',p,[p.date,esc(sh?.name||'—'),esc(s?.bill||'—'),esc(D.loads.find(l=>l.id===p.load)?.number),rs(p.amount),esc(p.method)]);
   }));
-  $('#historyTable').innerHTML=rows(['Load','Date','Litres','Cost','Sales','Status'],done.map(l=>[esc(l.number),l.date,l.litres,rs(ls(l).cost),rs(ls(l).v),'Completed']));
+  $('#historyTable').innerHTML=rows(['Load','Date','Weight (kg)','Cost','Sales','Status'],done.map(l=>[esc(l.number),l.date,l.litres+' kg',rs(ls(l).cost),rs(ls(l).v),'Completed']));
+  setAutoLoadNumber(0);
 }
 
 function refreshPayLoads(){
@@ -354,8 +461,8 @@ function addLine(){
 $('#addLine').onclick=addLine;addLine();
 
 $('#loadForm').onsubmit=e=>{
-  e.preventDefault();let f=e.target,n=f.number.value.trim()||'LOAD-'+String(D.loads.length+1).padStart(3,'0');
-  if(D.loads.some(x=>x.number===n)){alert('Load number exists');return}
+  e.preventDefault();let f=e.target,n=f.number.value.trim()||('#'+(getMaxLoadNum()+1));
+  if(D.loads.some(x=>x.number===n)){alert('Load number exists. Press Next button.');return}
   D.loads.push({id:id(),number:n,date:f.date.value,litres:+f.litres.value,purchase:+f.purchase.value,transport:+f.transport.value,extra:+f.extra.value});
   f.reset();f.date.value=today();save();
 };
@@ -368,7 +475,7 @@ $('#bottleForm').onsubmit=e=>{
   const vol=q.q250*.25+q.q500*.5+q.q1000+cq*ml/1000;
   if(!loadId||!l||vol<=0){alert('Check load and bottle quantity.');return}
   let old=bottleKinds().reduce((a,k)=>a+made(l.id,k)*kindVol(k),0);
-  if(old+vol>Number(l.litres)+.001){alert('Exceeds remaining oil in load.');return}
+  if(old+vol>Number(l.litres)+.001){alert('Exceeds remaining kg in load.');return}
   D.bottles.push({id:id(),load:l.id,date,...q});f.reset();f.elements.namedItem('date').value=today();save();
 };
 
@@ -416,7 +523,7 @@ function bill(i){
 $('#printLoad').onclick=()=>{
   let l=D.loads.find(x=>x.id===$('#rLoad').value);if(!l)return alert('Select load');
   let z=ls(l),r=bottleKinds().map(k=>'<tr><td>'+sizeName(k)+'</td><td>'+made(l.id,k)+'</td><td>'+sold(l.id,k)+'</td><td>'+(made(l.id,k)-sold(l.id,k))+'</td></tr>').join('');
-  printPage('Load account','<h1>LOAD ACCOUNT — '+esc(l.number)+'</h1><p>Date '+l.date+' | Oil '+l.litres+' L</p><h3>Cost '+rs(z.cost)+'</h3><table><tr><th>Size</th><th>Made</th><th>Sold</th><th>Balance</th></tr>'+r+'</table><h3>Sales '+rs(z.v)+' | Paid '+rs(loadPaid(l.id))+' | Due '+rs(z.due)+'</h3>');
+  printPage('Load account','<h1>LOAD ACCOUNT — '+esc(l.number)+'</h1><p>Date '+l.date+' | Oil '+l.litres+' kg</p><h3>Cost '+rs(z.cost)+'</h3><table><tr><th>Size</th><th>Made</th><th>Sold</th><th>Balance</th></tr>'+r+'</table><h3>Sales '+rs(z.v)+' | Paid '+rs(loadPaid(l.id))+' | Due '+rs(z.due)+'</h3>');
 };
 
 $('#printPeriod').onclick=()=>{
@@ -435,6 +542,7 @@ $('#restore').onchange=e=>{
 };
 
 document.querySelectorAll('form input[type=date]').forEach(x=>x.value=today());
+loadOwnerPhoto();
 render();
 </script>
 
@@ -445,7 +553,7 @@ const inp=(l,n,v,ty='text',ex='')=>'<div class="edit-field"><label>'+l+'</label>
 const sel=(l,n,a,v)=>'<div class="edit-field"><label>'+l+'</label><select name="'+n+'" required><option value="">Choose</option>'+a.map(x=>'<option value="'+x.id+'" '+(x.id===v?'selected':'')+'>'+esc(x.number||x.name||x.bill)+'</option>').join('')+'</select></div>';
 function open(ti,r){
   cur={type:ti,id:r.id};let h='';document.getElementById('editTitle').textContent='Edit '+ti;
-  if(ti==='load')h=inp('Load Number','number',r.number)+inp('Date','date',r.date,'date')+inp('Litres','litres',r.litres,'number','min=".01" step=".01"')+inp('Purchase','purchase',r.purchase,'number','min="0" step=".01"')+inp('Transport','transport',r.transport,'number','min="0" step=".01"')+inp('Other','extra',r.extra,'number','min="0" step=".01"');
+  if(ti==='load')h=inp('Load Number','number',r.number)+inp('Date','date',r.date,'date')+inp('Weight (kg)','litres',r.litres,'number','min=".01" step=".01"')+inp('Purchase','purchase',r.purchase,'number','min="0" step=".01"')+inp('Transport','transport',r.transport,'number','min="0" step=".01"')+inp('Other','extra',r.extra,'number','min="0" step=".01"');
   if(ti==='bottle')h=sel('Load','load',D.loads,r.load)+inp('Date','date',r.date,'date')+inp('250ml','q250',r.q250||0,'number','min="0"')+inp('500ml','q500',r.q500||0,'number','min="0"')+inp('1L','q1000',r.q1000||0,'number','min="0"');
   if(ti==='shop')h=inp('Shop Name','name',r.name)+inp('Phone','phone',r.phone)+inp('Address','address',r.address);
   if(ti==='payment')h=sel('Bill','sale',D.sales,r.sale)+sel('Load','load',D.loads,r.load)+inp('Date','date',r.date,'date')+inp('Amount','amount',r.amount,'number','min=".01" step=".01"')+inp('Method','method',r.method||'');
