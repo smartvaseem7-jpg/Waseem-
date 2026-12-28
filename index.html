@@ -283,6 +283,7 @@ const K='waseem_oil_records_v1';
 const PHOTO_K='waseem_owner_photo_v1';
 let D=JSON.parse(localStorage.getItem(K)||'{"loads":[],"bottles":[],"shops":[],"sales":[],"payments":[],"bottlePayments":[]}');
 D.bottlePayments ||= [];
+const $=s=>document.querySelector(s),id=()=>Math.random().toString(36).slice(2)+Date.now(),today=()=>new Date().toISOString().slice(0,10);
 const rs=n=>'Rs '+(Number(n)||0).toLocaleString('en-LK',{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const names={q250:'250ml',q500:'500ml',q1000:'1 Litre'};
