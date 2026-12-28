@@ -71,9 +71,35 @@ hr{border:0;border-top:1px solid var(--l)}
 .edit-field{min-width:0}
 @media(max-width:700px){body{padding:8px}main{padding:14px}.card{padding:16px}#stats{grid-template-columns:1fr 1fr}.hero{justify-content:center;text-align:center}.owner-photo-slot{width:190px;height:210px}}
 @media print{header,.topbar,.noprint{display:none!important}body{background:#fff;padding:0}}
+
+/* Secure sign-in gate; existing app design remains unchanged */
+body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authenticated)>main{display:none!important}
+#authGate{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;padding:18px;background:#06704e radial-gradient(#ffffff55 1.5px,transparent 2px) 0 0/36px 36px}
+#authCard{width:min(420px,100%);background:#fff;border-radius:24px;padding:28px;box-shadow:0 20px 60px #003b2b55}
+#authCard h1{font:800 26px Montserrat,Inter,sans-serif;color:#067a55;margin:0 0 6px}
+#authCard p{color:#66645f;margin:0 0 18px}
+#authCard label{margin-top:12px}
+#authCard button{width:100%;margin-top:14px;background:#067a55;border-color:#067a55}
+#authCard button.secondary{background:#fff;color:#1d1b19;border-color:#e8e8e4}
+#authMsg{min-height:22px;margin-top:12px;color:#b42318;font-size:13px}
+#authSwitch{font-size:13px;text-align:center;margin-top:14px}
+#authSwitch button{width:auto;min-height:0;margin:0;padding:0;border:0;background:none;color:#067a55;text-decoration:underline}
 </style>
 </head>
 <body>
+<div id="authGate">
+  <div id="authCard">
+    <h1>WASEEM Coconut Pure Oil</h1>
+    <p id="authIntro">உங்கள் கணக்கில் Login செய்து தொடரவும்.</p>
+    <form id="authForm">
+      <label>Email</label><input id="authEmail" type="email" autocomplete="username" required placeholder="Your email">
+      <label>Password</label><input id="authPassword" type="password" autocomplete="current-password" required minlength="6" placeholder="Password">
+      <button id="authSubmit" type="submit">Login</button>
+    </form>
+    <div id="authMsg" role="status"></div>
+    <div id="authSwitch">புதிய கணக்கா? <button id="authMode" type="button">Create account</button></div>
+  </div>
+</div>
 <header>
   <div>
     <h2>WASEEM Coconut Pure Oil</h2>
@@ -289,7 +315,7 @@ const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const names={q250:'250ml',q500:'500ml',q1000:'1 Litre'};
 function sizeName(k){return names[k]||(String(k).startsWith('custom_')?k.slice(7)+'ml':k)}
 function kindVol(k){return k==='q250'?.25:k==='q500'?.5:k==='q1000'?1:Number(String(k).slice(7))/1000}
-function save(){localStorage.setItem(K,JSON.stringify(D));render()}
+function save(){localStorage.setItem(K,JSON.stringify(D));render();window.waseemCloudSave?.(D)}
 function made(l,k){return D.bottles.filter(x=>x.load===l).reduce((a,x)=>a+(Number(x[k])||0),0)}
 function bottleKinds(){return [...new Set(['q250','q500','q1000',...D.bottles.flatMap(b=>Object.keys(b).filter(k=>k.startsWith('custom_')))])]}
 function sold(l,k){return D.sales.flatMap(x=>x.lines).filter(x=>x.load===l&&x.kind===k).reduce((a,x)=>a+x.qty,0)}
@@ -542,10 +568,75 @@ $('#restore').onchange=e=>{
 };
 
 document.querySelectorAll('form input[type=date]').forEach(x=>x.value=today());
-loadOwnerPhoto();
-render();
+// Initial render waits until secure cloud login completes.
 </script>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=>{
+  const SUPABASE_URL='https://idwtwtedwrbsmhzbradn.supabase.co';
+  const SUPABASE_KEY='sb_publishable_fLaU92vZz6n9XFceGwwE_Q_5VW0gK7J';
+  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const gate=document.getElementById('authGate'),form=document.getElementById('authForm');
+  const msg=document.getElementById('authMsg'),submit=document.getElementById('authSubmit');
+  const modeBtn=document.getElementById('authMode'),intro=document.getElementById('authIntro');
+  let creating=false,cloudUser=null,saveTimer=null;
+  function say(t,isError=true){msg.textContent=t;msg.style.color=isError?'#b42318':'#067a55'}
+  function showApp(){document.body.classList.add('authenticated');gate.style.display='none';loadOwnerPhoto();render()}
+  async function loadOrCreateData(user){
+    const {data,error}=await client.from('waseem_app_data').select('records').eq('owner_id',user.id).maybeSingle();
+    if(error) throw error;
+    if(data&&data.records){D={...data.records};D.loads||=[];D.bottles||=[];D.shops||=[];D.sales||=[];D.payments||=[];D.bottlePayments||=[];localStorage.setItem(K,JSON.stringify(D));return}
+    const local=JSON.parse(localStorage.getItem(K)||'null');
+    if(local){D={...local};D.bottlePayments||=[]}
+    const {error:insertError}=await client.from('waseem_app_data').upsert({owner_id:user.id,records:D,updated_at:new Date().toISOString()},{onConflict:'owner_id'});
+    if(insertError) throw insertError;
+  }
+  window.waseemCloudSave=(records)=>{
+    if(!cloudUser)return;
+    clearTimeout(saveTimer);
+    saveTimer=setTimeout(async()=>{
+      const {error}=await client.from('waseem_app_data').upsert({owner_id:cloudUser.id,records:records,updated_at:new Date().toISOString()},{onConflict:'owner_id'});
+      if(error) console.error('WASEEM cloud save failed:',error.message);
+    },500);
+  };
+  async function enter(user){
+    cloudUser=user;
+    try{await loadOrCreateData(user);showApp();}
+    catch(e){cloudUser=null;say('Database connection failed: '+(e.message||'Please check table and permissions.'));}
+  }
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();submit.disabled=true;submit.textContent=creating?'Creating...':'Logging in...';say('');
+    const email=document.getElementById('authEmail').value.trim();
+    const password=document.getElementById('authPassword').value;
+    try{
+      if(creating){
+        const {data,error}=await client.auth.signUp({email,password});
+        if(error)throw error;
+        if(data.session){await enter(data.user)}
+        else say('Account created. Email confirmation irundhaal, email link click pannitu login pannunga.',false);
+      }else{
+        const {data,error}=await client.auth.signInWithPassword({email,password});
+        if(error)throw error;
+        await enter(data.user);
+      }
+    }catch(err){say(err.message||'Login failed')}
+    finally{submit.disabled=false;submit.textContent=creating?'Create account':'Login'}
+  });
+  modeBtn.addEventListener('click',()=>{
+    creating=!creating;intro.textContent=creating?'புதிய கணக்கை உருவாக்கவும்.':'உங்கள் கணக்கில் Login செய்து தொடரவும்.';
+    submit.textContent=creating?'Create account':'Login';
+    document.getElementById('authPassword').autocomplete=creating?'new-password':'current-password';
+    modeBtn.textContent=creating?'Login':'Create account';
+    document.getElementById('authSwitch').firstChild.textContent=creating?'ஏற்கனவே கணக்கு உள்ளதா? ':'புதிய கணக்கா? ';say('');
+  });
+  (async()=>{
+    const {data,error}=await client.auth.getSession();
+    if(error){say(error.message);return}
+    if(data.session) await enter(data.session.user);
+  })();
+})();
+</script>
 <script>
 (()=>{
 const sh=document.getElementById('editShade'),fs=document.getElementById('editFields'),fm=document.getElementById('editForm');let cur=null;
