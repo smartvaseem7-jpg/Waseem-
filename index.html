@@ -368,8 +368,15 @@ function setAutoLoadNumber(step=0){
 }
 
 /* Owner Photo Upload / Preview (Transparent cutout with drop-shadow) */
-function loadOwnerPhoto(){
-  const data=localStorage.getItem(PHOTO_K);
+async function loadOwnerPhoto(){
+  let data=localStorage.getItem(PHOTO_K);
+  try{
+    if(window.waseemPhotoLoad){
+      const cloudPhoto=await window.waseemPhotoLoad();
+      if(cloudPhoto){data=cloudPhoto;localStorage.setItem(PHOTO_K,data)}
+      else {data=null;localStorage.removeItem(PHOTO_K)}
+    }
+  }catch(err){console.error('Photo load failed:',err.message)}
   const img=$('#ownerPhotoImg'), ph=$('#ownerPhotoPlaceholder'), rm=$('#removePhotoBtn');
   if(data){
     img.src=data;
@@ -385,26 +392,31 @@ function loadOwnerPhoto(){
 }
 $('#ownerPhotoSlot').onclick=()=>$('#ownerPhotoInput').click();
 $('#uploadPhotoBtn').onclick=()=>$('#ownerPhotoInput').click();
-$('#removePhotoBtn').onclick=()=>{
+$('#removePhotoBtn').onclick=async()=>{
   if(confirm('Remove photo?')){
-    localStorage.removeItem(PHOTO_K);
-    loadOwnerPhoto();
+    try{
+      if(window.waseemPhotoDelete) await window.waseemPhotoDelete();
+      localStorage.removeItem(PHOTO_K);
+      await loadOwnerPhoto();
+    }catch(err){alert('Photo remove failed: '+(err.message||'Please try again'))}
   }
 };
-$('#ownerPhotoInput').onchange=e=>{
+$('#ownerPhotoInput').onchange=async e=>{
   const file=e.target.files[0];
   if(!file)return;
-  const r=new FileReader();
-  r.onload=()=>{
-    try{
-      localStorage.setItem(PHOTO_K, r.result);
-      loadOwnerPhoto();
-    }catch(err){
-      alert('Photo size perusa irukku. Konjam chinna size PNG/JPG upload pannunga.');
+  try{
+    if(window.waseemPhotoUpload){
+      const url=await window.waseemPhotoUpload(file);
+      localStorage.setItem(PHOTO_K,url);
+      await loadOwnerPhoto();
+    }else{
+      const r=new FileReader();
+      r.onload=async()=>{localStorage.setItem(PHOTO_K,r.result);await loadOwnerPhoto()};
+      r.readAsDataURL(file);
     }
-  };
-  r.readAsDataURL(file);
-  e.target.value='';
+  }catch(err){
+    alert('Photo upload failed: '+(err.message||'Please try again'));
+  }finally{e.target.value=''}
 };
 
 function goPage(page){
@@ -581,8 +593,30 @@ document.querySelectorAll('form input[type=date]').forEach(x=>x.value=today());
   const msg=document.getElementById('authMsg'),submit=document.getElementById('authSubmit');
   const modeBtn=document.getElementById('authMode'),intro=document.getElementById('authIntro');
   let creating=false,cloudUser=null,saveTimer=null;
+  window.waseemPhotoLoad=async()=>{
+    if(!cloudUser)return null;
+    const path=cloudUser.id+'/owner-photo';
+    const {data}=client.storage.from('waseem-photos').getPublicUrl(path);
+    const check=await client.storage.from('waseem-photos').list(cloudUser.id,{search:'owner-photo'});
+    if(check.error)throw check.error;
+    return check.data.some(x=>x.name==='owner-photo')?data.publicUrl:null;
+  };
+  window.waseemPhotoUpload=async(file)=>{
+    if(!cloudUser)throw new Error('Please login first');
+    if(!file.type.startsWith('image/'))throw new Error('Please select an image file');
+    const path=cloudUser.id+'/owner-photo';
+    const {error}=await client.storage.from('waseem-photos').upload(path,file,{upsert:true,contentType:file.type});
+    if(error)throw error;
+    const {data}=client.storage.from('waseem-photos').getPublicUrl(path);
+    return data.publicUrl+'?v='+Date.now();
+  };
+  window.waseemPhotoDelete=async()=>{
+    if(!cloudUser)throw new Error('Please login first');
+    const {error}=await client.storage.from('waseem-photos').remove([cloudUser.id+'/owner-photo']);
+    if(error)throw error;
+  };
   function say(t,isError=true){msg.textContent=t;msg.style.color=isError?'#b42318':'#067a55'}
-  function showApp(){document.body.classList.add('authenticated');gate.style.display='none';loadOwnerPhoto();render()}
+  async function showApp(){document.body.classList.add('authenticated');gate.style.display='none';await loadOwnerPhoto();render()}
   async function loadOrCreateData(user){
     const {data,error}=await client.from('waseem_app_data').select('records').eq('owner_id',user.id).maybeSingle();
     if(error) throw error;
