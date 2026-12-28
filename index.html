@@ -286,7 +286,7 @@ D.bottlePayments ||= [];
 const SUPABASE_URL='https://idwtwtedwrbsmhzbradn.supabase.co';
 const SUPABASE_KEY='sb_publishable_fLaU92vZz6n9XFceGwwE_Q_5VW0gK7J';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let cloudReady=false, cloudBusy=false;
+let cloudReady=false, cloudBusy=false, cloudStartedFor=null;
 const $=s=>document.querySelector(s),id=()=>Math.random().toString(36).slice(2)+Date.now(),today=()=>new Date().toISOString().slice(0,10);
 async function pushCloud(){
   if(!cloudReady||cloudBusy)return;
@@ -301,6 +301,8 @@ async function pushCloud(){
   finally{cloudBusy=false;}
 }
 async function startCloud(session){
+  if(session && cloudStartedFor===session.user.id && cloudReady)return;
+  if(session)cloudStartedFor=session.user.id;
   const login=$('#cloudLogin'),msg=$('#cloudMsg');
   if(!session){cloudReady=false;login.style.display='flex';return;}
   login.style.display='none';
@@ -317,7 +319,7 @@ async function startCloud(session){
     cloudReady=true;render();
     if(msg)msg.textContent='Connected and synced ✓';
   }catch(err){
-    console.error('Cloud load:',err);cloudReady=false;login.style.display='flex';
+    console.error('Cloud load:',err);cloudReady=false;cloudStartedFor=null;login.style.display='flex';
     if(msg)msg.textContent='Database connection error: '+(err.message||err);
   }
 }
