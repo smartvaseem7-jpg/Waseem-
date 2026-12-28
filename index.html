@@ -283,62 +283,12 @@ const K='waseem_oil_records_v1';
 const PHOTO_K='waseem_owner_photo_v1';
 let D=JSON.parse(localStorage.getItem(K)||'{"loads":[],"bottles":[],"shops":[],"sales":[],"payments":[],"bottlePayments":[]}');
 D.bottlePayments ||= [];
-const SUPABASE_URL='https://idwtwtedwrbsmhzbradn.supabase.co';
-const SUPABASE_KEY='sb_publishable_fLaU92vZz6n9XFceGwwE_Q_5VW0gK7J';
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let cloudReady=false, cloudBusy=false, cloudStartedFor=null;
-const $=s=>document.querySelector(s),id=()=>Math.random().toString(36).slice(2)+Date.now(),today=()=>new Date().toISOString().slice(0,10);
-async function pushCloud(){
-  if(!cloudReady||cloudBusy)return;
-  cloudBusy=true;
-  try{
-    const {data:{user}}=await sb.auth.getUser();
-    if(!user)return;
-    const {error}=await sb.from('waseem_app_data').upsert({owner_id:user.id,records:D,updated_at:new Date().toISOString()},{onConflict:'owner_id'});
-    if(error)throw error;
-    const m=$('#cloudMsg');if(m)m.textContent='Cloud save complete ✓';
-  }catch(err){console.error('Cloud save:',err);alert('Cloud save error: '+(err.message||err));}
-  finally{cloudBusy=false;}
-}
-async function startCloud(session){
-  if(session && cloudStartedFor===session.user.id && cloudReady)return;
-  if(session)cloudStartedFor=session.user.id;
-  const login=$('#cloudLogin'),msg=$('#cloudMsg');
-  if(!session){cloudReady=false;login.style.display='flex';return;}
-  login.style.display='none';
-  try{
-    const {data,error}=await sb.from('waseem_app_data').select('records').eq('owner_id',session.user.id).maybeSingle();
-    if(error)throw error;
-    if(data&&data.records){
-      D={...D,...data.records};D.bottlePayments ||= [];
-      localStorage.setItem(K,JSON.stringify(D));
-    }else{
-      const {error:saveError}=await sb.from('waseem_app_data').insert({owner_id:session.user.id,records:D});
-      if(saveError)throw saveError;
-    }
-    cloudReady=true;render();
-    if(msg)msg.textContent='Connected and synced ✓';
-  }catch(err){
-    console.error('Cloud load:',err);cloudReady=false;cloudStartedFor=null;login.style.display='flex';
-    if(msg)msg.textContent='Database connection error: '+(err.message||err);
-  }
-}
-$('#cloudSend').onclick=async()=>{
-  const email=$('#cloudEmail').value.trim(),msg=$('#cloudMsg'),btn=$('#cloudSend');
-  if(!email){msg.textContent='Email address enter pannunga.';return;}
-  btn.disabled=true;msg.textContent='Sending login link...';
-  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.href}});
-  btn.disabled=false;
-  msg.textContent=error?('Error: '+error.message):'Email check pannunga. Login link click pannunga.';
-};
-sb.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(()=>startCloud(session),0);});
-sb.auth.getSession().then(({data})=>startCloud(data.session));
 const rs=n=>'Rs '+(Number(n)||0).toLocaleString('en-LK',{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const names={q250:'250ml',q500:'500ml',q1000:'1 Litre'};
 function sizeName(k){return names[k]||(String(k).startsWith('custom_')?k.slice(7)+'ml':k)}
 function kindVol(k){return k==='q250'?.25:k==='q500'?.5:k==='q1000'?1:Number(String(k).slice(7))/1000}
-function save(){localStorage.setItem(K,JSON.stringify(D));render();pushCloud();}
+function save(){localStorage.setItem(K,JSON.stringify(D));render()}
 function made(l,k){return D.bottles.filter(x=>x.load===l).reduce((a,x)=>a+(Number(x[k])||0),0)}
 function bottleKinds(){return [...new Set(['q250','q500','q1000',...D.bottles.flatMap(b=>Object.keys(b).filter(k=>k.startsWith('custom_')))])]}
 function sold(l,k){return D.sales.flatMap(x=>x.lines).filter(x=>x.load===l&&x.kind===k).reduce((a,x)=>a+x.qty,0)}
