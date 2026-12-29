@@ -71,8 +71,10 @@ hr{border:0;border-top:1px solid var(--l)}
 .btn-danger{background:#b42318!important;color:#fff!important;border-color:#b42318!important;margin-right:auto}
 .edit-field{min-width:0}
 
-/* Compact Bottle Size Manager */
-.bottle-card-compact{max-width:760px}
+/* Side-by-Side Bottle Page Layout */
+.bottle-split{display:grid;grid-template-columns:minmax(320px,460px) minmax(0,1fr);gap:18px;align-items:start}
+.bottle-split>.card{margin-bottom:0}
+.bottle-card-compact{max-width:none}
 .add-size-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 12px}
 .btn-green{background:var(--g)!important;color:#fff!important;border-color:var(--g)!important}
 .inline-size-adder{display:none;gap:8px;align-items:center;background:#f4faf7;border:1px dashed #9ccbb7;padding:8px 12px;border-radius:14px}
@@ -85,6 +87,7 @@ hr{border:0;border-top:1px solid var(--l)}
 .load-rem-badge{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;color:var(--g);background:#e3f5ed;padding:4px 10px;border-radius:999px}
 .photo-menu-actions{display:flex;flex-direction:column;gap:10px;margin-top:12px}
 
+@media(max-width:900px){.bottle-split{grid-template-columns:1fr}}
 @media(max-width:700px){body{padding:6px}header,main,.topbar{width:100%}main{padding:14px}.card{padding:16px}#stats{grid-template-columns:1fr 1fr}.hero{justify-content:center;text-align:center}.owner-photo-slot{width:270px;height:300px}.hero-photo-wrap{min-width:auto}.bottle-card-compact{max-width:100%}}
 @media print{header,.topbar,.noprint{display:none!important}body{background:#fff;padding:0}header,main,.topbar{width:100%;max-width:none}}
 #authGate{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;padding:18px;background:#06704e radial-gradient(#ffffff55 1.5px,transparent 2px) 0 0/36px 36px}
@@ -93,7 +96,6 @@ hr{border:0;border-top:1px solid var(--l)}
 #authCard p{color:var(--m);font-size:13px}
 #authMsg{font-size:13px;min-height:20px;margin:10px 0}
 body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authenticated)>main,body:not(.authenticated)>.edit-shade{display:none!important}
-
 </style>
 </head>
 <body>
@@ -190,37 +192,39 @@ body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authe
   </section>
 
   <section id="bottle">
-    <div class="card bottle-card-compact">
-      <h2>Bottling Entry</h2>
-      <form id="bottleForm">
-        <div class="grid">
-          <div>
-            <label>Load</label>
-            <select name="load" id="bLoad" required></select>
-            <div id="bLoadRem" class="load-rem-badge" style="display:none"></div>
+    <div class="bottle-split">
+      <div class="card bottle-card-compact">
+        <h2>Bottling Entry</h2>
+        <form id="bottleForm">
+          <div class="grid">
+            <div>
+              <label>Load</label>
+              <select name="load" id="bLoad" required></select>
+              <div id="bLoadRem" class="load-rem-badge" style="display:none"></div>
+            </div>
+            <div>
+              <label>Date</label>
+              <input name="date" type="date" required>
+            </div>
           </div>
-          <div>
-            <label>Date</label>
-            <input name="date" type="date" required>
+
+          <div class="add-size-row">
+            <button type="button" id="toggleSizeBtn" class="btn-green">+ Add Bottle Size</button>
+            <div class="inline-size-adder" id="inlineSizeAdder">
+              <input id="newSizeMl" type="number" min="1" step="1" placeholder="Size ml (e.g. 350)">
+              <button type="button" id="addSizeBtn" class="btn-green">Add</button>
+            </div>
           </div>
-        </div>
 
-        <div class="add-size-row">
-          <button type="button" id="toggleSizeBtn" class="btn-green">+ Add Bottle Size</button>
-          <div class="inline-size-adder" id="inlineSizeAdder">
-            <input id="newSizeMl" type="number" min="1" step="1" placeholder="Size ml (e.g. 350)">
-            <button type="button" id="addSizeBtn" class="btn-green">Add</button>
-          </div>
-        </div>
+          <div id="dynamicSizeInputs"></div>
 
-        <div id="dynamicSizeInputs"></div>
-
-        <button type="submit">Save Bottling</button>
-      </form>
-    </div>
-    <div class="card">
-      <h3>Bottling History</h3>
-      <div id="bottleTable" class="scroll"></div>
+          <button type="submit">Save Bottling</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Bottling History</h3>
+        <div id="bottleTable" class="scroll"></div>
+      </div>
     </div>
   </section>
 
@@ -404,7 +408,7 @@ function rows(h,arr){return arr.length?'<table><tr>'+h.map(x=>'<th>'+x+'</th>').
 function options(a,label){return '<option value="">'+label+'</option>'+a.map(x=>'<option value="'+x.id+'">'+esc(x.number||x.name||x.bill)+'</option>').join('')}
 function editRow(t,r,a){a._editType=t;a._editId=r.id;return a}
 
-/* Remaining kg badge on Bottling Entry */
+/* Remaining kg badge on Bottling Entry (disabled per user request) */
 function updateBottleLoadBadge(){
   const badge=$('#bLoadRem');
   if(badge) badge.style.display='none';
@@ -541,13 +545,11 @@ async function loadOwnerPhoto(){
   else{img.removeAttribute('src');img.style.display='none';ph.style.display='flex';wrap.style.display='flex'}
 }
 $('#ownerPhotoSlot').onclick=()=>{
-  // If no photo yet, single click opens file picker
   if(!localStorage.getItem(PHOTO_K)){
     $('#ownerPhotoInput').click();
   }
 };
 $('#ownerPhotoSlot').ondblclick=()=>{
-  // Double-tap uploaded photo -> show Upload / Remove menu
   if(localStorage.getItem(PHOTO_K)){
     photoShade.classList.add('open');
   }
@@ -645,7 +647,7 @@ function render(){
   }
 
   $('#shopTable').innerHTML=rows(['Shop','Phone','Address'],D.shops.map(x=>editRow('shop',x,[esc(x.name),esc(x.phone),esc(x.address)])));
-  $('#salesTable').innerHTML=rows(['Bill','Date','Shop','Total','Paid','Balance','Print'],D.sales.map(s=>editRow('sale',s,[esc(s.bill),s.date,esc(D.shops.find(x=>x.id===s.shop)?.name),rs(total(s)),rs(paid(s)),rs(Math.max(0,total(s)-paid(s))),'<button type="button" onclick="bill(\''+s.id+'\')">Print</button>'])));
+  $('#salesTable').innerHTML=rows(['Bill','Date','Shop','Total','Paid','Balance','Print'],D.sales.map(s=>editRow('sale',s,[esc(s.bill),s.date,esc(D.shops.find(x=>x.id===s.shop)?.name),rs(total(s)),rs(paid(s)),rs(Math.max(0,total(s)-paid(s))),'<button type="button" onclick="bill(''+s.id+'')">Print</button>'])));
   $('#paySale').innerHTML=options(D.sales.filter(s=>paid(s)<total(s)-.001),'Choose unpaid bill');
   refreshPayLoads();
   $('#payTable').innerHTML=rows(['Date','Shop','Bill','Load','Deducted','Method'],D.payments.map(p=>{
@@ -696,13 +698,11 @@ $('#bottleForm').onsubmit=e=>{
     return;
   }
   const q={};
-  let vol=0;
   activeSizes.forEach(s=>{
     const key=s.ml===250?'q250':s.ml===500?'q500':s.ml===1000?'q1000':'custom_'+s.ml;
     q[key]=(q[key]||0)+Number(s.qty);
-    vol+=Number(s.qty)*(s.ml/1000);
   });
-  // KG bottling limit check turned off per user request (actual yield/density differs from ml/1000)
+  // KG bottling limit check turned off per user request
   D.bottles.push({id:id(),load:l.id,date,...q});
   entrySizes=[];
   renderEntrySizes();
@@ -743,7 +743,7 @@ $('#payForm').onsubmit=e=>{
 
 function printPage(title,body){
   let w=window.open('','_blank');if(!w){alert('Allow pop-ups to print');return}
-  w.document.write('<html><head><title>'+title+'</title><style>body{font:13px Arial;padding:22px;color:#183326}table{width:100%;border-collapse:collapse;margin-top:15px}td,th{border:1px solid #aaa;padding:7px;text-align:left}</style></head><body>'+body+'<script>onload=()=>print()<\\/script></body></html>');
+  w.document.write('<html><head><title>'+title+'</title><style>body{font:13px Arial;padding:22px;color:#183326}table{width:100%;border-collapse:collapse;margin-top:15px}td,th{border:1px solid #aaa;padding:7px;text-align:left}</style></head><body>'+body+'<script>onload=()=>print()<\/script></body></html>');
   w.document.close();
 }
 
