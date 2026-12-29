@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WASEEM Coconut Pure Oil</title>
+<title>VM Pure Coconut Oil</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Montserrat:wght@700;800&family=Noto+Sans+Tamil:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--g:#067a55;--k:#1d1b19;--m:#66645f;--l:#e8e8e4}
@@ -77,7 +77,7 @@ hr{border:0;border-top:1px solid var(--l)}
 <body>
 <header>
   <div>
-    <h2>WASEEM Coconut Pure Oil</h2>
+    <h2>VM Pure Coconut Oil</h2>
     <div id="todayLabel"></div>
   </div>
   <button type="button" class="noprint" onclick="location.reload()">↻ Refresh</button>
@@ -98,7 +98,7 @@ hr{border:0;border-top:1px solid var(--l)}
   <section id="home" class="show">
     <div class="hero">
       <div class="hero-text">
-        <h1><span>WASEEM</span>COCONUT PURE OIL</h1>
+        <h1><span>VM</span>PURE COCONUT OIL</h1>
         <p>Load (kg), bottle, கடை sale, vangina payment — ellam clear-ah.</p>
       </div>
       <div class="hero-photo-wrap noprint">
@@ -560,7 +560,7 @@ function printPage(title,body){
 function bill(i){
   let s=D.sales.find(x=>x.id===i),sh=D.shops.find(x=>x.id===s.shop);
   let rr=s.lines.map(x=>'<tr><td>'+esc(D.loads.find(l=>l.id===x.load)?.number)+'</td><td>'+esc(sizeName(x.kind))+'</td><td>'+x.qty+'</td><td>'+rs(x.price)+'</td><td>'+rs(x.qty*x.price)+'</td></tr>').join('');
-  printPage(s.bill,'<h1>WASEEM COCONUT PURE OIL — SHOP BILL</h1><p>Bill: '+esc(s.bill)+' | Date: '+s.date+'</p><p>Shop: '+esc(sh?.name||'')+' | '+esc(sh?.phone||'')+'</p><table><tr><th>Load</th><th>Size</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>'+rr+'</table><h3>Total: '+rs(total(s))+'</h3><p>Paid: '+rs(paid(s))+' | Balance: '+rs(Math.max(0,total(s)-paid(s)))+'</p>');
+  printPage(s.bill,'<h1>VM PURE COCONUT OIL — SHOP BILL</h1><p>Bill: '+esc(s.bill)+' | Date: '+s.date+'</p><p>Shop: '+esc(sh?.name||'')+' | '+esc(sh?.phone||'')+'</p><table><tr><th>Load</th><th>Size</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>'+rr+'</table><h3>Total: '+rs(total(s))+'</h3><p>Paid: '+rs(paid(s))+' | Balance: '+rs(Math.max(0,total(s)-paid(s)))+'</p>');
 }
 
 $('#printLoad').onclick=()=>{
@@ -576,7 +576,7 @@ $('#printPeriod').onclick=()=>{
 
 $('#backup').onclick=()=>{
   let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:'application/json'}));
-  a.href=u;a.download='waseem-oil-backup.json';a.click();URL.revokeObjectURL(u);
+  a.href=u;a.download='vm-oil-backup.json';a.click();URL.revokeObjectURL(u);
 };
 
 $('#restore').onchange=e=>{
