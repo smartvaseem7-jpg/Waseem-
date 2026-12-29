@@ -117,7 +117,6 @@ body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authe
     <h2>VM Pure Coconut Oil</h2>
     <div id="todayLabel"></div>
   </div>
-
   <button type="button" class="noprint" onclick="location.reload()">↻ Refresh</button>
 </header>
 
@@ -788,7 +787,7 @@ renderEntrySizes();
   const gate=document.getElementById('authGate'),form=document.getElementById('authForm');
   const msg=document.getElementById('authMsg'),submit=document.getElementById('authSubmit');
   const modeBtn=document.getElementById('authMode'),intro=document.getElementById('authIntro');
-  let creating=false,cloudUser=null,saveTimer=null,saveBusy=false;
+  let creating=false,cloudUser=null,saveTimer=null;
   const bucket=client.storage.from('waseem-photos');
   function say(t,bad=true){msg.textContent=t;msg.style.color=bad?'#b42318':'#067a55'}
   async function loadCloud(user){
