@@ -34,7 +34,7 @@ section.show{display:block}
 .hero h1 span{color:var(--g);display:block}
 .hero p{color:var(--m);margin:0 0 16px;font-size:16px}
 .hero-photo-wrap{position:relative;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:10px;min-width:300px}
-.owner-photo-slot{width:340px;height:380px;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;position:relative;border-radius:24px;transition:transform .2s ease}
+.owner-photo-slot{width:340px;height:380px;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;position:relative;border-radius:24px;transition:transform .2s ease;user-select:none}
 .owner-photo-slot:hover{transform:translateY(-2px)}
 .owner-photo-slot img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 22px 26px rgba(6,80,55,.35)) drop-shadow(0 8px 12px rgba(0,0,0,.24));border:none;background:transparent;display:block}
 .owner-photo-placeholder{width:100%;height:100%;border:2px dashed #c8d4ce;border-radius:24px;background:rgba(6,122,85,.04);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--m);font-size:14px;gap:8px}
@@ -71,16 +71,21 @@ hr{border:0;border-top:1px solid var(--l)}
 .btn-danger{background:#b42318!important;color:#fff!important;border-color:#b42318!important;margin-right:auto}
 .edit-field{min-width:0}
 
-/* Dynamic Bottle Size Manager */
-.add-size-bar{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;background:#f4faf7;border:1px dashed #9ccbb7;padding:14px;border-radius:16px;margin:14px 0}
-.add-size-bar>div{flex:1 1 200px}
-.add-size-bar button{background:var(--g);color:#fff;border-color:var(--g);white-space:nowrap}
-.dynamic-size-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:14px 0}
-.size-qty-card{background:#fcfcfa;border:1px solid var(--l);border-radius:14px;padding:12px;position:relative}
-.size-qty-card .rm-size{position:absolute;top:6px;right:8px;min-height:24px;height:24px;width:24px;padding:0;border-radius:50%;font-size:12px;line-height:24px;background:#fee4e2;color:#b42318;border:none;box-shadow:none}
-.empty-sizes{padding:16px;text-align:center;border:1px dashed #d8d8d3;border-radius:14px;color:var(--m);font-size:13px;background:#fafafa;margin:12px 0}
+/* Compact Bottle Size Manager */
+.bottle-card-compact{max-width:760px}
+.add-size-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 12px}
+.btn-green{background:var(--g)!important;color:#fff!important;border-color:var(--g)!important}
+.inline-size-adder{display:none;gap:8px;align-items:center;background:#f4faf7;border:1px dashed #9ccbb7;padding:8px 12px;border-radius:14px}
+.inline-size-adder.show{display:flex}
+.inline-size-adder input{width:150px;min-height:38px;padding:6px 12px}
+.inline-size-adder button{min-height:38px;padding:6px 16px;font-size:13px}
+.dynamic-size-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:10px 0 14px}
+.size-qty-card{background:#fcfcfa;border:1px solid var(--l);border-radius:14px;padding:10px 12px;position:relative}
+.size-qty-card .rm-size{position:absolute;top:6px;right:8px;min-height:22px;height:22px;width:22px;padding:0;border-radius:50%;font-size:11px;line-height:22px;background:#fee4e2;color:#b42318;border:none;box-shadow:none}
+.load-rem-badge{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;color:var(--g);background:#e3f5ed;padding:4px 10px;border-radius:999px}
+.photo-menu-actions{display:flex;flex-direction:column;gap:10px;margin-top:12px}
 
-@media(max-width:700px){body{padding:6px}header,main,.topbar{width:100%}main{padding:14px}.card{padding:16px}#stats{grid-template-columns:1fr 1fr}.hero{justify-content:center;text-align:center}.owner-photo-slot{width:270px;height:300px}.hero-photo-wrap{min-width:auto}}
+@media(max-width:700px){body{padding:6px}header,main,.topbar{width:100%}main{padding:14px}.card{padding:16px}#stats{grid-template-columns:1fr 1fr}.hero{justify-content:center;text-align:center}.owner-photo-slot{width:270px;height:300px}.hero-photo-wrap{min-width:auto}.bottle-card-compact{max-width:100%}}
 @media print{header,.topbar,.noprint{display:none!important}body{background:#fff;padding:0}header,main,.topbar{width:100%;max-width:none}}
 </style>
 </head>
@@ -113,17 +118,16 @@ hr{border:0;border-top:1px solid var(--l)}
       </div>
       <div class="hero-photo-wrap noprint">
         <input type="file" id="ownerPhotoInput" accept="image/*" hidden>
-        <div class="owner-photo-slot" id="ownerPhotoSlot" title="Click to upload your photo">
+        <div class="owner-photo-slot" id="ownerPhotoSlot" title="Double-tap to change or remove photo">
           <img id="ownerPhotoImg" alt="Owner Photo" style="display:none">
           <div class="owner-photo-placeholder" id="ownerPhotoPlaceholder">
             <span class="icon">📸</span>
             <b>My Photo</b>
-            <span>Background-removed PNG podunga (shadow auto varum)</span>
+            <span>Click panni background-removed PNG podunga</span>
           </div>
         </div>
-        <div class="photo-actions">
+        <div class="photo-actions" id="photoActionsWrap">
           <button type="button" id="uploadPhotoBtn">Upload Photo</button>
-          <button type="button" id="removePhotoBtn" style="display:none;color:#b42318">Remove</button>
         </div>
       </div>
     </div>
@@ -166,14 +170,14 @@ hr{border:0;border-top:1px solid var(--l)}
   </section>
 
   <section id="bottle">
-    <div class="card">
+    <div class="card bottle-card-compact">
       <h2>Bottling Entry</h2>
-      <p class="muted" style="margin-top:-6px">First bottle size (e.g. <b>350</b> for 350ml, <b>500</b> for 500ml) type panni <b>+ Add Bottle Size</b> press pannunga. Appuram qty podunga.</p>
       <form id="bottleForm">
         <div class="grid">
           <div>
             <label>Load</label>
             <select name="load" id="bLoad" required></select>
+            <div id="bLoadRem" class="load-rem-badge" style="display:none"></div>
           </div>
           <div>
             <label>Date</label>
@@ -181,12 +185,12 @@ hr{border:0;border-top:1px solid var(--l)}
           </div>
         </div>
 
-        <div class="add-size-bar">
-          <div>
-            <label>Bottle Size (ml)</label>
-            <input id="newSizeMl" type="number" min="1" step="1" placeholder="e.g. 350, 250, 500, 1000">
+        <div class="add-size-row">
+          <button type="button" id="toggleSizeBtn" class="btn-green">+ Add Bottle Size</button>
+          <div class="inline-size-adder" id="inlineSizeAdder">
+            <input id="newSizeMl" type="number" min="1" step="1" placeholder="Size ml (e.g. 350)">
+            <button type="button" id="addSizeBtn" class="btn-green">Add</button>
           </div>
-          <button type="button" id="addSizeBtn">+ Add Bottle Size</button>
         </div>
 
         <div id="dynamicSizeInputs"></div>
@@ -285,6 +289,7 @@ hr{border:0;border-top:1px solid var(--l)}
   </section>
 </main>
 
+<!-- Edit Record Modal -->
 <div id="editShade" class="edit-shade">
   <div class="edit-modal">
     <div class="edit-head">
@@ -299,6 +304,21 @@ hr{border:0;border-top:1px solid var(--l)}
         <button type="submit">Save Changes</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- Photo Options Modal (opens on double-tap of uploaded photo) -->
+<div id="photoShade" class="edit-shade">
+  <div class="edit-modal" style="max-width:340px">
+    <div class="edit-head">
+      <h3 style="margin:0">My Photo</h3>
+      <button type="button" id="photoMenuClose" class="remove">✕</button>
+    </div>
+    <div class="photo-menu-actions">
+      <button type="button" id="photoMenuUpload" class="btn-green">Upload New Photo</button>
+      <button type="button" id="photoMenuRemove" class="btn-danger" style="margin-right:0">Remove Photo</button>
+      <button type="button" id="photoMenuCancel" class="remove">Cancel</button>
+    </div>
   </div>
 </div>
 
@@ -323,7 +343,6 @@ function kindVol(k){return k==='q250'?.25:k==='q500'?.5:k==='q1000'?1:Number(Str
 function save(){localStorage.setItem(K,JSON.stringify(D));render()}
 function made(l,k){return D.bottles.filter(x=>x.load===l).reduce((a,x)=>a+(Number(x[k])||0),0)}
 
-/* Dynamic bottle kinds: ONLY sizes that actually exist in saved records (no hardcoded defaults!) */
 function bottleKinds(){
   const found=new Set();
   D.bottles.forEach(b=>{
@@ -342,6 +361,12 @@ function paid(s){return D.payments.filter(p=>p.sale===s.id).reduce((a,p)=>a+p.am
 function loadSoldValue(loadId){return D.sales.reduce((a,s)=>a+s.lines.filter(x=>x.load===loadId).reduce((b,x)=>b+x.qty*x.price,0),0)}
 function loadPaid(loadId){return D.payments.filter(p=>p.load===loadId).reduce((a,p)=>a+p.amount,0)}
 function loadDue(loadId){return Math.max(0,loadSoldValue(loadId)-loadPaid(loadId))}
+function loadRemainingKg(loadId){
+  const l=D.loads.find(x=>String(x.id)===String(loadId));
+  if(!l)return 0;
+  const used=bottleKinds().reduce((a,k)=>a+made(l.id,k)*kindVol(k),0);
+  return Math.max(0, Number(l.litres)-used);
+}
 function saleLoadDue(saleId,loadId){
   let s=D.sales.find(x=>x.id===saleId);if(!s)return 0;
   let value=s.lines.filter(x=>x.load===loadId).reduce((a,x)=>a+x.qty*x.price,0);
@@ -359,18 +384,25 @@ function rows(h,arr){return arr.length?'<table><tr>'+h.map(x=>'<th>'+x+'</th>').
 function options(a,label){return '<option value="">'+label+'</option>'+a.map(x=>'<option value="'+x.id+'">'+esc(x.number||x.name||x.bill)+'</option>').join('')}
 function editRow(t,r,a){a._editType=t;a._editId=r.id;return a}
 
-/* Dynamic Bottle Size Entry UI (user adds sizes before typing qty) */
-let entrySizes=[]; // [{ml:350, qty:0}]
+/* Remaining kg badge on Bottling Entry */
+function updateBottleLoadBadge(){
+  const badge=$('#bLoadRem');
+  if(badge) badge.style.display='none';
+}
+$('#bLoad').onchange=updateBottleLoadBadge;
+
+/* Compact Dynamic Bottle Size Entry UI */
+let entrySizes=[];
 function renderEntrySizes(){
   const box=$('#dynamicSizeInputs');
   if(!entrySizes.length){
-    box.innerHTML='<div class="empty-sizes">Innum entha bottle size-um add pannala. Mela size (ml) type panni <b>+ Add Bottle Size</b> press pannunga.</div>';
+    box.innerHTML='';
     return;
   }
   box.innerHTML='<div class="dynamic-size-grid">'+entrySizes.map((s,i)=>(
     '<div class="size-qty-card">'+
       '<button type="button" class="rm-size" data-idx="'+i+'" title="Remove">✕</button>'+
-      '<label>'+(s.ml===1000?'1L':s.ml+'ml')+' Quantity</label>'+
+      '<label>'+(s.ml===1000?'1L':s.ml+'ml')+' Qty</label>'+
       '<input type="number" min="0" step="1" class="dyn-qty" data-idx="'+i+'" value="'+s.qty+'" placeholder="Qty">'+
     '</div>'
   )).join('')+'</div>';
@@ -386,6 +418,14 @@ function renderEntrySizes(){
     };
   });
 }
+
+$('#toggleSizeBtn').onclick=()=>{
+  const adder=$('#inlineSizeAdder');
+  adder.classList.toggle('show');
+  if(adder.classList.contains('show')){
+    $('#newSizeMl').focus();
+  }
+};
 $('#addSizeBtn').onclick=()=>{
   const inp=$('#newSizeMl');
   const ml=Number(inp.value);
@@ -401,13 +441,13 @@ $('#addSizeBtn').onclick=()=>{
   }
   entrySizes.push({ml, qty:0});
   inp.value='';
+  $('#inlineSizeAdder').classList.remove('show');
   renderEntrySizes();
-  // Focus the newly added qty input
   const allQty=document.querySelectorAll('.dyn-qty');
   if(allQty.length) allQty[allQty.length-1].focus();
 };
 
-/* Auto Load Number with Next button (#1, #2, #3...) */
+/* Auto Load Number with Next button */
 function getMaxLoadNum(){
   let max=0;
   D.loads.forEach(l=>{
@@ -433,7 +473,7 @@ function setAutoLoadNumber(step=0){
   }
 }
 
-/* Auto Bill Number (BILL-0001, BILL-0002...) */
+/* Auto Bill Number */
 function getMaxBillNum(){
   let max=0;
   D.sales.forEach(s=>{
@@ -449,7 +489,7 @@ function setAutoBillNumber(){
   input.value='BILL-'+String(next).padStart(4,'0');
 }
 
-/* Cascade Delete Load + All Related Bottles, Sales Lines & Payments */
+/* Cascade Delete Load */
 function deleteLoadCascade(loadId){
   const l=D.loads.find(x=>x.id===loadId);
   if(!l)return;
@@ -466,25 +506,45 @@ function deleteLoadCascade(loadId){
   save();
 }
 
-/* Owner Photo Upload / Preview */
+/* Owner Photo: Hide buttons once photo is added; Double-tap photo to Upload / Remove */
+const photoShade=$('#photoShade');
 function loadOwnerPhoto(){
   const data=localStorage.getItem(PHOTO_K);
-  const img=$('#ownerPhotoImg'), ph=$('#ownerPhotoPlaceholder'), rm=$('#removePhotoBtn');
+  const img=$('#ownerPhotoImg'), ph=$('#ownerPhotoPlaceholder'), wrap=$('#photoActionsWrap');
   if(data){
     img.src=data;
     img.style.display='block';
     ph.style.display='none';
-    rm.style.display='inline-flex';
+    wrap.style.display='none';
   } else {
     img.removeAttribute('src');
     img.style.display='none';
     ph.style.display='flex';
-    rm.style.display='none';
+    wrap.style.display='flex';
   }
 }
-$('#ownerPhotoSlot').onclick=()=>$('#ownerPhotoInput').click();
+$('#ownerPhotoSlot').onclick=()=>{
+  // If no photo yet, single click opens file picker
+  if(!localStorage.getItem(PHOTO_K)){
+    $('#ownerPhotoInput').click();
+  }
+};
+$('#ownerPhotoSlot').ondblclick=()=>{
+  // Double-tap uploaded photo -> show Upload / Remove menu
+  if(localStorage.getItem(PHOTO_K)){
+    photoShade.classList.add('open');
+  }
+};
 $('#uploadPhotoBtn').onclick=()=>$('#ownerPhotoInput').click();
-$('#removePhotoBtn').onclick=()=>{
+$('#photoMenuClose').onclick=()=>photoShade.classList.remove('open');
+$('#photoMenuCancel').onclick=()=>photoShade.classList.remove('open');
+photoShade.onclick=e=>{if(e.target===photoShade)photoShade.classList.remove('open')};
+$('#photoMenuUpload').onclick=()=>{
+  photoShade.classList.remove('open');
+  $('#ownerPhotoInput').click();
+};
+$('#photoMenuRemove').onclick=()=>{
+  photoShade.classList.remove('open');
   if(confirm('Remove photo?')){
     localStorage.removeItem(PHOTO_K);
     loadOwnerPhoto();
@@ -510,6 +570,7 @@ function goPage(page){
   document.querySelectorAll('main section').forEach(s=>s.classList.toggle('show',s.id===page));
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===page));
   refreshSaleBottleOptions();
+  updateBottleLoadBadge();
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function refreshSaleBottleOptions(){
@@ -561,7 +622,6 @@ function render(){
   $('#saleShop').innerHTML=options(D.shops,'Choose shop');
   $('#paidLoad').innerHTML=options(D.loads,'Choose Load for initial payment');
 
-  /* Dynamic Bottling History Table: columns ONLY show sizes actually added */
   if(!D.bottles.length){
     $('#bottleTable').innerHTML='<p class="muted">No bottling records yet.</p>';
   } else {
@@ -586,6 +646,7 @@ function render(){
   setAutoLoadNumber(0);
   setAutoBillNumber();
   refreshSaleBottleOptions();
+  updateBottleLoadBadge();
 }
 
 function refreshPayLoads(){
@@ -631,11 +692,7 @@ $('#bottleForm').onsubmit=e=>{
     q[key]=(q[key]||0)+Number(s.qty);
     vol+=Number(s.qty)*(s.ml/1000);
   });
-  let old=bottleKinds().reduce((a,k)=>a+made(l.id,k)*kindVol(k),0);
-  if(old+vol>Number(l.litres)+.001){
-    alert('Exceeds remaining kg in load! Available: '+(Number(l.litres)-old).toFixed(2)+' kg');
-    return;
-  }
+  // KG bottling limit check turned off per user request (actual yield/density differs from ml/1000)
   D.bottles.push({id:id(),load:l.id,date,...q});
   entrySizes=[];
   renderEntrySizes();
