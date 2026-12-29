@@ -109,6 +109,7 @@ body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authe
       <div id="authMsg"></div>
       <button id="authSubmit" type="submit" class="btn-green" style="width:100%">Login</button>
     </form>
+    <button id="forgotBtn" type="button" class="remove" style="width:100%;margin-top:10px">Forgot password?</button>
     <p id="authSwitch" style="text-align:center;margin-bottom:0">புதிய கணக்கா? <button id="authMode" type="button" class="remove">Create account</button></p>
   </div>
 </div>
@@ -787,7 +788,21 @@ renderEntrySizes();
   const gate=document.getElementById('authGate'),form=document.getElementById('authForm');
   const msg=document.getElementById('authMsg'),submit=document.getElementById('authSubmit');
   const modeBtn=document.getElementById('authMode'),intro=document.getElementById('authIntro');
-  let creating=false,cloudUser=null,saveTimer=null;
+  const forgotBtn=document.getElementById('forgotBtn');
+  let creating=false,cloudUser=null,saveTimer=null,recoveryMode=false;
+  const LIVE_URL='https://smartvaseem7-jpg.github.io/Waseem-/';
+  function setRecoveryMode(on){
+    recoveryMode=on;
+    intro.textContent=on?'புதிய password அமைக்கவும்.':'உங்கள் கணக்கில் Login செய்து தொடரவும்.';
+    document.getElementById('authPassword').autocomplete=on?'new-password':'current-password';
+    document.getElementById('authPassword').placeholder=on?'புதிய password':'';
+    document.getElementById('authPassword').value='';
+    document.getElementById('authPassword').required=true;
+    submit.textContent=on?'Update password':(creating?'Create account':'Login');
+    forgotBtn.style.display=on?'none':'block';
+    modeBtn.parentElement.style.display=on?'none':'block';
+    say('');
+  }
   const bucket=client.storage.from('waseem-photos');
   function say(t,bad=true){msg.textContent=t;msg.style.color=bad?'#b42318':'#067a55'}
   async function loadCloud(user){
@@ -838,11 +853,29 @@ renderEntrySizes();
       await loadOwnerPhoto();renderEntrySizes();render();
     }catch(err){cloudUser=null;say('Database error: '+(err.message||'Check Supabase table and permissions.'))}
   }
+  forgotBtn.addEventListener('click',async()=>{
+    const email=document.getElementById('authEmail').value.trim();
+    if(!email){say('முதலில் உங்கள் email address உள்ளிடுங்கள்.');document.getElementById('authEmail').focus();return}
+    forgotBtn.disabled=true;say('Recovery email அனுப்புகிறது...',false);
+    try{
+      const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:LIVE_URL});
+      if(error)throw error;
+      say('Password reset link உங்கள் email-க்கு அனுப்பப்பட்டது. Email-ல் உள்ள link-ஐத் திறக்கவும்.',false);
+    }catch(err){say(err.message||'Recovery email அனுப்ப முடியவில்லை')}
+    finally{forgotBtn.disabled=false}
+  });
   form.addEventListener('submit',async e=>{
-    e.preventDefault();submit.disabled=true;submit.textContent=creating?'Creating...':'Logging in...';say('');
+    e.preventDefault();submit.disabled=true;submit.textContent=recoveryMode?'Updating...':(creating?'Creating...':'Logging in...');say('');
     const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
     try{
-      if(creating){
+      if(recoveryMode){
+        const {data,error}=await client.auth.updateUser({password});
+        if(error)throw error;
+        recoveryMode=false;
+        await enter(data.user);
+        history.replaceState(null,'',location.pathname+location.search);
+        say('Password மாற்றப்பட்டது. இப்போது புதிய password பயன்படுத்தி login செய்யலாம்.',false);
+      }else if(creating){
         const {data,error}=await client.auth.signUp({email,password});if(error)throw error;
         if(data.session)await enter(data.user);else say('Account created. Email confirmation irundhaal, email link click pannitu login pannunga.',false);
       }else{
@@ -858,8 +891,19 @@ renderEntrySizes();
     document.getElementById('authSwitch').firstChild.textContent=creating?'ஏற்கனவே கணக்கு உள்ளதா? ':'புதிய கணக்கா? ';say('');
   });
   (async()=>{
-    try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session)await enter(data.session.user)}
-    catch(err){say(err.message||'Unable to check login session')}
+    try{
+      const {data,error}=await client.auth.getSession();if(error)throw error;
+      const isRecovery=new URLSearchParams(location.hash.slice(1)).get('type')==='recovery';
+      if(isRecovery){
+        if(data.session){
+          document.getElementById('authEmail').value=data.session.user.email||'';
+          document.getElementById('authEmail').readOnly=true;
+          setRecoveryMode(true);
+        }else{
+          say('இந்த recovery link காலாவதியாகிவிட்டது. புதிய link கேட்கவும்.');
+        }
+      }else if(data.session)await enter(data.session.user);
+    }catch(err){say(err.message||'Unable to check login session')}
   })();
 })();
 </script>
