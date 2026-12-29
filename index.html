@@ -87,9 +87,29 @@ hr{border:0;border-top:1px solid var(--l)}
 
 @media(max-width:700px){body{padding:6px}header,main,.topbar{width:100%}main{padding:14px}.card{padding:16px}#stats{grid-template-columns:1fr 1fr}.hero{justify-content:center;text-align:center}.owner-photo-slot{width:270px;height:300px}.hero-photo-wrap{min-width:auto}.bottle-card-compact{max-width:100%}}
 @media print{header,.topbar,.noprint{display:none!important}body{background:#fff;padding:0}header,main,.topbar{width:100%;max-width:none}}
+#authGate{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;padding:18px;background:#06704e radial-gradient(#ffffff55 1.5px,transparent 2px) 0 0/36px 36px}
+#authCard{width:min(420px,100%);background:#fff;border-radius:24px;padding:26px;box-shadow:0 18px 55px #003b2a55}
+#authCard h2{margin:0 0 8px;font-family:Montserrat,"Noto Sans Tamil",sans-serif}
+#authCard p{color:var(--m);font-size:13px}
+#authMsg{font-size:13px;min-height:20px;margin:10px 0}
+body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authenticated)>main,body:not(.authenticated)>.edit-shade{display:none!important}
+
 </style>
 </head>
 <body>
+<div id="authGate">
+  <div id="authCard">
+    <h2>WASEEM Coconut Oil</h2>
+    <p id="authIntro">உங்கள் கணக்கில் Login செய்து தொடரவும்.</p>
+    <form id="authForm">
+      <label>Email</label><input id="authEmail" type="email" autocomplete="username" required>
+      <label>Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" required>
+      <div id="authMsg"></div>
+      <button id="authSubmit" type="submit" class="btn-green" style="width:100%">Login</button>
+    </form>
+    <p id="authSwitch" style="text-align:center;margin-bottom:0">புதிய கணக்கா? <button id="authMode" type="button" class="remove">Create account</button></p>
+  </div>
+</div>
 <header>
   <div>
     <h2>VM Pure Coconut Oil</h2>
@@ -340,7 +360,7 @@ function sizeName(k){
   return k;
 }
 function kindVol(k){return k==='q250'?.25:k==='q500'?.5:k==='q1000'?1:Number(String(k).slice(7))/1000}
-function save(){localStorage.setItem(K,JSON.stringify(D));render()}
+function save(){localStorage.setItem(K,JSON.stringify(D));render();window.waseemCloudSave?.(D)}
 function made(l,k){return D.bottles.filter(x=>x.load===l).reduce((a,x)=>a+(Number(x[k])||0),0)}
 
 function bottleKinds(){
@@ -508,20 +528,17 @@ function deleteLoadCascade(loadId){
 
 /* Owner Photo: Hide buttons once photo is added; Double-tap photo to Upload / Remove */
 const photoShade=$('#photoShade');
-function loadOwnerPhoto(){
-  const data=localStorage.getItem(PHOTO_K);
+async function loadOwnerPhoto(){
+  let data=localStorage.getItem(PHOTO_K);
+  try{
+    if(window.waseemPhotoLoad){
+      data=await window.waseemPhotoLoad();
+      if(data)localStorage.setItem(PHOTO_K,data);else localStorage.removeItem(PHOTO_K);
+    }
+  }catch(err){console.error('Photo load failed:',err.message)}
   const img=$('#ownerPhotoImg'), ph=$('#ownerPhotoPlaceholder'), wrap=$('#photoActionsWrap');
-  if(data){
-    img.src=data;
-    img.style.display='block';
-    ph.style.display='none';
-    wrap.style.display='none';
-  } else {
-    img.removeAttribute('src');
-    img.style.display='none';
-    ph.style.display='flex';
-    wrap.style.display='flex';
-  }
+  if(data){img.src=data;img.style.display='block';ph.style.display='none';wrap.style.display='none'}
+  else{img.removeAttribute('src');img.style.display='none';ph.style.display='flex';wrap.style.display='flex'}
 }
 $('#ownerPhotoSlot').onclick=()=>{
   // If no photo yet, single click opens file picker
@@ -543,27 +560,20 @@ $('#photoMenuUpload').onclick=()=>{
   photoShade.classList.remove('open');
   $('#ownerPhotoInput').click();
 };
-$('#photoMenuRemove').onclick=()=>{
+$('#photoMenuRemove').onclick=async()=>{
   photoShade.classList.remove('open');
   if(confirm('Remove photo?')){
-    localStorage.removeItem(PHOTO_K);
-    loadOwnerPhoto();
+    try{if(window.waseemPhotoDelete)await window.waseemPhotoDelete();localStorage.removeItem(PHOTO_K);await loadOwnerPhoto()}
+    catch(err){alert('Photo remove failed: '+(err.message||'Please try again'))}
   }
 };
-$('#ownerPhotoInput').onchange=e=>{
-  const file=e.target.files[0];
-  if(!file)return;
-  const r=new FileReader();
-  r.onload=()=>{
-    try{
-      localStorage.setItem(PHOTO_K, r.result);
-      loadOwnerPhoto();
-    }catch(err){
-      alert('Photo size perusa irukku. Konjam chinna size PNG/JPG upload pannunga.');
-    }
-  };
-  r.readAsDataURL(file);
-  e.target.value='';
+$('#ownerPhotoInput').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{
+    if(window.waseemPhotoUpload){const url=await window.waseemPhotoUpload(file);localStorage.setItem(PHOTO_K,url);await loadOwnerPhoto()}
+    else{const r=new FileReader();r.onload=async()=>{localStorage.setItem(PHOTO_K,r.result);await loadOwnerPhoto()};r.readAsDataURL(file)}
+  }catch(err){alert('Photo upload failed: '+(err.message||'Please try again'))}
+  finally{e.target.value=''}
 };
 
 function goPage(page){
@@ -765,9 +775,93 @@ $('#restore').onchange=e=>{
 };
 
 document.querySelectorAll('form input[type=date]').forEach(x=>x.value=today());
-loadOwnerPhoto();
 renderEntrySizes();
-render();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=>{
+  const SUPABASE_URL='https://idwtwtedwrbsmhzbradn.supabase.co';
+  const SUPABASE_KEY='sb_publishable_fLaU92vZz6n9XFceGwwE_Q_5VW0gK7J';
+  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const gate=document.getElementById('authGate'),form=document.getElementById('authForm');
+  const msg=document.getElementById('authMsg'),submit=document.getElementById('authSubmit');
+  const modeBtn=document.getElementById('authMode'),intro=document.getElementById('authIntro');
+  let creating=false,cloudUser=null,saveTimer=null;
+  const bucket=client.storage.from('waseem-photos');
+  function say(t,bad=true){msg.textContent=t;msg.style.color=bad?'#b42318':'#067a55'}
+  async function loadCloud(user){
+    const {data,error}=await client.from('waseem_app_data').select('records').eq('owner_id',user.id).maybeSingle();
+    if(error)throw error;
+    if(data?.records){
+      D={...data.records};D.loads||=[];D.bottles||=[];D.shops||=[];D.sales||=[];D.payments||=[];D.bottlePayments||=[];
+    }else{
+      const local=JSON.parse(localStorage.getItem(K)||'null');
+      if(local){D={...local};D.bottlePayments||=[]}
+      const {error:upErr}=await client.from('waseem_app_data').upsert({owner_id:user.id,records:D,updated_at:new Date().toISOString()},{onConflict:'owner_id'});
+      if(upErr)throw upErr;
+    }
+    localStorage.setItem(K,JSON.stringify(D));
+  }
+  window.waseemCloudSave=records=>{
+    if(!cloudUser)return;
+    clearTimeout(saveTimer);
+    saveTimer=setTimeout(async()=>{
+      const {error}=await client.from('waseem_app_data').upsert({owner_id:cloudUser.id,records,updated_at:new Date().toISOString()},{onConflict:'owner_id'});
+      if(error)console.error('WASEEM cloud save failed:',error.message);
+    },450);
+  };
+  window.waseemPhotoLoad=async()=>{
+    if(!cloudUser)return localStorage.getItem(PHOTO_K);
+    const path=cloudUser.id+'/owner-photo';
+    const {data,error}=await bucket.list(cloudUser.id,{search:'owner-photo'});
+    if(error)throw error;
+    if(!data.some(x=>x.name==='owner-photo'))return null;
+    return bucket.getPublicUrl(path).data.publicUrl+'?v='+Date.now();
+  };
+  window.waseemPhotoUpload=async file=>{
+    if(!cloudUser)throw new Error('Please login first');
+    if(!file.type.startsWith('image/'))throw new Error('Please select an image');
+    const {error}=await bucket.upload(cloudUser.id+'/owner-photo',file,{upsert:true,contentType:file.type});
+    if(error)throw error;
+    return bucket.getPublicUrl(cloudUser.id+'/owner-photo').data.publicUrl+'?v='+Date.now();
+  };
+  window.waseemPhotoDelete=async()=>{
+    if(!cloudUser)throw new Error('Please login first');
+    const {error}=await bucket.remove([cloudUser.id+'/owner-photo']);if(error)throw error;
+  };
+  async function enter(user){
+    cloudUser=user;
+    try{
+      await loadCloud(user);
+      gate.style.display='none';document.body.classList.add('authenticated');
+      await loadOwnerPhoto();renderEntrySizes();render();
+    }catch(err){cloudUser=null;say('Database error: '+(err.message||'Check Supabase table and permissions.'))}
+  }
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();submit.disabled=true;submit.textContent=creating?'Creating...':'Logging in...';say('');
+    const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
+    try{
+      if(creating){
+        const {data,error}=await client.auth.signUp({email,password});if(error)throw error;
+        if(data.session)await enter(data.user);else say('Account created. Email confirmation irundhaal, email link click pannitu login pannunga.',false);
+      }else{
+        const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;await enter(data.user);
+      }
+    }catch(err){say(err.message||'Login failed')}
+    finally{submit.disabled=false;submit.textContent=creating?'Create account':'Login'}
+  });
+  modeBtn.addEventListener('click',()=>{
+    creating=!creating;intro.textContent=creating?'புதிய கணக்கை உருவாக்கவும்.':'உங்கள் கணக்கில் Login செய்து தொடரவும்.';
+    submit.textContent=creating?'Create account':'Login';modeBtn.textContent=creating?'Login':'Create account';
+    document.getElementById('authPassword').autocomplete=creating?'new-password':'current-password';
+    document.getElementById('authSwitch').firstChild.textContent=creating?'ஏற்கனவே கணக்கு உள்ளதா? ':'புதிய கணக்கா? ';say('');
+  });
+  (async()=>{
+    try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session)await enter(data.session.user)}
+    catch(err){say(err.message||'Unable to check login session')}
+  })();
+})();
 </script>
 
 <script>
