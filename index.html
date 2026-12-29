@@ -8,23 +8,23 @@
 <style>
 :root{--g:#067a55;--k:#1d1b19;--m:#66645f;--l:#e8e8e4}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:#06704e radial-gradient(#ffffff55 1.5px,transparent 2px) 0 0/36px 36px;color:var(--k);font:15px/1.55 Inter,"Noto Sans Tamil",sans-serif;padding:16px;overflow-wrap:anywhere}
-header,main,.topbar{max-width:1160px;margin:0 auto}
+body{margin:0;min-height:100vh;background:#06704e radial-gradient(#ffffff55 1.5px,transparent 2px) 0 0/36px 36px;color:var(--k);font:15px/1.55 Inter,"Noto Sans Tamil",sans-serif;padding:12px;overflow-wrap:anywhere}
+header,main,.topbar{max-width:1440px;width:98%;margin:0 auto}
 h1,h2,h3,.stat{font-family:Montserrat,"Noto Sans Tamil",sans-serif;line-height:1.2}
-header{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border-radius:24px 24px 0 0;padding:16px 24px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border-radius:24px 24px 0 0;padding:16px 26px}
 header h2{margin:0;font-size:18px}
 header div{color:var(--m);font-size:13px}
-.topbar{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;background:#fff;padding:10px 14px;border-bottom:1px solid var(--l);position:sticky;top:0;z-index:5;scrollbar-width:thin}
-.topbar button{flex:0 0 auto;white-space:nowrap;min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--l);background:#f6f6f3;color:var(--k);font-weight:600;font-size:13px;cursor:pointer}
+.topbar{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;background:#fff;padding:10px 18px;border-bottom:1px solid var(--l);position:sticky;top:0;z-index:5;scrollbar-width:thin}
+.topbar button{flex:0 0 auto;white-space:nowrap;min-height:40px;padding:8px 18px;border-radius:999px;border:1px solid var(--l);background:#f6f6f3;color:var(--k);font-weight:600;font-size:13px;cursor:pointer}
 .topbar button.on{background:var(--g);color:#fff;border-color:var(--g)}
-main{background:#fbfbf9;border-radius:0 0 24px 24px;padding:22px}
+main{background:#fbfbf9;border-radius:0 0 24px 24px;padding:24px 26px}
 button{font:600 14px Inter,"Noto Sans Tamil",sans-serif;min-height:44px;padding:10px 20px;border-radius:40px;border:1px solid var(--k);background:var(--k);color:#fff;cursor:pointer}
 button:hover{opacity:.88}
 button[type=button],.remove{background:#fff;color:var(--k);border-color:var(--l);box-shadow:0 4px 14px #0000000d}
 .topbar button{box-shadow:none}
 section{display:none}
 section.show{display:block}
-.card{background:#fff;border:1px solid var(--l);border-radius:22px;padding:20px;margin-bottom:16px;box-shadow:0 12px 32px #0000000a;min-width:0}
+.card{background:#fff;border:1px solid var(--l);border-radius:22px;padding:22px;margin-bottom:16px;box-shadow:0 12px 32px #0000000a;min-width:0}
 .card h2,.card h3{margin:0 0 12px}
 
 /* Hero with Large Owner Photo Cutout + Drop Shadow */
@@ -70,8 +70,18 @@ hr{border:0;border-top:1px solid var(--l)}
 .edit-actions{justify-content:flex-end;margin-top:16px}
 .btn-danger{background:#b42318!important;color:#fff!important;border-color:#b42318!important;margin-right:auto}
 .edit-field{min-width:0}
-@media(max-width:700px){body{padding:8px}main{padding:14px}.card{padding:16px}#stats{grid-template-columns:1fr 1fr}.hero{justify-content:center;text-align:center}.owner-photo-slot{width:270px;height:300px}.hero-photo-wrap{min-width:auto}}
-@media print{header,.topbar,.noprint{display:none!important}body{background:#fff;padding:0}}
+
+/* Dynamic Bottle Size Manager */
+.add-size-bar{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;background:#f4faf7;border:1px dashed #9ccbb7;padding:14px;border-radius:16px;margin:14px 0}
+.add-size-bar>div{flex:1 1 200px}
+.add-size-bar button{background:var(--g);color:#fff;border-color:var(--g);white-space:nowrap}
+.dynamic-size-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:14px 0}
+.size-qty-card{background:#fcfcfa;border:1px solid var(--l);border-radius:14px;padding:12px;position:relative}
+.size-qty-card .rm-size{position:absolute;top:6px;right:8px;min-height:24px;height:24px;width:24px;padding:0;border-radius:50%;font-size:12px;line-height:24px;background:#fee4e2;color:#b42318;border:none;box-shadow:none}
+.empty-sizes{padding:16px;text-align:center;border:1px dashed #d8d8d3;border-radius:14px;color:var(--m);font-size:13px;background:#fafafa;margin:12px 0}
+
+@media(max-width:700px){body{padding:6px}header,main,.topbar{width:100%}main{padding:14px}.card{padding:16px}#stats{grid-template-columns:1fr 1fr}.hero{justify-content:center;text-align:center}.owner-photo-slot{width:270px;height:300px}.hero-photo-wrap{min-width:auto}}
+@media print{header,.topbar,.noprint{display:none!important}body{background:#fff;padding:0}header,main,.topbar{width:100%;max-width:none}}
 </style>
 </head>
 <body>
@@ -158,18 +168,30 @@ hr{border:0;border-top:1px solid var(--l)}
   <section id="bottle">
     <div class="card">
       <h2>Bottling Entry</h2>
+      <p class="muted" style="margin-top:-6px">First bottle size (e.g. <b>350</b> for 350ml, <b>500</b> for 500ml) type panni <b>+ Add Bottle Size</b> press pannunga. Appuram qty podunga.</p>
       <form id="bottleForm">
-        <label>Load</label>
-        <select name="load" id="bLoad" required></select>
         <div class="grid">
-          <div><label>250ml qty</label><input name="q250" type="number" min="0" value="0"></div>
-          <div><label>500ml qty</label><input name="q500" type="number" min="0" value="0"></div>
-          <div><label>1L qty</label><input name="q1000" type="number" min="0" value="0"></div>
-          <div><label>Other size (ml)</label><input name="customMl" type="number" min="1" step="1" placeholder="e.g. 350"></div>
-          <div><label>Other qty</label><input name="customQty" type="number" min="0" step="1" value="0"></div>
-          <div><label>Date</label><input name="date" type="date" required></div>
+          <div>
+            <label>Load</label>
+            <select name="load" id="bLoad" required></select>
+          </div>
+          <div>
+            <label>Date</label>
+            <input name="date" type="date" required>
+          </div>
         </div>
-        <button>Save Bottling</button>
+
+        <div class="add-size-bar">
+          <div>
+            <label>Bottle Size (ml)</label>
+            <input id="newSizeMl" type="number" min="1" step="1" placeholder="e.g. 350, 250, 500, 1000">
+          </div>
+          <button type="button" id="addSizeBtn">+ Add Bottle Size</button>
+        </div>
+
+        <div id="dynamicSizeInputs"></div>
+
+        <button type="submit">Save Bottling</button>
       </form>
     </div>
     <div class="card">
@@ -288,12 +310,32 @@ D.bottlePayments ||= [];
 const $=s=>document.querySelector(s),id=()=>Math.random().toString(36).slice(2)+Date.now(),today=()=>new Date().toISOString().slice(0,10);
 const rs=n=>'Rs '+(Number(n)||0).toLocaleString('en-LK',{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const names={q250:'250ml',q500:'500ml',q1000:'1 Litre'};
-function sizeName(k){return names[k]||(String(k).startsWith('custom_')?k.slice(7)+'ml':k)}
+const names={q250:'250ml',q500:'500ml',q1000:'1L'};
+function sizeName(k){
+  if(names[k])return names[k];
+  if(String(k).startsWith('custom_')){
+    const ml=Number(String(k).slice(7));
+    return ml===1000?'1L':ml+'ml';
+  }
+  return k;
+}
 function kindVol(k){return k==='q250'?.25:k==='q500'?.5:k==='q1000'?1:Number(String(k).slice(7))/1000}
 function save(){localStorage.setItem(K,JSON.stringify(D));render()}
 function made(l,k){return D.bottles.filter(x=>x.load===l).reduce((a,x)=>a+(Number(x[k])||0),0)}
-function bottleKinds(){return [...new Set(['q250','q500','q1000',...D.bottles.flatMap(b=>Object.keys(b).filter(k=>k.startsWith('custom_')))])]}
+
+/* Dynamic bottle kinds: ONLY sizes that actually exist in saved records (no hardcoded defaults!) */
+function bottleKinds(){
+  const found=new Set();
+  D.bottles.forEach(b=>{
+    Object.keys(b).forEach(k=>{
+      if((k==='q250'||k==='q500'||k==='q1000'||k.startsWith('custom_')) && Number(b[k])>0){
+        found.add(k);
+      }
+    });
+  });
+  return [...found].sort((a,b)=>kindVol(a)-kindVol(b));
+}
+
 function sold(l,k){return D.sales.flatMap(x=>x.lines).filter(x=>x.load===l&&x.kind===k).reduce((a,x)=>a+x.qty,0)}
 function total(s){return s.lines.reduce((a,x)=>a+x.qty*x.price,0)}
 function paid(s){return D.payments.filter(p=>p.sale===s.id).reduce((a,p)=>a+p.amount,0)}
@@ -316,6 +358,54 @@ function ls(l){
 function rows(h,arr){return arr.length?'<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+arr.map(x=>'<tr class="editable-row" data-edit-type="'+(x._editType||'')+'" data-edit-id="'+(x._editId||'')+'">'+x.map(y=>'<td>'+y+'</td>').join('')+'</tr>').join('')+'</table>':'<p class="muted">No records yet</p>'}
 function options(a,label){return '<option value="">'+label+'</option>'+a.map(x=>'<option value="'+x.id+'">'+esc(x.number||x.name||x.bill)+'</option>').join('')}
 function editRow(t,r,a){a._editType=t;a._editId=r.id;return a}
+
+/* Dynamic Bottle Size Entry UI (user adds sizes before typing qty) */
+let entrySizes=[]; // [{ml:350, qty:0}]
+function renderEntrySizes(){
+  const box=$('#dynamicSizeInputs');
+  if(!entrySizes.length){
+    box.innerHTML='<div class="empty-sizes">Innum entha bottle size-um add pannala. Mela size (ml) type panni <b>+ Add Bottle Size</b> press pannunga.</div>';
+    return;
+  }
+  box.innerHTML='<div class="dynamic-size-grid">'+entrySizes.map((s,i)=>(
+    '<div class="size-qty-card">'+
+      '<button type="button" class="rm-size" data-idx="'+i+'" title="Remove">✕</button>'+
+      '<label>'+(s.ml===1000?'1L':s.ml+'ml')+' Quantity</label>'+
+      '<input type="number" min="0" step="1" class="dyn-qty" data-idx="'+i+'" value="'+s.qty+'" placeholder="Qty">'+
+    '</div>'
+  )).join('')+'</div>';
+  box.querySelectorAll('.rm-size').forEach(btn=>{
+    btn.onclick=()=>{
+      entrySizes.splice(Number(btn.dataset.idx),1);
+      renderEntrySizes();
+    };
+  });
+  box.querySelectorAll('.dyn-qty').forEach(inp=>{
+    inp.oninput=()=>{
+      entrySizes[Number(inp.dataset.idx)].qty=Number(inp.value)||0;
+    };
+  });
+}
+$('#addSizeBtn').onclick=()=>{
+  const inp=$('#newSizeMl');
+  const ml=Number(inp.value);
+  if(!Number.isInteger(ml)||ml<=0){
+    alert('Valid bottle size (ml) type pannunga. Utharanam: 350, 250, 500, 1000');
+    inp.focus();
+    return;
+  }
+  if(entrySizes.some(s=>s.ml===ml)){
+    alert(ml+'ml already added.');
+    inp.value='';
+    return;
+  }
+  entrySizes.push({ml, qty:0});
+  inp.value='';
+  renderEntrySizes();
+  // Focus the newly added qty input
+  const allQty=document.querySelectorAll('.dyn-qty');
+  if(allQty.length) allQty[allQty.length-1].focus();
+};
 
 /* Auto Load Number with Next button (#1, #2, #3...) */
 function getMaxLoadNum(){
@@ -364,25 +454,19 @@ function deleteLoadCascade(loadId){
   const l=D.loads.find(x=>x.id===loadId);
   if(!l)return;
   if(!confirm('Delete Load '+l.number+'? Ithu delete panna, intha Load-oda Bottles, Sale items, Payments ellam alinjidum! Continue?'))return;
-  // Remove loads
   D.loads=D.loads.filter(x=>x.id!==loadId);
-  // Remove bottles belonging to this load
   D.bottles=D.bottles.filter(x=>x.load!==loadId);
-  // Remove bottle payments belonging to this load
   if(Array.isArray(D.bottlePayments)){
     D.bottlePayments=D.bottlePayments.filter(x=>x.load!==loadId);
   }
-  // Remove payments tied to this load
   D.payments=D.payments.filter(x=>x.load!==loadId);
-  // Remove sale lines for this load; drop any sale that has no lines left
   D.sales=D.sales.map(s=>({...s, lines:s.lines.filter(line=>line.load!==loadId)})).filter(s=>s.lines.length>0);
-  // Remove orphan payments whose sale no longer exists
   const validSales=new Set(D.sales.map(s=>s.id));
   D.payments=D.payments.filter(p=>validSales.has(p.sale));
   save();
 }
 
-/* Owner Photo Upload / Preview (Transparent cutout with drop-shadow) */
+/* Owner Photo Upload / Preview */
 function loadOwnerPhoto(){
   const data=localStorage.getItem(PHOTO_K);
   const img=$('#ownerPhotoImg'), ph=$('#ownerPhotoPlaceholder'), rm=$('#removePhotoBtn');
@@ -425,12 +509,20 @@ $('#ownerPhotoInput').onchange=e=>{
 function goPage(page){
   document.querySelectorAll('main section').forEach(s=>s.classList.toggle('show',s.id===page));
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===page));
+  refreshSaleBottleOptions();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function refreshSaleBottleOptions(){
+  const ks=bottleKinds();
   document.querySelectorAll('.kk').forEach(s=>{
     let v=s.value;
-    s.innerHTML=bottleKinds().map(k=>'<option value="'+k+'">'+sizeName(k)+'</option>').join('');
-    if(bottleKinds().includes(v))s.value=v;
+    if(!ks.length){
+      s.innerHTML='<option value="">No bottles added yet</option>';
+    } else {
+      s.innerHTML=ks.map(k=>'<option value="'+k+'">'+sizeName(k)+'</option>').join('');
+      if(ks.includes(v))s.value=v;
+    }
   });
-  window.scrollTo({top:0,behavior:'smooth'});
 }
 $('#nav').onclick=e=>{let b=e.target.closest('button[data-page]');if(b)goPage(b.dataset.page)};
 $('#todayLabel').textContent=new Date().toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
@@ -438,12 +530,13 @@ $('#nextLoadBtn').onclick=()=>setAutoLoadNumber(1);
 
 function render(){
   let act=D.loads.filter(l=>!ls(l).done),done=D.loads.filter(l=>ls(l).done);
+  const ks=bottleKinds();
   const bottleCount=D.bottles.reduce((a,b)=>a+Object.keys(b).filter(k=>k.startsWith('q')||k.startsWith('custom_')).reduce((n,k)=>n+(Number(b[k])||0),0),0);
   const salesTotal=D.sales.reduce((a,s)=>a+total(s),0),paidTotal=D.payments.reduce((a,p)=>a+(+p.amount||0),0),dueTotal=D.sales.reduce((a,s)=>a+Math.max(0,total(s)-paid(s)),0);
   $('#stats').innerHTML=[['Loads',D.loads.length],['Bottles',bottleCount.toLocaleString('en-LK')],['Total Sales',rs(salesTotal)],['Paid / Balance',rs(paidTotal)+' / '+rs(dueTotal)]].map(x=>'<div class="card"><div class="muted">'+x[0]+'</div><div class="stat">'+x[1]+'</div></div>').join('');
 
   $('#loadAcc').innerHTML=D.loads.length?[...D.loads].reverse().map(l=>{
-    const z=ls(l),ks=bottleKinds(),per=f=>ks.map(k=>sizeName(k)+': '+f(k)).filter(t=>!t.endsWith(': 0')).join(', ')||'0';
+    const z=ls(l),per=f=>ks.map(k=>sizeName(k)+': '+f(k)).filter(t=>!t.endsWith(': 0')).join(', ')||'0';
     return '<div class="acc"><span class="tag">'+(z.done?'Completed':'Active')+'</span><b>'+esc(l.number)+'</b> · '+l.litres+' kg'+
       '<dl>'+[
         ['Bottles Made',per(k=>made(l.id,k))],
@@ -468,10 +561,18 @@ function render(){
   $('#saleShop').innerHTML=options(D.shops,'Choose shop');
   $('#paidLoad').innerHTML=options(D.loads,'Choose Load for initial payment');
 
-  $('#bottleTable').innerHTML=rows(['Date','Load','250ml','500ml','1L','Other size','Qty'],D.bottles.map(x=>{
-    let ck=Object.keys(x).find(k=>k.startsWith('custom_'));
-    return editRow('bottle',x,[x.date,esc(D.loads.find(l=>l.id===x.load)?.number),x.q250||0,x.q500||0,x.q1000||0,ck?sizeName(ck):'—',Object.keys(x).filter(k=>k.startsWith('custom_')).reduce((a,k)=>a+(+x[k]||0),0)]);
-  }));
+  /* Dynamic Bottling History Table: columns ONLY show sizes actually added */
+  if(!D.bottles.length){
+    $('#bottleTable').innerHTML='<p class="muted">No bottling records yet.</p>';
+  } else {
+    const heads=['Date','Load',...ks.map(k=>sizeName(k))];
+    const bRows=D.bottles.map(x=>editRow('bottle',x,[
+      x.date,
+      esc(D.loads.find(l=>l.id===x.load)?.number||'—'),
+      ...ks.map(k=>Number(x[k])||0)
+    ]));
+    $('#bottleTable').innerHTML=rows(heads,bRows);
+  }
 
   $('#shopTable').innerHTML=rows(['Shop','Phone','Address'],D.shops.map(x=>editRow('shop',x,[esc(x.name),esc(x.phone),esc(x.address)])));
   $('#salesTable').innerHTML=rows(['Bill','Date','Shop','Total','Paid','Balance','Print'],D.sales.map(s=>editRow('sale',s,[esc(s.bill),s.date,esc(D.shops.find(x=>x.id===s.shop)?.name),rs(total(s)),rs(paid(s)),rs(Math.max(0,total(s)-paid(s))),'<button type="button" onclick="bill(\''+s.id+'\')">Print</button>'])));
@@ -484,6 +585,7 @@ function render(){
   $('#historyTable').innerHTML=rows(['Load','Date','Weight (kg)','Cost','Sales','Status'],done.map(l=>[esc(l.number),l.date,l.litres+' kg',rs(ls(l).cost),rs(ls(l).v),'Completed']));
   setAutoLoadNumber(0);
   setAutoBillNumber();
+  refreshSaleBottleOptions();
 }
 
 function refreshPayLoads(){
@@ -495,7 +597,8 @@ $('#paySale').onchange=refreshPayLoads;
 
 function addLine(){
   let d=document.createElement('div');d.className='line';
-  let sz=bottleKinds().map(k=>'<option value="'+k+'">'+sizeName(k)+'</option>').join('');
+  const ks=bottleKinds();
+  let sz=ks.length?ks.map(k=>'<option value="'+k+'">'+sizeName(k)+'</option>').join(''):'<option value="">No bottles added yet</option>';
   d.innerHTML='<div class="grid"><div><label>Source load</label><select class="ll">'+options(D.loads.filter(l=>!ls(l).done),'Choose load')+'</select></div><div><label>Bottle size</label><select class="kk">'+sz+'</select></div><div><label>Qty</label><input class="qq" type="number" min="1" value="1"></div><div><label>Unit price (Rs)</label><input class="pp" type="number" min="0" step=".01"></div></div><button type="button" class="remove">Remove</button>';
   d.querySelector('.remove').onclick=()=>d.remove();
   $('#saleLines').append(d);
@@ -510,15 +613,35 @@ $('#loadForm').onsubmit=e=>{
 };
 
 $('#bottleForm').onsubmit=e=>{
-  e.preventDefault();const f=e.currentTarget,loadId=f.elements.namedItem('load')?.value||'',l=D.loads.find(x=>String(x.id)===String(loadId));
-  const q={q250:Number(f.elements.namedItem('q250')?.value||0),q500:Number(f.elements.namedItem('q500')?.value||0),q1000:Number(f.elements.namedItem('q1000')?.value||0)};
-  const ml=Number(f.elements.namedItem('customMl')?.value||0),cq=Number(f.elements.namedItem('customQty')?.value||0),date=f.elements.namedItem('date')?.value||today();
-  if(cq>0){if(!Number.isInteger(ml)||ml<=0){alert('Enter custom bottle ml.');return}q['custom_'+ml]=cq}
-  const vol=q.q250*.25+q.q500*.5+q.q1000+cq*ml/1000;
-  if(!loadId||!l||vol<=0){alert('Check load and bottle quantity.');return}
+  e.preventDefault();
+  const f=e.currentTarget;
+  const loadId=f.elements.namedItem('load')?.value||'';
+  const l=D.loads.find(x=>String(x.id)===String(loadId));
+  const date=f.elements.namedItem('date')?.value||today();
+  if(!loadId||!l){alert('Please choose a Load.');return}
+  const activeSizes=entrySizes.filter(s=>Number(s.qty)>0);
+  if(!activeSizes.length){
+    alert('Please add at least one bottle size and enter its quantity.');
+    return;
+  }
+  const q={};
+  let vol=0;
+  activeSizes.forEach(s=>{
+    const key=s.ml===250?'q250':s.ml===500?'q500':s.ml===1000?'q1000':'custom_'+s.ml;
+    q[key]=(q[key]||0)+Number(s.qty);
+    vol+=Number(s.qty)*(s.ml/1000);
+  });
   let old=bottleKinds().reduce((a,k)=>a+made(l.id,k)*kindVol(k),0);
-  if(old+vol>Number(l.litres)+.001){alert('Exceeds remaining kg in load.');return}
-  D.bottles.push({id:id(),load:l.id,date,...q});f.reset();f.elements.namedItem('date').value=today();save();
+  if(old+vol>Number(l.litres)+.001){
+    alert('Exceeds remaining kg in load! Available: '+(Number(l.litres)-old).toFixed(2)+' kg');
+    return;
+  }
+  D.bottles.push({id:id(),load:l.id,date,...q});
+  entrySizes=[];
+  renderEntrySizes();
+  f.reset();
+  f.elements.namedItem('date').value=today();
+  save();
 };
 
 $('#shopForm').onsubmit=e=>{
@@ -530,7 +653,7 @@ $('#shopForm').onsubmit=e=>{
 $('#saleForm').onsubmit=e=>{
   e.preventDefault();let f=e.target;
   let lines=[...document.querySelectorAll('.line')].map(d=>({load:d.querySelector('.ll').value,kind:d.querySelector('.kk').value,qty:+d.querySelector('.qq').value,price:+d.querySelector('.pp').value}));
-  if(!f.shop.value||lines.some(x=>!x.load||x.qty<1||x.price<0)){alert('Fill every bill field');return}
+  if(!f.shop.value||lines.some(x=>!x.load||!x.kind||x.qty<1||x.price<0)){alert('Fill every bill field');return}
   for(let x of lines)if(x.qty>made(x.load,x.kind)-sold(x.load,x.kind)){alert('Not enough bottles in selected load');return}
   let nextBill=f.bill.value.trim()||('BILL-'+String(Math.max(getMaxBillNum()+1, D.sales.length+1)).padStart(4,'0'));
   let s={id:id(),bill:nextBill,shop:f.shop.value,date:f.date.value,lines,paid:0};
@@ -586,6 +709,7 @@ $('#restore').onchange=e=>{
 
 document.querySelectorAll('form input[type=date]').forEach(x=>x.value=today());
 loadOwnerPhoto();
+renderEntrySizes();
 render();
 </script>
 
@@ -598,7 +722,14 @@ function open(ti,r){
   cur={type:ti,id:r.id};let h='';document.getElementById('editTitle').textContent='Edit '+ti;
   delBtn.style.display=(ti==='load')?'inline-flex':'none';
   if(ti==='load')h=inp('Load Number','number',r.number)+inp('Date','date',r.date,'date')+inp('Weight (kg)','litres',r.litres,'number','min=".01" step=".01"')+inp('Purchase','purchase',r.purchase,'number','min="0" step=".01"')+inp('Transport','transport',r.transport,'number','min="0" step=".01"')+inp('Other','extra',r.extra,'number','min="0" step=".01"');
-  if(ti==='bottle')h=sel('Load','load',D.loads,r.load)+inp('Date','date',r.date,'date')+inp('250ml','q250',r.q250||0,'number','min="0"')+inp('500ml','q500',r.q500||0,'number','min="0"')+inp('1L','q1000',r.q1000||0,'number','min="0"');
+  if(ti==='bottle'){
+    h=sel('Load','load',D.loads,r.load)+inp('Date','date',r.date,'date');
+    Object.keys(r).forEach(k=>{
+      if(k==='q250'||k==='q500'||k==='q1000'||k.startsWith('custom_')){
+        h+=inp(sizeName(k),k,r[k]||0,'number','min="0"');
+      }
+    });
+  }
   if(ti==='shop')h=inp('Shop Name','name',r.name)+inp('Phone','phone',r.phone)+inp('Address','address',r.address);
   if(ti==='payment')h=sel('Bill','sale',D.sales,r.sale)+sel('Load','load',D.loads,r.load)+inp('Date','date',r.date,'date')+inp('Amount','amount',r.amount,'number','min=".01" step=".01"')+inp('Method','method',r.method||'');
   if(ti==='sale'){
@@ -627,7 +758,12 @@ fm.onsubmit=e=>{
   e.preventDefault();if(!cur)return;
   let v=Object.fromEntries(new FormData(fm)),n=k=>Number(v[k]),a={load:D.loads,bottle:D.bottles,sale:D.sales,payment:D.payments,shop:D.shops}[cur.type],r=a.find(x=>x.id===cur.id),ty=cur.type;
   if(ty==='load')Object.assign(r,{number:v.number,date:v.date,litres:n('litres'),purchase:n('purchase'),transport:n('transport'),extra:n('extra')});
-  if(ty==='bottle')Object.assign(r,{load:v.load,date:v.date,q250:n('q250'),q500:n('q500'),q1000:n('q1000')});
+  if(ty==='bottle'){
+    r.load=v.load;r.date=v.date;
+    Object.keys(v).forEach(k=>{
+      if(k==='q250'||k==='q500'||k==='q1000'||k.startsWith('custom_')) r[k]=Number(v[k])||0;
+    });
+  }
   if(ty==='shop')Object.assign(r,{name:v.name,phone:v.phone,address:v.address});
   if(ty==='payment')Object.assign(r,{sale:v.sale,load:v.load,date:v.date,amount:n('amount'),method:v.method});
   if(ty==='sale'){
