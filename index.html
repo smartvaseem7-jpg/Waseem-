@@ -892,17 +892,32 @@ renderEntrySizes();
   });
   (async()=>{
     try{
-      const {data,error}=await client.auth.getSession();if(error)throw error;
-      const isRecovery=new URLSearchParams(location.hash.slice(1)).get('type')==='recovery';
+      let session=null;
+      const queryParams=new URLSearchParams(location.search);
+      const hashParams=new URLSearchParams(location.hash.slice(1));
+      const recoveryCode=queryParams.get('code');
+      const isRecovery=hashParams.get('type')==='recovery'||!!recoveryCode;
+
+      if(recoveryCode){
+        const {data,error}=await client.auth.exchangeCodeForSession(recoveryCode);
+        if(error)throw error;
+        session=data.session;
+      }else{
+        const {data,error}=await client.auth.getSession();
+        if(error)throw error;
+        session=data.session;
+      }
+
       if(isRecovery){
-        if(data.session){
-          document.getElementById('authEmail').value=data.session.user.email||'';
+        if(session){
+          document.getElementById('authEmail').value=session.user.email||'';
           document.getElementById('authEmail').readOnly=true;
           setRecoveryMode(true);
+          history.replaceState(null,'',location.pathname);
         }else{
           say('இந்த recovery link காலாவதியாகிவிட்டது. புதிய link கேட்கவும்.');
         }
-      }else if(data.session)await enter(data.session.user);
+      }else if(session)await enter(session.user);
     }catch(err){say(err.message||'Unable to check login session')}
   })();
 })();
