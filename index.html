@@ -27,20 +27,20 @@ section.show{display:block}
 .card{background:#fff;border:1px solid var(--l);border-radius:22px;padding:20px;margin-bottom:16px;box-shadow:0 12px 32px #0000000a;min-width:0}
 .card h2,.card h3{margin:0 0 12px}
 
-/* Hero with Owner Photo Cutout + Drop Shadow */
-.hero{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:20px 8px 28px;flex-wrap:wrap}
+/* Hero with Large Owner Photo Cutout + Drop Shadow */
+.hero{display:flex;align-items:center;justify-content:space-between;gap:28px;padding:20px 8px 30px;flex-wrap:wrap}
 .hero-text{flex:1 1 320px}
-.hero h1{font-size:clamp(30px,5vw,52px);font-weight:800;margin:0 0 10px;letter-spacing:-.02em}
+.hero h1{font-size:clamp(34px,5.2vw,56px);font-weight:800;margin:0 0 12px;letter-spacing:-.02em;text-transform:uppercase}
 .hero h1 span{color:var(--g);display:block}
-.hero p{color:var(--m);margin:0 0 16px}
-.hero-photo-wrap{position:relative;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:220px}
-.owner-photo-slot{width:230px;height:250px;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;position:relative;border-radius:20px;transition:transform .2s ease}
+.hero p{color:var(--m);margin:0 0 16px;font-size:16px}
+.hero-photo-wrap{position:relative;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:10px;min-width:300px}
+.owner-photo-slot{width:340px;height:380px;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;position:relative;border-radius:24px;transition:transform .2s ease}
 .owner-photo-slot:hover{transform:translateY(-2px)}
-.owner-photo-slot img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 18px 22px rgba(6,80,55,.32)) drop-shadow(0 6px 10px rgba(0,0,0,.22));border:none;background:transparent;display:block}
-.owner-photo-placeholder{width:100%;height:100%;border:2px dashed #c8d4ce;border-radius:20px;background:rgba(6,122,85,.04);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;color:var(--m);font-size:13px;gap:6px}
-.owner-photo-placeholder .icon{font-size:32px;opacity:.7}
-.photo-actions{display:flex;gap:6px;align-items:center}
-.photo-actions button{min-height:32px;padding:4px 12px;font-size:12px;border-radius:999px}
+.owner-photo-slot img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 22px 26px rgba(6,80,55,.35)) drop-shadow(0 8px 12px rgba(0,0,0,.24));border:none;background:transparent;display:block}
+.owner-photo-placeholder{width:100%;height:100%;border:2px dashed #c8d4ce;border-radius:24px;background:rgba(6,122,85,.04);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--m);font-size:14px;gap:8px}
+.owner-photo-placeholder .icon{font-size:40px;opacity:.7}
+.photo-actions{display:flex;gap:8px;align-items:center}
+.photo-actions button{min-height:34px;padding:4px 14px;font-size:12px;border-radius:999px}
 
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-bottom:14px}
 .load-num-row{display:flex;gap:8px;align-items:center}
@@ -68,38 +68,13 @@ hr{border:0;border-top:1px solid var(--l)}
 .edit-modal{background:#fff;width:min(700px,100%);max-height:92vh;overflow:auto;border-radius:20px;padding:20px}
 .edit-head,.edit-actions{display:flex;justify-content:space-between;gap:10px}
 .edit-actions{justify-content:flex-end;margin-top:16px}
+.btn-danger{background:#b42318!important;color:#fff!important;border-color:#b42318!important;margin-right:auto}
 .edit-field{min-width:0}
-@media(max-width:700px){body{padding:8px}main{padding:14px}.card{padding:16px}#stats{grid-template-columns:1fr 1fr}.hero{justify-content:center;text-align:center}.owner-photo-slot{width:190px;height:210px}}
+@media(max-width:700px){body{padding:8px}main{padding:14px}.card{padding:16px}#stats{grid-template-columns:1fr 1fr}.hero{justify-content:center;text-align:center}.owner-photo-slot{width:270px;height:300px}.hero-photo-wrap{min-width:auto}}
 @media print{header,.topbar,.noprint{display:none!important}body{background:#fff;padding:0}}
-
-/* Secure sign-in gate; existing app design remains unchanged */
-body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authenticated)>main{display:none!important}
-#authGate{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;padding:18px;background:#06704e radial-gradient(#ffffff55 1.5px,transparent 2px) 0 0/36px 36px}
-#authCard{width:min(420px,100%);background:#fff;border-radius:24px;padding:28px;box-shadow:0 20px 60px #003b2b55}
-#authCard h1{font:800 26px Montserrat,Inter,sans-serif;color:#067a55;margin:0 0 6px}
-#authCard p{color:#66645f;margin:0 0 18px}
-#authCard label{margin-top:12px}
-#authCard button{width:100%;margin-top:14px;background:#067a55;border-color:#067a55}
-#authCard button.secondary{background:#fff;color:#1d1b19;border-color:#e8e8e4}
-#authMsg{min-height:22px;margin-top:12px;color:#b42318;font-size:13px}
-#authSwitch{font-size:13px;text-align:center;margin-top:14px}
-#authSwitch button{width:auto;min-height:0;margin:0;padding:0;border:0;background:none;color:#067a55;text-decoration:underline}
 </style>
 </head>
 <body>
-<div id="authGate">
-  <div id="authCard">
-    <h1>WASEEM Coconut Pure Oil</h1>
-    <p id="authIntro">உங்கள் கணக்கில் Login செய்து தொடரவும்.</p>
-    <form id="authForm">
-      <label>Email</label><input id="authEmail" type="email" autocomplete="username" required placeholder="Your email">
-      <label>Password</label><input id="authPassword" type="password" autocomplete="current-password" required minlength="6" placeholder="Password">
-      <button id="authSubmit" type="submit">Login</button>
-    </form>
-    <div id="authMsg" role="status"></div>
-    <div id="authSwitch">புதிய கணக்கா? <button id="authMode" type="button">Create account</button></div>
-  </div>
-</div>
 <header>
   <div>
     <h2>WASEEM Coconut Pure Oil</h2>
@@ -123,7 +98,7 @@ body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authe
   <section id="home" class="show">
     <div class="hero">
       <div class="hero-text">
-        <h1><span>உங்கள் எண்ணெய்,</span>உங்கள் கணக்கு.</h1>
+        <h1><span>WASEEM</span>COCONUT PURE OIL</h1>
         <p>Load (kg), bottle, கடை sale, vangina payment — ellam clear-ah.</p>
       </div>
       <div class="hero-photo-wrap noprint">
@@ -175,7 +150,7 @@ body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authe
       </form>
     </div>
     <div class="card">
-      <h3>Load List</h3>
+      <h3>Load List <small class="muted" style="font-weight:400">(Double-tap to Edit / Delete)</small></h3>
       <div id="loadTable" class="scroll"></div>
     </div>
   </section>
@@ -210,7 +185,7 @@ body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authe
         <div class="grid">
           <div><label>Shop</label><select name="shop" id="saleShop" required></select></div>
           <div><label>Date</label><input name="date" type="date" required></div>
-          <div><label>Bill number</label><input name="bill" placeholder="Auto number"></div>
+          <div><label>Bill Number (Auto)</label><input name="bill" id="billNumberInput" readonly></div>
         </div>
         <div id="saleLines"></div>
         <button type="button" id="addLine">+ Add bottle line</button>
@@ -297,6 +272,7 @@ body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authe
     <form id="editForm">
       <div id="editFields" class="grid"></div>
       <div class="edit-actions">
+        <button type="button" id="editDelete" class="btn-danger" style="display:none">Delete Load</button>
         <button type="button" id="editCancel" class="remove">Cancel</button>
         <button type="submit">Save Changes</button>
       </div>
@@ -315,7 +291,7 @@ const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const names={q250:'250ml',q500:'500ml',q1000:'1 Litre'};
 function sizeName(k){return names[k]||(String(k).startsWith('custom_')?k.slice(7)+'ml':k)}
 function kindVol(k){return k==='q250'?.25:k==='q500'?.5:k==='q1000'?1:Number(String(k).slice(7))/1000}
-function save(){localStorage.setItem(K,JSON.stringify(D));render();window.waseemCloudSave?.(D)}
+function save(){localStorage.setItem(K,JSON.stringify(D));render()}
 function made(l,k){return D.bottles.filter(x=>x.load===l).reduce((a,x)=>a+(Number(x[k])||0),0)}
 function bottleKinds(){return [...new Set(['q250','q500','q1000',...D.bottles.flatMap(b=>Object.keys(b).filter(k=>k.startsWith('custom_')))])]}
 function sold(l,k){return D.sales.flatMap(x=>x.lines).filter(x=>x.load===l&&x.kind===k).reduce((a,x)=>a+x.qty,0)}
@@ -367,16 +343,48 @@ function setAutoLoadNumber(step=0){
   }
 }
 
+/* Auto Bill Number (BILL-0001, BILL-0002...) */
+function getMaxBillNum(){
+  let max=0;
+  D.sales.forEach(s=>{
+    let m=String(s.bill||'').match(/(\d+)/);
+    if(m) max=Math.max(max, Number(m[1]));
+  });
+  return max;
+}
+function setAutoBillNumber(){
+  const input=$('#billNumberInput');
+  if(!input)return;
+  const next=Math.max(getMaxBillNum()+1, D.sales.length+1);
+  input.value='BILL-'+String(next).padStart(4,'0');
+}
+
+/* Cascade Delete Load + All Related Bottles, Sales Lines & Payments */
+function deleteLoadCascade(loadId){
+  const l=D.loads.find(x=>x.id===loadId);
+  if(!l)return;
+  if(!confirm('Delete Load '+l.number+'? Ithu delete panna, intha Load-oda Bottles, Sale items, Payments ellam alinjidum! Continue?'))return;
+  // Remove loads
+  D.loads=D.loads.filter(x=>x.id!==loadId);
+  // Remove bottles belonging to this load
+  D.bottles=D.bottles.filter(x=>x.load!==loadId);
+  // Remove bottle payments belonging to this load
+  if(Array.isArray(D.bottlePayments)){
+    D.bottlePayments=D.bottlePayments.filter(x=>x.load!==loadId);
+  }
+  // Remove payments tied to this load
+  D.payments=D.payments.filter(x=>x.load!==loadId);
+  // Remove sale lines for this load; drop any sale that has no lines left
+  D.sales=D.sales.map(s=>({...s, lines:s.lines.filter(line=>line.load!==loadId)})).filter(s=>s.lines.length>0);
+  // Remove orphan payments whose sale no longer exists
+  const validSales=new Set(D.sales.map(s=>s.id));
+  D.payments=D.payments.filter(p=>validSales.has(p.sale));
+  save();
+}
+
 /* Owner Photo Upload / Preview (Transparent cutout with drop-shadow) */
-async function loadOwnerPhoto(){
-  let data=localStorage.getItem(PHOTO_K);
-  try{
-    if(window.waseemPhotoLoad){
-      const cloudPhoto=await window.waseemPhotoLoad();
-      if(cloudPhoto){data=cloudPhoto;localStorage.setItem(PHOTO_K,data)}
-      else {data=null;localStorage.removeItem(PHOTO_K)}
-    }
-  }catch(err){console.error('Photo load failed:',err.message)}
+function loadOwnerPhoto(){
+  const data=localStorage.getItem(PHOTO_K);
   const img=$('#ownerPhotoImg'), ph=$('#ownerPhotoPlaceholder'), rm=$('#removePhotoBtn');
   if(data){
     img.src=data;
@@ -392,31 +400,26 @@ async function loadOwnerPhoto(){
 }
 $('#ownerPhotoSlot').onclick=()=>$('#ownerPhotoInput').click();
 $('#uploadPhotoBtn').onclick=()=>$('#ownerPhotoInput').click();
-$('#removePhotoBtn').onclick=async()=>{
+$('#removePhotoBtn').onclick=()=>{
   if(confirm('Remove photo?')){
-    try{
-      if(window.waseemPhotoDelete) await window.waseemPhotoDelete();
-      localStorage.removeItem(PHOTO_K);
-      await loadOwnerPhoto();
-    }catch(err){alert('Photo remove failed: '+(err.message||'Please try again'))}
+    localStorage.removeItem(PHOTO_K);
+    loadOwnerPhoto();
   }
 };
-$('#ownerPhotoInput').onchange=async e=>{
+$('#ownerPhotoInput').onchange=e=>{
   const file=e.target.files[0];
   if(!file)return;
-  try{
-    if(window.waseemPhotoUpload){
-      const url=await window.waseemPhotoUpload(file);
-      localStorage.setItem(PHOTO_K,url);
-      await loadOwnerPhoto();
-    }else{
-      const r=new FileReader();
-      r.onload=async()=>{localStorage.setItem(PHOTO_K,r.result);await loadOwnerPhoto()};
-      r.readAsDataURL(file);
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      localStorage.setItem(PHOTO_K, r.result);
+      loadOwnerPhoto();
+    }catch(err){
+      alert('Photo size perusa irukku. Konjam chinna size PNG/JPG upload pannunga.');
     }
-  }catch(err){
-    alert('Photo upload failed: '+(err.message||'Please try again'));
-  }finally{e.target.value=''}
+  };
+  r.readAsDataURL(file);
+  e.target.value='';
 };
 
 function goPage(page){
@@ -480,6 +483,7 @@ function render(){
   }));
   $('#historyTable').innerHTML=rows(['Load','Date','Weight (kg)','Cost','Sales','Status'],done.map(l=>[esc(l.number),l.date,l.litres+' kg',rs(ls(l).cost),rs(ls(l).v),'Completed']));
   setAutoLoadNumber(0);
+  setAutoBillNumber();
 }
 
 function refreshPayLoads(){
@@ -528,7 +532,8 @@ $('#saleForm').onsubmit=e=>{
   let lines=[...document.querySelectorAll('.line')].map(d=>({load:d.querySelector('.ll').value,kind:d.querySelector('.kk').value,qty:+d.querySelector('.qq').value,price:+d.querySelector('.pp').value}));
   if(!f.shop.value||lines.some(x=>!x.load||x.qty<1||x.price<0)){alert('Fill every bill field');return}
   for(let x of lines)if(x.qty>made(x.load,x.kind)-sold(x.load,x.kind)){alert('Not enough bottles in selected load');return}
-  let s={id:id(),bill:f.bill.value||'BILL-'+String(D.sales.length+1).padStart(4,'0'),shop:f.shop.value,date:f.date.value,lines,paid:0};
+  let nextBill=f.bill.value.trim()||('BILL-'+String(Math.max(getMaxBillNum()+1, D.sales.length+1)).padStart(4,'0'));
+  let s={id:id(),bill:nextBill,shop:f.shop.value,date:f.date.value,lines,paid:0};
   let firstPaid=+f.paid.value,paidLoad=f.paidLoad.value;
   if(firstPaid>0){
     let cap=lines.filter(x=>x.load===paidLoad).reduce((a,x)=>a+x.qty*x.price,0);
@@ -536,7 +541,7 @@ $('#saleForm').onsubmit=e=>{
   }
   D.sales.push(s);
   if(firstPaid>0)D.payments.push({id:id(),sale:s.id,load:paidLoad,date:s.date,amount:firstPaid,method:'Paid with bill'});
-  f.reset();$('#saleLines').innerHTML='';addLine();save();bill(s.id);
+  f.reset();f.date.value=today();$('#saleLines').innerHTML='';addLine();save();bill(s.id);
 };
 
 $('#payForm').onsubmit=e=>{
@@ -580,104 +585,18 @@ $('#restore').onchange=e=>{
 };
 
 document.querySelectorAll('form input[type=date]').forEach(x=>x.value=today());
-// Initial render waits until secure cloud login completes.
+loadOwnerPhoto();
+render();
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (()=>{
-  const SUPABASE_URL='https://idwtwtedwrbsmhzbradn.supabase.co';
-  const SUPABASE_KEY='sb_publishable_fLaU92vZz6n9XFceGwwE_Q_5VW0gK7J';
-  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-  const gate=document.getElementById('authGate'),form=document.getElementById('authForm');
-  const msg=document.getElementById('authMsg'),submit=document.getElementById('authSubmit');
-  const modeBtn=document.getElementById('authMode'),intro=document.getElementById('authIntro');
-  let creating=false,cloudUser=null,saveTimer=null;
-  window.waseemPhotoLoad=async()=>{
-    if(!cloudUser)return null;
-    const path=cloudUser.id+'/owner-photo';
-    const {data}=client.storage.from('waseem-photos').getPublicUrl(path);
-    const check=await client.storage.from('waseem-photos').list(cloudUser.id,{search:'owner-photo'});
-    if(check.error)throw check.error;
-    return check.data.some(x=>x.name==='owner-photo')?data.publicUrl:null;
-  };
-  window.waseemPhotoUpload=async(file)=>{
-    if(!cloudUser)throw new Error('Please login first');
-    if(!file.type.startsWith('image/'))throw new Error('Please select an image file');
-    const path=cloudUser.id+'/owner-photo';
-    const {error}=await client.storage.from('waseem-photos').upload(path,file,{upsert:true,contentType:file.type});
-    if(error)throw error;
-    const {data}=client.storage.from('waseem-photos').getPublicUrl(path);
-    return data.publicUrl+'?v='+Date.now();
-  };
-  window.waseemPhotoDelete=async()=>{
-    if(!cloudUser)throw new Error('Please login first');
-    const {error}=await client.storage.from('waseem-photos').remove([cloudUser.id+'/owner-photo']);
-    if(error)throw error;
-  };
-  function say(t,isError=true){msg.textContent=t;msg.style.color=isError?'#b42318':'#067a55'}
-  async function showApp(){document.body.classList.add('authenticated');gate.style.display='none';await loadOwnerPhoto();render()}
-  async function loadOrCreateData(user){
-    const {data,error}=await client.from('waseem_app_data').select('records').eq('owner_id',user.id).maybeSingle();
-    if(error) throw error;
-    if(data&&data.records){D={...data.records};D.loads||=[];D.bottles||=[];D.shops||=[];D.sales||=[];D.payments||=[];D.bottlePayments||=[];localStorage.setItem(K,JSON.stringify(D));return}
-    const local=JSON.parse(localStorage.getItem(K)||'null');
-    if(local){D={...local};D.bottlePayments||=[]}
-    const {error:insertError}=await client.from('waseem_app_data').upsert({owner_id:user.id,records:D,updated_at:new Date().toISOString()},{onConflict:'owner_id'});
-    if(insertError) throw insertError;
-  }
-  window.waseemCloudSave=(records)=>{
-    if(!cloudUser)return;
-    clearTimeout(saveTimer);
-    saveTimer=setTimeout(async()=>{
-      const {error}=await client.from('waseem_app_data').upsert({owner_id:cloudUser.id,records:records,updated_at:new Date().toISOString()},{onConflict:'owner_id'});
-      if(error) console.error('WASEEM cloud save failed:',error.message);
-    },500);
-  };
-  async function enter(user){
-    cloudUser=user;
-    try{await loadOrCreateData(user);showApp();}
-    catch(e){cloudUser=null;say('Database connection failed: '+(e.message||'Please check table and permissions.'));}
-  }
-  form.addEventListener('submit',async e=>{
-    e.preventDefault();submit.disabled=true;submit.textContent=creating?'Creating...':'Logging in...';say('');
-    const email=document.getElementById('authEmail').value.trim();
-    const password=document.getElementById('authPassword').value;
-    try{
-      if(creating){
-        const {data,error}=await client.auth.signUp({email,password});
-        if(error)throw error;
-        if(data.session){await enter(data.user)}
-        else say('Account created. Email confirmation irundhaal, email link click pannitu login pannunga.',false);
-      }else{
-        const {data,error}=await client.auth.signInWithPassword({email,password});
-        if(error)throw error;
-        await enter(data.user);
-      }
-    }catch(err){say(err.message||'Login failed')}
-    finally{submit.disabled=false;submit.textContent=creating?'Create account':'Login'}
-  });
-  modeBtn.addEventListener('click',()=>{
-    creating=!creating;intro.textContent=creating?'புதிய கணக்கை உருவாக்கவும்.':'உங்கள் கணக்கில் Login செய்து தொடரவும்.';
-    submit.textContent=creating?'Create account':'Login';
-    document.getElementById('authPassword').autocomplete=creating?'new-password':'current-password';
-    modeBtn.textContent=creating?'Login':'Create account';
-    document.getElementById('authSwitch').firstChild.textContent=creating?'ஏற்கனவே கணக்கு உள்ளதா? ':'புதிய கணக்கா? ';say('');
-  });
-  (async()=>{
-    const {data,error}=await client.auth.getSession();
-    if(error){say(error.message);return}
-    if(data.session) await enter(data.session.user);
-  })();
-})();
-</script>
-<script>
-(()=>{
-const sh=document.getElementById('editShade'),fs=document.getElementById('editFields'),fm=document.getElementById('editForm');let cur=null;
+const sh=document.getElementById('editShade'),fs=document.getElementById('editFields'),fm=document.getElementById('editForm'),delBtn=document.getElementById('editDelete');let cur=null;
 const inp=(l,n,v,ty='text',ex='')=>'<div class="edit-field"><label>'+l+'</label><input name="'+n+'" type="'+ty+'" value="'+String(v??'').replace(/"/g,'&quot;')+'" '+ex+' required></div>';
 const sel=(l,n,a,v)=>'<div class="edit-field"><label>'+l+'</label><select name="'+n+'" required><option value="">Choose</option>'+a.map(x=>'<option value="'+x.id+'" '+(x.id===v?'selected':'')+'>'+esc(x.number||x.name||x.bill)+'</option>').join('')+'</select></div>';
 function open(ti,r){
   cur={type:ti,id:r.id};let h='';document.getElementById('editTitle').textContent='Edit '+ti;
+  delBtn.style.display=(ti==='load')?'inline-flex':'none';
   if(ti==='load')h=inp('Load Number','number',r.number)+inp('Date','date',r.date,'date')+inp('Weight (kg)','litres',r.litres,'number','min=".01" step=".01"')+inp('Purchase','purchase',r.purchase,'number','min="0" step=".01"')+inp('Transport','transport',r.transport,'number','min="0" step=".01"')+inp('Other','extra',r.extra,'number','min="0" step=".01"');
   if(ti==='bottle')h=sel('Load','load',D.loads,r.load)+inp('Date','date',r.date,'date')+inp('250ml','q250',r.q250||0,'number','min="0"')+inp('500ml','q500',r.q500||0,'number','min="0"')+inp('1L','q1000',r.q1000||0,'number','min="0"');
   if(ti==='shop')h=inp('Shop Name','name',r.name)+inp('Phone','phone',r.phone)+inp('Address','address',r.address);
@@ -693,6 +612,12 @@ function open(ti,r){
 }
 function close(){sh.classList.remove('open');cur=null}
 document.getElementById('editClose').onclick=close;document.getElementById('editCancel').onclick=close;sh.onclick=e=>{if(e.target===sh)close()};
+delBtn.onclick=()=>{
+  if(!cur||cur.type!=='load')return;
+  const loadId=cur.id;
+  close();
+  deleteLoadCascade(loadId);
+};
 document.addEventListener('dblclick',e=>{
   let tr=e.target.closest('tr.editable-row');if(!tr)return;
   let a={load:D.loads,bottle:D.bottles,sale:D.sales,payment:D.payments,shop:D.shops}[tr.dataset.editType],r=a?.find(x=>x.id===tr.dataset.editId);
