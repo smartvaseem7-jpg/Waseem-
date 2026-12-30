@@ -348,9 +348,8 @@ body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authe
 </div>
 
 <script>
-const K='waseem_oil_records_v1';
 const PHOTO_K='waseem_owner_photo_v1';
-let D=JSON.parse(localStorage.getItem(K)||'{"loads":[],"bottles":[],"shops":[],"sales":[],"payments":[],"bottlePayments":[]}');
+let D=JSON.parse(localStorage.getItem('waseem_oil_records_v1')||'{"loads":[],"bottles":[],"shops":[],"sales":[],"payments":[],"bottlePayments":[]}');
 D.bottlePayments ||= [];
 const $=s=>document.querySelector(s),id=()=>Math.random().toString(36).slice(2)+Date.now(),today=()=>new Date().toISOString().slice(0,10);
 const rs=n=>'Rs '+(Number(n)||0).toLocaleString('en-LK',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -365,7 +364,7 @@ function sizeName(k){
   return k;
 }
 function kindVol(k){return k==='q250'?.25:k==='q500'?.5:k==='q1000'?1:Number(String(k).slice(7))/1000}
-function save(){localStorage.setItem(K,JSON.stringify(D));render();window.waseemCloudSave?.(D)}
+function save(){localStorage.setItem('waseem_oil_records_v1',JSON.stringify(D));render();window.waseemCloudSave?.(D)}
 function made(l,k){return D.bottles.filter(x=>x.load===l).reduce((a,x)=>a+(Number(x[k])||0),0)}
 
 function bottleKinds(){
