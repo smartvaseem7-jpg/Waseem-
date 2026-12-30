@@ -95,7 +95,7 @@ hr{border:0;border-top:1px solid var(--l)}
 #authCard h2{margin:0 0 8px;font-family:Montserrat,"Noto Sans Tamil",sans-serif}
 #authCard p{color:var(--m);font-size:13px}
 #authMsg{font-size:13px;min-height:20px;margin:10px 0}
-body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authenticated)>main,body:not(.authenticated)>.edit-shade{display:none!important}
+body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authenticated)>main,body:not(.authenticated)>.edit-shade:not(.recovery-active){display:none!important}
 </style>
 </head>
 <body>
@@ -109,8 +109,8 @@ body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authe
       <div id="authMsg"></div>
       <button id="authSubmit" type="submit" class="btn-green" style="width:100%">Login</button>
     </form>
-    <button id="forgotBtn" type="button" class="remove" style="width:100%;margin-top:10px">Forgot password?</button>
     <p id="authSwitch" style="text-align:center;margin-bottom:0">புதிய கணக்கா? <button id="authMode" type="button" class="remove">Create account</button></p>
+    <p style="text-align:center;margin:8px 0 0"><button id="resetPasswordBtn" type="button" class="remove" style="min-height:36px;padding:6px 14px;font-size:12px">Forgot / Reset Password</button></p>
   </div>
 </div>
 <header>
@@ -118,7 +118,7 @@ body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authe
     <h2>VM Pure Coconut Oil</h2>
     <div id="todayLabel"></div>
   </div>
-  <button type="button" class="noprint" onclick="location.reload()">↻ Refresh</button>
+  <div style="display:flex;gap:8px;align-items:center"><button type="button" id="signOutBtn" class="noprint remove" style="min-height:38px;padding:6px 14px;font-size:12px">Logout</button><button type="button" class="noprint" onclick="location.reload()">↻ Refresh</button></div>
 </header>
 
 <nav class="topbar noprint" id="nav">
@@ -314,6 +314,28 @@ body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authe
   </section>
 </main>
 
+<!-- Password Recovery Modal -->
+<div id="recoveryShade" class="edit-shade">
+  <div class="edit-modal" style="max-width:400px">
+    <div class="edit-head">
+      <h2 style="margin:0">புதிய Password அமைக்கவும்</h2>
+      <button type="button" id="recoveryClose" class="remove">✕</button>
+    </div>
+    <p class="muted" style="margin:8px 0 12px">Reset link வழியாக வந்தீர்கள். உங்கள் கணக்கிற்கு புதிய password-ஐ உள்ளிடவும்.</p>
+    <form id="recoveryForm">
+      <label>New Password</label>
+      <input id="newPasswordInput" type="password" autocomplete="new-password" minlength="6" required>
+      <label>Confirm New Password</label>
+      <input id="confirmPasswordInput" type="password" autocomplete="new-password" minlength="6" required>
+      <div id="recoveryMsg" style="font-size:13px;min-height:20px;margin:10px 0"></div>
+      <div class="edit-actions">
+        <button type="button" id="recoveryCancel" class="remove">Cancel</button>
+        <button type="submit" id="recoverySubmit" class="btn-green">Update Password</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- Edit Record Modal -->
 <div id="editShade" class="edit-shade">
   <div class="edit-modal">
@@ -348,8 +370,12 @@ body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authe
 </div>
 
 <script>
+const K='waseem_oil_records_v1';
 const PHOTO_K='waseem_owner_photo_v1';
-let D=JSON.parse(localStorage.getItem('waseem_oil_records_v1')||'{"loads":[],"bottles":[],"shops":[],"sales":[],"payments":[],"bottlePayments":[]}');
+const REC_K=K;
+const IMG_K=PHOTO_K;
+const OWNER_K='waseem_oil_owner_v1';
+let D=JSON.parse(localStorage.getItem(REC_K)||'{"loads":[],"bottles":[],"shops":[],"sales":[],"payments":[],"bottlePayments":[]}');
 D.bottlePayments ||= [];
 const $=s=>document.querySelector(s),id=()=>Math.random().toString(36).slice(2)+Date.now(),today=()=>new Date().toISOString().slice(0,10);
 const rs=n=>'Rs '+(Number(n)||0).toLocaleString('en-LK',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -364,7 +390,7 @@ function sizeName(k){
   return k;
 }
 function kindVol(k){return k==='q250'?.25:k==='q500'?.5:k==='q1000'?1:Number(String(k).slice(7))/1000}
-function save(){localStorage.setItem('waseem_oil_records_v1',JSON.stringify(D));render();window.waseemCloudSave?.(D)}
+function save(){localStorage.setItem(REC_K,JSON.stringify(D));render();window.waseemCloudSave?.(D)}
 function made(l,k){return D.bottles.filter(x=>x.load===l).reduce((a,x)=>a+(Number(x[k])||0),0)}
 
 function bottleKinds(){
@@ -533,11 +559,11 @@ function deleteLoadCascade(loadId){
 /* Owner Photo: Hide buttons once photo is added; Double-tap photo to Upload / Remove */
 const photoShade=$('#photoShade');
 async function loadOwnerPhoto(){
-  let data=localStorage.getItem(PHOTO_K);
+  let data=localStorage.getItem(IMG_K);
   try{
     if(window.waseemPhotoLoad){
       data=await window.waseemPhotoLoad();
-      if(data)localStorage.setItem(PHOTO_K,data);else localStorage.removeItem(PHOTO_K);
+      if(data)localStorage.setItem(IMG_K,data);else localStorage.removeItem(IMG_K);
     }
   }catch(err){console.error('Photo load failed:',err.message)}
   const img=$('#ownerPhotoImg'), ph=$('#ownerPhotoPlaceholder'), wrap=$('#photoActionsWrap');
@@ -545,12 +571,12 @@ async function loadOwnerPhoto(){
   else{img.removeAttribute('src');img.style.display='none';ph.style.display='flex';wrap.style.display='flex'}
 }
 $('#ownerPhotoSlot').onclick=()=>{
-  if(!localStorage.getItem(PHOTO_K)){
+  if(!localStorage.getItem(IMG_K)){
     $('#ownerPhotoInput').click();
   }
 };
 $('#ownerPhotoSlot').ondblclick=()=>{
-  if(localStorage.getItem(PHOTO_K)){
+  if(localStorage.getItem(IMG_K)){
     photoShade.classList.add('open');
   }
 };
@@ -565,15 +591,15 @@ $('#photoMenuUpload').onclick=()=>{
 $('#photoMenuRemove').onclick=async()=>{
   photoShade.classList.remove('open');
   if(confirm('Remove photo?')){
-    try{if(window.waseemPhotoDelete)await window.waseemPhotoDelete();localStorage.removeItem(PHOTO_K);await loadOwnerPhoto()}
+    try{if(window.waseemPhotoDelete)await window.waseemPhotoDelete();localStorage.removeItem(IMG_K);await loadOwnerPhoto()}
     catch(err){alert('Photo remove failed: '+(err.message||'Please try again'))}
   }
 };
 $('#ownerPhotoInput').onchange=async e=>{
   const file=e.target.files[0];if(!file)return;
   try{
-    if(window.waseemPhotoUpload){const url=await window.waseemPhotoUpload(file);localStorage.setItem(PHOTO_K,url);await loadOwnerPhoto()}
-    else{const r=new FileReader();r.onload=async()=>{localStorage.setItem(PHOTO_K,r.result);await loadOwnerPhoto()};r.readAsDataURL(file)}
+    if(window.waseemPhotoUpload){const url=await window.waseemPhotoUpload(file);localStorage.setItem(IMG_K,url);await loadOwnerPhoto()}
+    else{const r=new FileReader();r.onload=async()=>{localStorage.setItem(IMG_K,r.result);await loadOwnerPhoto()};r.readAsDataURL(file)}
   }catch(err){alert('Photo upload failed: '+(err.message||'Please try again'))}
   finally{e.target.value=''}
 };
@@ -647,7 +673,7 @@ function render(){
   }
 
   $('#shopTable').innerHTML=rows(['Shop','Phone','Address'],D.shops.map(x=>editRow('shop',x,[esc(x.name),esc(x.phone),esc(x.address)])));
-  $('#salesTable').innerHTML=rows(['Bill','Date','Shop','Total','Paid','Balance','Print'],D.sales.map(s=>editRow('sale',s,[esc(s.bill),s.date,esc(D.shops.find(x=>x.id===s.shop)?.name),rs(total(s)),rs(paid(s)),rs(Math.max(0,total(s)-paid(s))),'<button type="button" onclick="bill(''+s.id+'')">Print</button>'])));
+  $('#salesTable').innerHTML=rows(['Bill','Date','Shop','Total','Paid','Balance','Print'],D.sales.map(s=>editRow('sale',s,[esc(s.bill),s.date,esc(D.shops.find(x=>x.id===s.shop)?.name),rs(total(s)),rs(paid(s)),rs(Math.max(0,total(s)-paid(s))),'<button type="button" onclick="bill(&quot;'+s.id+'&quot;)">Print</button>'])));
   $('#paySale').innerHTML=options(D.sales.filter(s=>paid(s)<total(s)-.001),'Choose unpaid bill');
   refreshPayLoads();
   $('#payTable').innerHTML=rows(['Date','Shop','Bill','Load','Deducted','Method'],D.payments.map(p=>{
@@ -720,7 +746,7 @@ $('#shopForm').onsubmit=e=>{
 $('#saleForm').onsubmit=e=>{
   e.preventDefault();let f=e.target;
   let lines=[...document.querySelectorAll('.line')].map(d=>({load:d.querySelector('.ll').value,kind:d.querySelector('.kk').value,qty:+d.querySelector('.qq').value,price:+d.querySelector('.pp').value}));
-  if(!f.shop.value||lines.some(x=>!x.load||!x.kind||x.qty<1||x.price<0)){alert('Fill every bill field');return}
+  if(!f.shop.value||lines.some(x=>!x.load||!x.kind||!Number.isInteger(x.qty)||x.qty<1||!Number.isFinite(x.price)||x.price<0)){alert('Fill every bill field');return}
   for(let x of lines)if(x.qty>made(x.load,x.kind)-sold(x.load,x.kind)){alert('Not enough bottles in selected load');return}
   let nextBill=f.bill.value.trim()||('BILL-'+String(Math.max(getMaxBillNum()+1, D.sales.length+1)).padStart(4,'0'));
   let s={id:id(),bill:nextBill,shop:f.shop.value,date:f.date.value,lines,paid:0};
@@ -787,46 +813,74 @@ renderEntrySizes();
   const gate=document.getElementById('authGate'),form=document.getElementById('authForm');
   const msg=document.getElementById('authMsg'),submit=document.getElementById('authSubmit');
   const modeBtn=document.getElementById('authMode'),intro=document.getElementById('authIntro');
-  const forgotBtn=document.getElementById('forgotBtn');
-  let creating=false,cloudUser=null,saveTimer=null,recoveryMode=false;
-  const LIVE_URL='https://smartvaseem7-jpg.github.io/Waseem-/';
-  function setRecoveryMode(on){
-    recoveryMode=on;
-    intro.textContent=on?'புதிய password அமைக்கவும்.':'உங்கள் கணக்கில் Login செய்து தொடரவும்.';
-    document.getElementById('authPassword').autocomplete=on?'new-password':'current-password';
-    document.getElementById('authPassword').placeholder=on?'புதிய password':'';
-    document.getElementById('authPassword').value='';
-    document.getElementById('authPassword').required=true;
-    submit.textContent=on?'Update password':(creating?'Create account':'Login');
-    forgotBtn.style.display=on?'none':'block';
-    modeBtn.parentElement.style.display=on?'none':'block';
-    say('');
-  }
+  let creating=false,cloudUser=null,saveTimer=null,saveQueue=Promise.resolve(),saveVersion=0,cloudSaveBlocked=false;
+  const REC_K=(typeof K!=='undefined')?K:'waseem_oil_records_v1';
+  const IMG_K=(typeof PHOTO_K!=='undefined')?PHOTO_K:'waseem_owner_photo_v1';
+  const OWNER_K='waseem_oil_owner_v1';
   const bucket=client.storage.from('waseem-photos');
   function say(t,bad=true){msg.textContent=t;msg.style.color=bad?'#b42318':'#067a55'}
+  function validRecords(obj){
+    if(!obj||typeof obj!=='object'||Array.isArray(obj))return false;
+    for(const key of ['loads','bottles','shops','sales','payments','bottlePayments'])if(obj[key]!==undefined&&!Array.isArray(obj[key]))return false;
+    const arr=k=>Array.isArray(obj[k])?obj[k]:[];
+    if(arr('sales').some(x=>!x||typeof x!=='object'||!Array.isArray(x.lines)||x.lines.some(y=>!y||typeof y!=='object')))return false;
+    for(const key of ['loads','bottles','shops','payments','bottlePayments'])if(arr(key).some(x=>!x||typeof x!=='object'||Array.isArray(x)))return false;
+    return true;
+  }
+  function normalizeRecords(obj){
+    if(!validRecords(obj))throw new Error('Database records format is invalid. No data was changed.');
+    return {loads:obj.loads||[],bottles:obj.bottles||[],shops:obj.shops||[],sales:obj.sales||[],payments:obj.payments||[],bottlePayments:obj.bottlePayments||[]};
+  }
   async function loadCloud(user){
     const {data,error}=await client.from('waseem_app_data').select('records').eq('owner_id',user.id).maybeSingle();
     if(error)throw error;
     if(data?.records){
-      D={...data.records};D.loads||=[];D.bottles||=[];D.shops||=[];D.sales||=[];D.payments||=[];D.bottlePayments||=[];
+      D=normalizeRecords(data.records);
+      localStorage.setItem(OWNER_K,user.id);
+      cloudSaveBlocked=false;
     }else{
-      const local=JSON.parse(localStorage.getItem('waseem_oil_records_v1')||'null');
-      if(local){D={...local};D.bottlePayments||=[]}
-      const {error:upErr}=await client.from('waseem_app_data').upsert({owner_id:user.id,records:D,updated_at:new Date().toISOString()},{onConflict:'owner_id'});
-      if(upErr)throw upErr;
+      const local=JSON.parse(localStorage.getItem(REC_K)||'null');
+      const localValid=validRecords(local);
+      const localOwner=localStorage.getItem(OWNER_K);
+      if(localValid&&localOwner===user.id){
+        D=normalizeRecords(local);
+        const {error:upErr}=await client.from('waseem_app_data').upsert({owner_id:user.id,records:D,updated_at:new Date().toISOString()},{onConflict:'owner_id'});
+        if(upErr)throw upErr;
+        cloudSaveBlocked=false;
+      }else if(localValid&&Object.values(local).some(v=>Array.isArray(v)&&v.length)){
+        D=normalizeRecords(local);
+        const approved=confirm('இந்த browser-ல் பழைய local data உள்ளது. இதை இப்போது login செய்துள்ள account-க்கு upload செய்யலாமா? சரியான account என்பதை உறுதி செய்யவும்.');
+        if(approved){
+          const {error:upErr}=await client.from('waseem_app_data').upsert({owner_id:user.id,records:D,updated_at:new Date().toISOString()},{onConflict:'owner_id'});
+          if(upErr)throw upErr;
+          localStorage.setItem(OWNER_K,user.id);
+          cloudSaveBlocked=false;
+        }else{
+          cloudSaveBlocked=true;
+          say('Local data இந்த browser-ல் பாதுகாப்பாக உள்ளது. Cloud sync இந்த login-க்கு நிறுத்தப்பட்டுள்ளது.',true);
+        }
+      }else{
+        D={loads:[],bottles:[],shops:[],sales:[],payments:[],bottlePayments:[]};
+        cloudSaveBlocked=false;
+      }
     }
-    localStorage.setItem('waseem_oil_records_v1',JSON.stringify(D));
+    localStorage.setItem(REC_K,JSON.stringify(D));
   }
   window.waseemCloudSave=records=>{
-    if(!cloudUser)return;
+    if(!cloudUser||cloudSaveBlocked)return;
+    const snapshot=JSON.parse(JSON.stringify(records));
+    const version=++saveVersion;
     clearTimeout(saveTimer);
-    saveTimer=setTimeout(async()=>{
-      const {error}=await client.from('waseem_app_data').upsert({owner_id:cloudUser.id,records,updated_at:new Date().toISOString()},{onConflict:'owner_id'});
-      if(error)console.error('WASEEM cloud save failed:',error.message);
+    saveTimer=setTimeout(()=>{
+      saveQueue=saveQueue.catch(()=>{}).then(async()=>{
+        const {error}=await client.from('waseem_app_data').upsert({owner_id:cloudUser.id,records:snapshot,updated_at:new Date().toISOString()},{onConflict:'owner_id'});
+        if(error)throw error;
+        if(version===saveVersion){localStorage.setItem(OWNER_K,cloudUser.id);}
+      }).catch(err=>console.error('WASEEM cloud save failed:',err.message));
     },450);
   };
   window.waseemPhotoLoad=async()=>{
-    if(!cloudUser)return localStorage.getItem(PHOTO_K);
+    if(!cloudUser)return localStorage.getItem(IMG_K);
     const path=cloudUser.id+'/owner-photo';
     const {data,error}=await bucket.list(cloudUser.id,{search:'owner-photo'});
     if(error)throw error;
@@ -852,29 +906,11 @@ renderEntrySizes();
       await loadOwnerPhoto();renderEntrySizes();render();
     }catch(err){cloudUser=null;say('Database error: '+(err.message||'Check Supabase table and permissions.'))}
   }
-  forgotBtn.addEventListener('click',async()=>{
-    const email=document.getElementById('authEmail').value.trim();
-    if(!email){say('முதலில் உங்கள் email address உள்ளிடுங்கள்.');document.getElementById('authEmail').focus();return}
-    forgotBtn.disabled=true;say('Recovery email அனுப்புகிறது...',false);
-    try{
-      const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:LIVE_URL});
-      if(error)throw error;
-      say('Password reset link உங்கள் email-க்கு அனுப்பப்பட்டது. Email-ல் உள்ள link-ஐத் திறக்கவும்.',false);
-    }catch(err){say(err.message||'Recovery email அனுப்ப முடியவில்லை')}
-    finally{forgotBtn.disabled=false}
-  });
   form.addEventListener('submit',async e=>{
-    e.preventDefault();submit.disabled=true;submit.textContent=recoveryMode?'Updating...':(creating?'Creating...':'Logging in...');say('');
+    e.preventDefault();submit.disabled=true;submit.textContent=creating?'Creating...':'Logging in...';say('');
     const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
     try{
-      if(recoveryMode){
-        const {data,error}=await client.auth.updateUser({password});
-        if(error)throw error;
-        recoveryMode=false;
-        await enter(data.user);
-        history.replaceState(null,'',location.pathname+location.search);
-        say('Password மாற்றப்பட்டது. இப்போது புதிய password பயன்படுத்தி login செய்யலாம்.',false);
-      }else if(creating){
+      if(creating){
         const {data,error}=await client.auth.signUp({email,password});if(error)throw error;
         if(data.session)await enter(data.user);else say('Account created. Email confirmation irundhaal, email link click pannitu login pannunga.',false);
       }else{
@@ -883,105 +919,82 @@ renderEntrySizes();
     }catch(err){say(err.message||'Login failed')}
     finally{submit.disabled=false;submit.textContent=creating?'Create account':'Login'}
   });
+
+  const resetBtn=document.getElementById('resetPasswordBtn');
+  if(resetBtn){
+    resetBtn.addEventListener('click',async()=>{
+      const email=document.getElementById('authEmail').value.trim();
+      if(!email){say('Reset link anuppa Email type pannunga.');return}
+      resetBtn.disabled=true;say('');
+      try{
+        const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+        if(error)throw error;
+        say('Password reset link email-ku anuppappattathu.',false);
+      }catch(err){say(err.message||'Password reset failed')}
+      finally{resetBtn.disabled=false}
+    });
+  }
   modeBtn.addEventListener('click',()=>{
     creating=!creating;intro.textContent=creating?'புதிய கணக்கை உருவாக்கவும்.':'உங்கள் கணக்கில் Login செய்து தொடரவும்.';
     submit.textContent=creating?'Create account':'Login';modeBtn.textContent=creating?'Login':'Create account';
     document.getElementById('authPassword').autocomplete=creating?'new-password':'current-password';
     document.getElementById('authSwitch').firstChild.textContent=creating?'ஏற்கனவே கணக்கு உள்ளதா? ':'புதிய கணக்கா? ';say('');
   });
-  (async()=>{
+
+  const signOutBtn=document.getElementById('signOutBtn');
+  if(signOutBtn){
+    signOutBtn.addEventListener('click',async()=>{
+      try{await client.auth.signOut()}catch(err){console.error(err)}
+      cloudUser=null;
+      document.body.classList.remove('authenticated');
+      gate.style.display='flex';
+    });
+  }
+  const recoveryShade=document.getElementById('recoveryShade');
+  const recoveryForm=document.getElementById('recoveryForm');
+  const recoveryMsg=document.getElementById('recoveryMsg');
+  const recoverySubmit=document.getElementById('recoverySubmit');
+  let recoveryMode=false;
+
+  function setRecoveryMsg(t,bad=true){
+    if(!recoveryMsg)return;
+    recoveryMsg.textContent=t;
+    recoveryMsg.style.color=bad?'#b42318':'#067a55';
+  }
+  function openRecoveryModal(){
+    recoveryMode=true;
+    setRecoveryMsg('');
+    if(recoveryShade){
+      recoveryShade.classList.add('open','recovery-active');
+    }
+    const inp=document.getElementById('newPasswordInput');
+    if(inp)inp.focus();
+  }
+  function closeRecoveryModal(){
+    recoveryMode=false;
+    if(recoveryShade){
+      recoveryShade.classList.remove('open','recovery-active');
+    }
+    if(recoveryForm)recoveryForm.reset();
+    setRecoveryMsg('');
+  }
+  document.getElementById('recoveryClose')?.addEventListener('click',closeRecoveryModal);
+  document.getElementById('recoveryCancel')?.addEventListener('click',closeRecoveryModal);
+  recoveryShade?.addEventListener('click',e=>{if(e.target===recoveryShade)closeRecoveryModal()});
+
+  recoveryForm?.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const p1=document.getElementById('newPasswordInput').value;
+    const p2=document.getElementById('confirmPasswordInput').value;
+    if(p1.length<6){setRecoveryMsg('Password குறைந்தது 6 எழுத்துகள் இருக்க வேண்டும்.');return}
+    if(p1!==p2){setRecoveryMsg('இரண்டு password-களும் ஒரே மாதிரி இல்லை.');return}
+    recoverySubmit.disabled=true;
+    recoverySubmit.textContent='Updating...';
+    setRecoveryMsg('');
     try{
-      let session=null;
-      const queryParams=new URLSearchParams(location.search);
-      const hashParams=new URLSearchParams(location.hash.slice(1));
-      const recoveryCode=queryParams.get('code');
-      const isRecovery=hashParams.get('type')==='recovery'||!!recoveryCode;
-
-      if(recoveryCode){
-        const {data,error}=await client.auth.exchangeCodeForSession(recoveryCode);
-        if(error)throw error;
-        session=data.session;
-      }else{
-        const {data,error}=await client.auth.getSession();
-        if(error)throw error;
-        session=data.session;
-      }
-
-      if(isRecovery){
-        if(session){
-          document.getElementById('authEmail').value=session.user.email||'';
-          document.getElementById('authEmail').readOnly=true;
-          setRecoveryMode(true);
-          history.replaceState(null,'',location.pathname);
-        }else{
-          say('இந்த recovery link காலாவதியாகிவிட்டது. புதிய link கேட்கவும்.');
-        }
-      }else if(session)await enter(session.user);
-    }catch(err){say(err.message||'Unable to check login session')}
-  })();
-})();
-</script>
-
-<script>
-(()=>{
-const sh=document.getElementById('editShade'),fs=document.getElementById('editFields'),fm=document.getElementById('editForm'),delBtn=document.getElementById('editDelete');let cur=null;
-const inp=(l,n,v,ty='text',ex='')=>'<div class="edit-field"><label>'+l+'</label><input name="'+n+'" type="'+ty+'" value="'+String(v??'').replace(/"/g,'&quot;')+'" '+ex+' required></div>';
-const sel=(l,n,a,v)=>'<div class="edit-field"><label>'+l+'</label><select name="'+n+'" required><option value="">Choose</option>'+a.map(x=>'<option value="'+x.id+'" '+(x.id===v?'selected':'')+'>'+esc(x.number||x.name||x.bill)+'</option>').join('')+'</select></div>';
-function open(ti,r){
-  cur={type:ti,id:r.id};let h='';document.getElementById('editTitle').textContent='Edit '+ti;
-  delBtn.style.display=(ti==='load')?'inline-flex':'none';
-  if(ti==='load')h=inp('Load Number','number',r.number)+inp('Date','date',r.date,'date')+inp('Weight (kg)','litres',r.litres,'number','min=".01" step=".01"')+inp('Purchase','purchase',r.purchase,'number','min="0" step=".01"')+inp('Transport','transport',r.transport,'number','min="0" step=".01"')+inp('Other','extra',r.extra,'number','min="0" step=".01"');
-  if(ti==='bottle'){
-    h=sel('Load','load',D.loads,r.load)+inp('Date','date',r.date,'date');
-    Object.keys(r).forEach(k=>{
-      if(k==='q250'||k==='q500'||k==='q1000'||k.startsWith('custom_')){
-        h+=inp(sizeName(k),k,r[k]||0,'number','min="0"');
-      }
-    });
-  }
-  if(ti==='shop')h=inp('Shop Name','name',r.name)+inp('Phone','phone',r.phone)+inp('Address','address',r.address);
-  if(ti==='payment')h=sel('Bill','sale',D.sales,r.sale)+sel('Load','load',D.loads,r.load)+inp('Date','date',r.date,'date')+inp('Amount','amount',r.amount,'number','min=".01" step=".01"')+inp('Method','method',r.method||'');
-  if(ti==='sale'){
-    h=inp('Bill','bill',r.bill)+inp('Date','date',r.date,'date')+sel('Shop','shop',D.shops,r.shop);
-    r.lines.forEach((x,i)=>{
-      let opts=bottleKinds().map(k=>'<option value="'+k+'" '+(x.kind===k?'selected':'')+'>'+sizeName(k)+'</option>').join('');
-      h+='<div class="line" style="grid-column:1/-1"><b>Item '+(i+1)+'</b><div class="grid">'+sel('Load','ll'+i,D.loads,x.load)+'<div class="edit-field"><label>Size</label><select name="kk'+i+'">'+opts+'</select></div>'+inp('Qty','qq'+i,x.qty,'number','min="1"')+inp('Price','pp'+i,x.price,'number','min="0" step=".01"')+'</div></div>';
-    });
-  }
-  fs.innerHTML=h;sh.classList.add('open');
-}
-function close(){sh.classList.remove('open');cur=null}
-document.getElementById('editClose').onclick=close;document.getElementById('editCancel').onclick=close;sh.onclick=e=>{if(e.target===sh)close()};
-delBtn.onclick=()=>{
-  if(!cur||cur.type!=='load')return;
-  const loadId=cur.id;
-  close();
-  deleteLoadCascade(loadId);
-};
-document.addEventListener('dblclick',e=>{
-  let tr=e.target.closest('tr.editable-row');if(!tr)return;
-  let a={load:D.loads,bottle:D.bottles,sale:D.sales,payment:D.payments,shop:D.shops}[tr.dataset.editType],r=a?.find(x=>x.id===tr.dataset.editId);
-  if(r)open(tr.dataset.editType,r);
-});
-fm.onsubmit=e=>{
-  e.preventDefault();if(!cur)return;
-  let v=Object.fromEntries(new FormData(fm)),n=k=>Number(v[k]),a={load:D.loads,bottle:D.bottles,sale:D.sales,payment:D.payments,shop:D.shops}[cur.type],r=a.find(x=>x.id===cur.id),ty=cur.type;
-  if(ty==='load')Object.assign(r,{number:v.number,date:v.date,litres:n('litres'),purchase:n('purchase'),transport:n('transport'),extra:n('extra')});
-  if(ty==='bottle'){
-    r.load=v.load;r.date=v.date;
-    Object.keys(v).forEach(k=>{
-      if(k==='q250'||k==='q500'||k==='q1000'||k.startsWith('custom_')) r[k]=Number(v[k])||0;
-    });
-  }
-  if(ty==='shop')Object.assign(r,{name:v.name,phone:v.phone,address:v.address});
-  if(ty==='payment')Object.assign(r,{sale:v.sale,load:v.load,date:v.date,amount:n('amount'),method:v.method});
-  if(ty==='sale'){
-    let lines=r.lines.map((x,i)=>({...x,load:v['ll'+i],kind:v['kk'+i],qty:n('qq'+i),price:n('pp'+i)}));
-    Object.assign(r,{bill:v.bill,date:v.date,shop:v.shop,lines});
-  }
-  close();save();
-};
-})();
-</script>
-</body>
-</html>
+      const {data,error}=await client.auth.updateUser({password:p1});
+      if(error)throw error;
+      setRecoveryMsg('Password வெற்றிகரமாக மாற்றப்பட்டது! இப்போது தொடரலாம்.',false);
+      setTimeout(async()=>{
+        closeRecoveryModal();
+        const user=data?.user||(await client.auth.getUser()).data?.user;
