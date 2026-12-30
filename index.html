@@ -95,6 +95,7 @@ hr{border:0;border-top:1px solid var(--l)}
 #authCard h2{margin:0 0 8px;font-family:Montserrat,"Noto Sans Tamil",sans-serif}
 #authCard p{color:var(--m);font-size:13px}
 #authMsg{font-size:13px;min-height:20px;margin:10px 0}
+#recoveryShade{z-index:6000!important}
 body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authenticated)>main,body:not(.authenticated)>.edit-shade:not(.recovery-active){display:none!important}
 </style>
 </head>
@@ -120,6 +121,7 @@ body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authe
   </div>
   <div style="display:flex;gap:8px;align-items:center"><button type="button" id="signOutBtn" class="noprint remove" style="min-height:38px;padding:6px 14px;font-size:12px">Logout</button><button type="button" class="noprint" onclick="location.reload()">↻ Refresh</button></div>
 </header>
+<div id="cloudStatus" class="noprint" style="display:none;max-width:1440px;width:98%;margin:6px auto 0;padding:10px 18px;border-radius:12px;font-size:13px;font-weight:600;background:#fee4e2;color:#b42318;border:1px solid #fecdca"></div>
 
 <nav class="topbar noprint" id="nav">
   <button type="button" class="on" data-page="home">Home</button>
@@ -374,7 +376,6 @@ const K='waseem_oil_records_v1';
 const PHOTO_K='waseem_owner_photo_v1';
 const REC_K=K;
 const IMG_K=PHOTO_K;
-const OWNER_K='waseem_oil_owner_v1';
 let D=JSON.parse(localStorage.getItem(REC_K)||'{"loads":[],"bottles":[],"shops":[],"sales":[],"payments":[],"bottlePayments":[]}');
 D.bottlePayments ||= [];
 const $=s=>document.querySelector(s),id=()=>Math.random().toString(36).slice(2)+Date.now(),today=()=>new Date().toISOString().slice(0,10);
@@ -405,11 +406,21 @@ function bottleKinds(){
   return [...found].sort((a,b)=>kindVol(a)-kindVol(b));
 }
 
-function sold(l,k){return D.sales.flatMap(x=>x.lines).filter(x=>x.load===l&&x.kind===k).reduce((a,x)=>a+x.qty,0)}
-function total(s){return s.lines.reduce((a,x)=>a+x.qty*x.price,0)}
-function paid(s){return D.payments.filter(p=>p.sale===s.id).reduce((a,p)=>a+p.amount,0)}
-function loadSoldValue(loadId){return D.sales.reduce((a,s)=>a+s.lines.filter(x=>x.load===loadId).reduce((b,x)=>b+x.qty*x.price,0),0)}
-function loadPaid(loadId){return D.payments.filter(p=>p.load===loadId).reduce((a,p)=>a+p.amount,0)}
+function uniquePayments(){
+  const seen=new Set();
+  return (Array.isArray(D.payments)?D.payments:[]).filter(p=>{
+    if(!p||typeof p!=='object')return false;
+    const key=p.id?String(p.id):[p.sale,p.load,p.date,p.amount,p.method||''].join('|');
+    if(seen.has(key))return false;
+    seen.add(key);
+    return true;
+  });
+}
+function sold(l,k){return D.sales.flatMap(x=>x.lines||[]).filter(x=>x.load===l&&x.kind===k).reduce((a,x)=>a+(Number(x.qty)||0),0)}
+function total(s){return (s.lines||[]).reduce((a,x)=>a+(Number(x.qty)||0)*(Number(x.price)||0),0)}
+function paid(s){return uniquePayments().filter(p=>p.sale===s.id).reduce((a,p)=>a+(Number(p.amount)||0),0)}
+function loadSoldValue(loadId){return D.sales.reduce((a,s)=>a+(s.lines||[]).filter(x=>x.load===loadId).reduce((b,x)=>b+(Number(x.qty)||0)*(Number(x.price)||0),0),0)}
+function loadPaid(loadId){return uniquePayments().filter(p=>p.load===loadId).reduce((a,p)=>a+(Number(p.amount)||0),0)}
 function loadDue(loadId){return Math.max(0,loadSoldValue(loadId)-loadPaid(loadId))}
 function loadRemainingKg(loadId){
   const l=D.loads.find(x=>String(x.id)===String(loadId));
@@ -420,7 +431,7 @@ function loadRemainingKg(loadId){
 function saleLoadDue(saleId,loadId){
   let s=D.sales.find(x=>x.id===saleId);if(!s)return 0;
   let value=s.lines.filter(x=>x.load===loadId).reduce((a,x)=>a+x.qty*x.price,0);
-  let collected=D.payments.filter(p=>p.sale===saleId&&p.load===loadId).reduce((a,p)=>a+p.amount,0);
+  let collected=uniquePayments().filter(p=>p.sale===saleId&&p.load===loadId).reduce((a,p)=>a+(Number(p.amount)||0),0);
   return Math.max(0,value-collected);
 }
 function ls(l){
@@ -562,10 +573,13 @@ async function loadOwnerPhoto(){
   let data=localStorage.getItem(IMG_K);
   try{
     if(window.waseemPhotoLoad){
-      data=await window.waseemPhotoLoad();
-      if(data)localStorage.setItem(IMG_K,data);else localStorage.removeItem(IMG_K);
+      const cloudData=await window.waseemPhotoLoad();
+      if(cloudData){
+        data=cloudData;
+        localStorage.setItem(IMG_K,cloudData);
+      }
     }
-  }catch(err){console.error('Photo load failed:',err.message)}
+  }catch(err){console.error('Photo load failed, using local fallback:',err.message)}
   const img=$('#ownerPhotoImg'), ph=$('#ownerPhotoPlaceholder'), wrap=$('#photoActionsWrap');
   if(data){img.src=data;img.style.display='block';ph.style.display='none';wrap.style.display='none'}
   else{img.removeAttribute('src');img.style.display='none';ph.style.display='flex';wrap.style.display='flex'}
@@ -631,7 +645,7 @@ function render(){
   let act=D.loads.filter(l=>!ls(l).done),done=D.loads.filter(l=>ls(l).done);
   const ks=bottleKinds();
   const bottleCount=D.bottles.reduce((a,b)=>a+Object.keys(b).filter(k=>k.startsWith('q')||k.startsWith('custom_')).reduce((n,k)=>n+(Number(b[k])||0),0),0);
-  const salesTotal=D.sales.reduce((a,s)=>a+total(s),0),paidTotal=D.payments.reduce((a,p)=>a+(+p.amount||0),0),dueTotal=D.sales.reduce((a,s)=>a+Math.max(0,total(s)-paid(s)),0);
+  const upays=uniquePayments();const salesTotal=D.sales.reduce((a,s)=>a+total(s),0),paidTotal=upays.reduce((a,p)=>a+(+p.amount||0),0),dueTotal=D.sales.reduce((a,s)=>a+Math.max(0,total(s)-paid(s)),0);
   $('#stats').innerHTML=[['Loads',D.loads.length],['Bottles',bottleCount.toLocaleString('en-LK')],['Total Sales',rs(salesTotal)],['Paid / Balance',rs(paidTotal)+' / '+rs(dueTotal)]].map(x=>'<div class="card"><div class="muted">'+x[0]+'</div><div class="stat">'+x[1]+'</div></div>').join('');
 
   $('#loadAcc').innerHTML=D.loads.length?[...D.loads].reverse().map(l=>{
@@ -673,10 +687,10 @@ function render(){
   }
 
   $('#shopTable').innerHTML=rows(['Shop','Phone','Address'],D.shops.map(x=>editRow('shop',x,[esc(x.name),esc(x.phone),esc(x.address)])));
-  $('#salesTable').innerHTML=rows(['Bill','Date','Shop','Total','Paid','Balance','Print'],D.sales.map(s=>editRow('sale',s,[esc(s.bill),s.date,esc(D.shops.find(x=>x.id===s.shop)?.name),rs(total(s)),rs(paid(s)),rs(Math.max(0,total(s)-paid(s))),'<button type="button" onclick="bill(&quot;'+s.id+'&quot;)">Print</button>'])));
+  $('#salesTable').innerHTML=rows(['Bill','Date','Shop','Total','Paid','Balance','Print'],D.sales.map(s=>editRow('sale',s,[esc(s.bill),s.date,esc(D.shops.find(x=>x.id===s.shop)?.name),rs(total(s)),rs(paid(s)),rs(Math.max(0,total(s)-paid(s))),'<button type="button" onclick="bill(\''+s.id+'\')">Print</button>'])));
   $('#paySale').innerHTML=options(D.sales.filter(s=>paid(s)<total(s)-.001),'Choose unpaid bill');
   refreshPayLoads();
-  $('#payTable').innerHTML=rows(['Date','Shop','Bill','Load','Deducted','Method'],D.payments.map(p=>{
+  $('#payTable').innerHTML=rows(['Date','Shop','Bill','Load','Deducted','Method'],uniquePayments().map(p=>{
     let s=D.sales.find(x=>x.id===p.sale),sh=D.shops.find(x=>x.id===s?.shop);
     return editRow('payment',p,[p.date,esc(sh?.name||'—'),esc(s?.bill||'—'),esc(D.loads.find(l=>l.id===p.load)?.number),rs(p.amount),esc(p.method)]);
   }));
@@ -690,7 +704,8 @@ function render(){
 function refreshPayLoads(){
   let s=D.sales.find(x=>x.id===$('#paySale').value);
   let ids=s?[...new Set(s.lines.map(x=>x.load))]:[];
-  $('#payLoad').innerHTML=options(D.loads.filter(l=>ids.includes(l.id)&&loadDue(l.id)>.001),'Choose Load');
+  const eligible=D.loads.filter(l=>ids.includes(l.id)&&saleLoadDue(s.id,l.id)>.001);
+  $('#payLoad').innerHTML='<option value="">Choose Load</option>'+eligible.map(l=>'<option value="'+l.id+'">'+esc(l.number)+' (Due: '+rs(saleLoadDue(s.id,l.id))+')</option>').join('');
 }
 $('#paySale').onchange=refreshPayLoads;
 
@@ -723,6 +738,12 @@ $('#bottleForm').onsubmit=e=>{
     alert('Please add at least one bottle size and enter its quantity.');
     return;
   }
+  for(const s of activeSizes){
+    if(!Number.isInteger(Number(s.qty))){
+      alert('Bottle quantity முழு எண்ணாக (whole number) மட்டுமே இருக்க வேண்டும்.');
+      return;
+    }
+  }
   const q={};
   activeSizes.forEach(s=>{
     const key=s.ml===250?'q250':s.ml===500?'q500':s.ml===1000?'q1000':'custom_'+s.ml;
@@ -746,7 +767,7 @@ $('#shopForm').onsubmit=e=>{
 $('#saleForm').onsubmit=e=>{
   e.preventDefault();let f=e.target;
   let lines=[...document.querySelectorAll('.line')].map(d=>({load:d.querySelector('.ll').value,kind:d.querySelector('.kk').value,qty:+d.querySelector('.qq').value,price:+d.querySelector('.pp').value}));
-  if(!f.shop.value||lines.some(x=>!x.load||!x.kind||!Number.isInteger(x.qty)||x.qty<1||!Number.isFinite(x.price)||x.price<0)){alert('Fill every bill field');return}
+  if(!f.shop.value||lines.some(x=>!x.load||!x.kind||x.qty<1||x.price<0)){alert('Fill every bill field');return}
   for(let x of lines)if(x.qty>made(x.load,x.kind)-sold(x.load,x.kind)){alert('Not enough bottles in selected load');return}
   let nextBill=f.bill.value.trim()||('BILL-'+String(Math.max(getMaxBillNum()+1, D.sales.length+1)).padStart(4,'0'));
   let s={id:id(),bill:nextBill,shop:f.shop.value,date:f.date.value,lines,paid:0};
@@ -796,8 +817,21 @@ $('#backup').onclick=()=>{
 };
 
 $('#restore').onchange=e=>{
-  let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.loads||!d.sales||!d.shops)throw 0;if(confirm('Replace records with backup?')){D=d;save()}}catch{alert('Invalid backup')}};
-  r.readAsText(e.target.files[0]);
+  const file=e.target.files?.[0];if(!file)return;
+  let r=new FileReader();r.onload=()=>{
+    try{
+      let d=JSON.parse(r.result);
+      if(!d||typeof d!=='object')throw new Error('Invalid JSON');
+      if(!Array.isArray(d.loads)||!Array.isArray(d.sales)||!Array.isArray(d.shops))throw new Error('Missing required arrays');
+      d.bottles=Array.isArray(d.bottles)?d.bottles:[];
+      d.payments=Array.isArray(d.payments)?d.payments:[];
+      d.bottlePayments=Array.isArray(d.bottlePayments)?d.bottlePayments:[];
+      const msg='Replace existing records ('+D.loads.length+' loads, '+D.sales.length+' bills) with backup ('+d.loads.length+' loads, '+d.sales.length+' bills)?';
+      if(confirm(msg)){D=d;save()}
+    }catch{alert('Invalid or corrupted backup JSON file.')}
+    finally{e.target.value=''}
+  };
+  r.readAsText(file);
 };
 
 document.querySelectorAll('form input[type=date]').forEach(x=>x.value=today());
@@ -809,75 +843,110 @@ renderEntrySizes();
 (()=>{
   const SUPABASE_URL='https://idwtwtedwrbsmhzbradn.supabase.co';
   const SUPABASE_KEY='sb_publishable_fLaU92vZz6n9XFceGwwE_Q_5VW0gK7J';
-  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}});
   const gate=document.getElementById('authGate'),form=document.getElementById('authForm');
   const msg=document.getElementById('authMsg'),submit=document.getElementById('authSubmit');
   const modeBtn=document.getElementById('authMode'),intro=document.getElementById('authIntro');
-  let creating=false,cloudUser=null,saveTimer=null,saveQueue=Promise.resolve(),saveVersion=0,cloudSaveBlocked=false;
+  let creating=false,cloudUser=null,saveTimer=null;
   const REC_K=(typeof K!=='undefined')?K:'waseem_oil_records_v1';
   const IMG_K=(typeof PHOTO_K!=='undefined')?PHOTO_K:'waseem_owner_photo_v1';
-  const OWNER_K='waseem_oil_owner_v1';
   const bucket=client.storage.from('waseem-photos');
   function say(t,bad=true){msg.textContent=t;msg.style.color=bad?'#b42318':'#067a55'}
-  function validRecords(obj){
-    if(!obj||typeof obj!=='object'||Array.isArray(obj))return false;
-    for(const key of ['loads','bottles','shops','sales','payments','bottlePayments'])if(obj[key]!==undefined&&!Array.isArray(obj[key]))return false;
-    const arr=k=>Array.isArray(obj[k])?obj[k]:[];
-    if(arr('sales').some(x=>!x||typeof x!=='object'||!Array.isArray(x.lines)||x.lines.some(y=>!y||typeof y!=='object')))return false;
-    for(const key of ['loads','bottles','shops','payments','bottlePayments'])if(arr(key).some(x=>!x||typeof x!=='object'||Array.isArray(x)))return false;
+  const OWNER_K='waseem_last_owner_id_v1';
+  function showCloudStatus(text,isError=true,withRetry=false){
+    const el=document.getElementById('cloudStatus');
+    if(!el)return;
+    if(!text){el.style.display='none';el.innerHTML='';return}
+    el.style.display='block';
+    el.style.background=isError?'#fee4e2':'#e3f5ed';
+    el.style.color=isError?'#b42318':'#067a55';
+    el.style.borderColor=isError?'#fecdca':'#9ccbb7';
+    if(withRetry){
+      el.innerHTML='<span>'+esc(text)+'</span> <button type="button" id="retryCloudSaveBtn" style="margin-left:10px;min-height:30px;padding:4px 12px;font-size:12px;border-radius:999px;background:#b42318;color:#fff;border:none;cursor:pointer">Retry Save</button>';
+      document.getElementById('retryCloudSaveBtn')?.addEventListener('click',()=>{
+        window.waseemCloudSave?.(pendingCloudRecords || D, true);
+      });
+    }else{
+      el.textContent=text;
+    }
+  }
+  function isValidRecordsObject(obj){
+    if(!obj || typeof obj !== 'object' || Array.isArray(obj)) return false;
+    const reqKeys=['loads','bottles','shops','sales','payments'];
+    for(const k of reqKeys){
+      if(obj[k] !== undefined && !Array.isArray(obj[k])) return false;
+    }
+    if(obj.bottlePayments !== undefined && !Array.isArray(obj.bottlePayments)) return false;
     return true;
   }
   function normalizeRecords(obj){
-    if(!validRecords(obj))throw new Error('Database records format is invalid. No data was changed.');
-    return {loads:obj.loads||[],bottles:obj.bottles||[],shops:obj.shops||[],sales:obj.sales||[],payments:obj.payments||[],bottlePayments:obj.bottlePayments||[]};
+    return {
+      loads: Array.isArray(obj?.loads) ? obj.loads : [],
+      bottles: Array.isArray(obj?.bottles) ? obj.bottles : [],
+      shops: Array.isArray(obj?.shops) ? obj.shops : [],
+      sales: Array.isArray(obj?.sales) ? obj.sales : [],
+      payments: Array.isArray(obj?.payments) ? obj.payments : [],
+      bottlePayments: Array.isArray(obj?.bottlePayments) ? obj.bottlePayments : []
+    };
   }
   async function loadCloud(user){
     const {data,error}=await client.from('waseem_app_data').select('records').eq('owner_id',user.id).maybeSingle();
     if(error)throw error;
-    if(data?.records){
+    if(data?.records !== undefined && data?.records !== null){
+      if(!isValidRecordsObject(data.records)){
+        throw new Error('Supabase data format சரியாக இல்லை. பாதுகாப்புக்காக local data மாற்றப்படவில்லை.');
+      }
       D=normalizeRecords(data.records);
       localStorage.setItem(OWNER_K,user.id);
-      cloudSaveBlocked=false;
+      localStorage.setItem(REC_K,JSON.stringify(D));
+      showCloudStatus('',false);
     }else{
-      const local=JSON.parse(localStorage.getItem(REC_K)||'null');
-      const localValid=validRecords(local);
-      const localOwner=localStorage.getItem(OWNER_K);
-      if(localValid&&localOwner===user.id){
+      const lastOwner=localStorage.getItem(OWNER_K);
+      let local=null;
+      try{ local=JSON.parse(localStorage.getItem(REC_K)||'null'); }catch{ local=null; }
+      const hasValidLocal=isValidRecordsObject(local)&&((local.loads?.length||0)+(local.sales?.length||0)+(local.shops?.length||0)+(local.bottles?.length||0)>0);
+      if(hasValidLocal && lastOwner && lastOwner===user.id){
         D=normalizeRecords(local);
         const {error:upErr}=await client.from('waseem_app_data').upsert({owner_id:user.id,records:D,updated_at:new Date().toISOString()},{onConflict:'owner_id'});
         if(upErr)throw upErr;
-        cloudSaveBlocked=false;
-      }else if(localValid&&Object.values(local).some(v=>Array.isArray(v)&&v.length)){
+        localStorage.setItem(REC_K,JSON.stringify(D));
+        showCloudStatus('',false);
+      }else if(hasValidLocal){
+        // Local data exists: NEVER wipe or overwrite localStorage. Keep it safe in memory & localStorage.
         D=normalizeRecords(local);
-        const approved=confirm('இந்த browser-ல் பழைய local data உள்ளது. இதை இப்போது login செய்துள்ள account-க்கு upload செய்யலாமா? சரியான account என்பதை உறுதி செய்யவும்.');
-        if(approved){
-          const {error:upErr}=await client.from('waseem_app_data').upsert({owner_id:user.id,records:D,updated_at:new Date().toISOString()},{onConflict:'owner_id'});
-          if(upErr)throw upErr;
-          localStorage.setItem(OWNER_K,user.id);
-          cloudSaveBlocked=false;
-        }else{
-          cloudSaveBlocked=true;
-          say('Local data இந்த browser-ல் பாதுகாப்பாக உள்ளது. Cloud sync இந்த login-க்கு நிறுத்தப்பட்டுள்ளது.',true);
-        }
+        showCloudStatus('Cloud database-ல் இந்த கணக்கிற்கு data இல்லை. உங்கள் local data பாதுகாப்பாக வைக்கப்பட்டுள்ளது (தானாக overwrite/upload செய்யப்படவில்லை).',false);
       }else{
         D={loads:[],bottles:[],shops:[],sales:[],payments:[],bottlePayments:[]};
-        cloudSaveBlocked=false;
+        localStorage.setItem(OWNER_K,user.id);
+        showCloudStatus('இந்த கணக்கிற்கு cloud data இன்னும் இல்லை.',false);
       }
     }
-    localStorage.setItem(REC_K,JSON.stringify(D));
   }
-  window.waseemCloudSave=records=>{
-    if(!cloudUser||cloudSaveBlocked)return;
-    const snapshot=JSON.parse(JSON.stringify(records));
-    const version=++saveVersion;
+  let pendingCloudRecords=null;
+  let retryTimer=null;
+  window.waseemCloudSave=(records,immediate=false)=>{
+    if(!cloudUser)return;
+    if(!isValidRecordsObject(records)){
+      showCloudStatus('Data format தவறாக உள்ளதால் cloud save நிறுத்தப்பட்டது.',true,false);
+      return;
+    }
+    pendingCloudRecords=normalizeRecords(records);
     clearTimeout(saveTimer);
-    saveTimer=setTimeout(()=>{
-      saveQueue=saveQueue.catch(()=>{}).then(async()=>{
-        const {error}=await client.from('waseem_app_data').upsert({owner_id:cloudUser.id,records:snapshot,updated_at:new Date().toISOString()},{onConflict:'owner_id'});
+    clearTimeout(retryTimer);
+    const doSave=async()=>{
+      try{
+        const {error}=await client.from('waseem_app_data').upsert({owner_id:cloudUser.id,records:pendingCloudRecords,updated_at:new Date().toISOString()},{onConflict:'owner_id'});
         if(error)throw error;
-        if(version===saveVersion){localStorage.setItem(OWNER_K,cloudUser.id);}
-      }).catch(err=>console.error('WASEEM cloud save failed:',err.message));
-    },450);
+        pendingCloudRecords=null;
+        localStorage.setItem(OWNER_K,cloudUser.id);
+        showCloudStatus('',false);
+      }catch(err){
+        console.error('WASEEM cloud save failed:',err?.message||err);
+        showCloudStatus('Cloud save தோல்வியடைந்தது: '+(err?.message||'Internet அல்லது Supabase அனுமதியைச் சரிபார்க்கவும்.')+' — data பாதுகாப்பாக local-ல் உள்ளது.',true,true);
+      }
+    };
+    if(immediate){ doSave(); }
+    else{ saveTimer=setTimeout(doSave,450); }
   };
   window.waseemPhotoLoad=async()=>{
     if(!cloudUser)return localStorage.getItem(IMG_K);
@@ -927,7 +996,8 @@ renderEntrySizes();
       if(!email){say('Reset link anuppa Email type pannunga.');return}
       resetBtn.disabled=true;say('');
       try{
-        const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+        sessionStorage.setItem('waseem_recovery_expected','1');
+        const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname+'?type=recovery'});
         if(error)throw error;
         say('Password reset link email-ku anuppappattathu.',false);
       }catch(err){say(err.message||'Password reset failed')}
@@ -998,3 +1068,248 @@ renderEntrySizes();
       setTimeout(async()=>{
         closeRecoveryModal();
         const user=data?.user||(await client.auth.getUser()).data?.user;
+        if(user)await enter(user);
+      },900);
+    }catch(err){
+      setRecoveryMsg(err.message||'Password update செய்ய முடியவில்லை.');
+    }finally{
+      recoverySubmit.disabled=false;
+      recoverySubmit.textContent='Update Password';
+    }
+  });
+
+  let handlingRecoveryCode=false;
+
+  client.auth.onAuthStateChange((event,session)=>{
+    if(event==='PASSWORD_RECOVERY'){
+      openRecoveryModal();
+    }
+  });
+
+  (async()=>{
+    try{
+      const hash=location.hash||'';
+      const search=location.search||'';
+      const params=new URLSearchParams(search);
+      const hashParams=new URLSearchParams(hash.startsWith('#')?hash.slice(1):hash);
+      const code=params.get('code');
+      const explicitRecovery=(
+        hashParams.get('type')==='recovery'||
+        params.get('type')==='recovery'||
+        hash.includes('recovery_token')||
+        sessionStorage.getItem('waseem_recovery_expected')==='1'
+      );
+
+      if(code && !handlingRecoveryCode){
+        handlingRecoveryCode=true;
+        const {data:exData,error:exErr}=await client.auth.exchangeCodeForSession(code);
+        params.delete('code');
+        params.delete('type');
+        const cleanSearch=params.toString();
+        history.replaceState(null,'',location.pathname+(cleanSearch?'?'+cleanSearch:'')+hash);
+        if(exErr)throw exErr;
+        if(exData?.session && explicitRecovery){
+          sessionStorage.removeItem('waseem_recovery_expected');
+          openRecoveryModal();
+          return;
+        }
+        if(exData?.session){
+          await enter(exData.session.user);
+          return;
+        }
+      }
+
+      const {data,error}=await client.auth.getSession();
+      if(error)throw error;
+      if(explicitRecovery && data.session){
+        sessionStorage.removeItem('waseem_recovery_expected');
+        openRecoveryModal();
+        return;
+      }
+      if(data.session)await enter(data.session.user);
+    }catch(err){say(err.message||'Unable to check login session')}
+    finally{handlingRecoveryCode=false}
+  })();
+})();
+</script>
+
+<script>
+(()=>{
+const sh=document.getElementById('editShade'),fs=document.getElementById('editFields'),fm=document.getElementById('editForm'),delBtn=document.getElementById('editDelete');let cur=null;
+const inp=(l,n,v,ty='text',ex='')=>'<div class="edit-field"><label>'+l+'</label><input name="'+n+'" type="'+ty+'" value="'+String(v??'').replace(/"/g,'&quot;')+'" '+ex+' required></div>';
+const sel=(l,n,a,v)=>'<div class="edit-field"><label>'+l+'</label><select name="'+n+'" required><option value="">Choose</option>'+a.map(x=>'<option value="'+x.id+'" '+(x.id===v?'selected':'')+'>'+esc(x.number||x.name||x.bill)+'</option>').join('')+'</select></div>';
+function open(ti,r){
+  cur={type:ti,id:r.id};let h='';document.getElementById('editTitle').textContent='Edit '+ti;
+  delBtn.style.display=(ti==='load')?'inline-flex':'none';
+  if(ti==='load')h=inp('Load Number','number',r.number)+inp('Date','date',r.date,'date')+inp('Weight (kg)','litres',r.litres,'number','min=".01" step=".01"')+inp('Purchase','purchase',r.purchase,'number','min="0" step=".01"')+inp('Transport','transport',r.transport,'number','min="0" step=".01"')+inp('Other','extra',r.extra,'number','min="0" step=".01"');
+  if(ti==='bottle'){
+    h=sel('Load','load',D.loads,r.load)+inp('Date','date',r.date,'date');
+    Object.keys(r).forEach(k=>{
+      if(k==='q250'||k==='q500'||k==='q1000'||k.startsWith('custom_')){
+        h+=inp(sizeName(k),k,r[k]||0,'number','min="0" step="1"');
+      }
+    });
+  }
+  if(ti==='shop')h=inp('Shop Name','name',r.name)+inp('Phone','phone',r.phone)+inp('Address','address',r.address);
+  if(ti==='payment')h=sel('Bill','sale',D.sales,r.sale)+sel('Load','load',D.loads,r.load)+inp('Date','date',r.date,'date')+inp('Amount','amount',r.amount,'number','min=".01" step=".01"')+inp('Method','method',r.method||'');
+  if(ti==='sale'){
+    h=inp('Bill','bill',r.bill)+inp('Date','date',r.date,'date')+sel('Shop','shop',D.shops,r.shop);
+    r.lines.forEach((x,i)=>{
+      let opts=bottleKinds().map(k=>'<option value="'+k+'" '+(x.kind===k?'selected':'')+'>'+sizeName(k)+'</option>').join('');
+      h+='<div class="line" style="grid-column:1/-1"><b>Item '+(i+1)+'</b><div class="grid">'+sel('Load','ll'+i,D.loads,x.load)+'<div class="edit-field"><label>Size</label><select name="kk'+i+'">'+opts+'</select></div>'+inp('Qty','qq'+i,x.qty,'number','min="1"')+inp('Price','pp'+i,x.price,'number','min="0" step=".01"')+'</div></div>';
+    });
+  }
+  fs.innerHTML=h;sh.classList.add('open');
+}
+function close(){sh.classList.remove('open');cur=null}
+document.getElementById('editClose').onclick=close;document.getElementById('editCancel').onclick=close;sh.onclick=e=>{if(e.target===sh)close()};
+delBtn.onclick=()=>{
+  if(!cur||cur.type!=='load')return;
+  const loadId=cur.id;
+  close();
+  deleteLoadCascade(loadId);
+};
+document.addEventListener('dblclick',e=>{
+  let tr=e.target.closest('tr.editable-row');if(!tr)return;
+  let a={load:D.loads,bottle:D.bottles,sale:D.sales,payment:D.payments,shop:D.shops}[tr.dataset.editType],r=a?.find(x=>x.id===tr.dataset.editId);
+  if(r)open(tr.dataset.editType,r);
+});
+fm.onsubmit=e=>{
+  e.preventDefault();if(!cur)return;
+  let v=Object.fromEntries(new FormData(fm)),n=k=>Number(v[k]),a={load:D.loads,bottle:D.bottles,sale:D.sales,payment:D.payments,shop:D.shops}[cur.type],r=a.find(x=>x.id===cur.id),ty=cur.type;
+  if(ty==='load'){
+    const newLitres=n('litres');
+    const usedVol=bottleKinds().reduce((a,k)=>a+made(r.id,k)*kindVol(k),0);
+    if(newLitres<=0){alert('Weight (kg) must be greater than 0.');return}
+    if(newLitres+0.001<usedVol){
+      alert('Cannot reduce load weight below already bottled oil ('+usedVol.toFixed(2)+' kg).');
+      return;
+    }
+    if(loadPaid(r.id)>loadSoldValue(r.id)+0.001){
+      alert('Invalid load balance: payments exceed sold value.');
+      return;
+    }
+    const newNum=(v.number||'').trim();
+    if(!newNum){alert('Load Number required.');return}
+    if(D.loads.some(x=>x.id!==r.id && String(x.number).trim().toLowerCase()===newNum.toLowerCase())){
+      alert('Load Number '+newNum+' already exists. Please use a unique Load Number.');
+      return;
+    }
+    Object.assign(r,{number:newNum,date:v.date,litres:newLitres,purchase:n('purchase'),transport:n('transport'),extra:n('extra')});
+  }
+  if(ty==='bottle'){
+    const oldLoadId=r.load;
+    const targetLoadId=v.load;
+    const targetLoad=D.loads.find(x=>x.id===targetLoadId);
+    if(!targetLoad){alert('Please choose a valid Load.');return}
+    const keys=Object.keys(v).filter(k=>k==='q250'||k==='q500'||k==='q1000'||k.startsWith('custom_'));
+    const nextCounts={};
+    for(const k of keys){
+      const numVal=Number(v[k]);
+      if(!Number.isFinite(numVal)||numVal<0||!Number.isInteger(numVal)){
+        alert(sizeName(k)+' quantity முழு எண்ணாக (whole number >= 0) மட்டுமே இருக்க வேண்டும்.');
+        return;
+      }
+      nextCounts[k]=numVal;
+    }
+    const allKinds=new Set([...bottleKinds(),...keys]);
+    // Check stock on OLD load if load changed
+    if(oldLoadId && oldLoadId!==targetLoadId){
+      for(const k of allKinds){
+        const oldRemainingMade=D.bottles.filter(x=>x.load===oldLoadId&&x.id!==r.id).reduce((a,x)=>a+(Number(x[k])||0),0);
+        const oldAlreadySold=sold(oldLoadId,k);
+        if(oldRemainingMade<oldAlreadySold){
+          const oldNum=D.loads.find(x=>x.id===oldLoadId)?.number||oldLoadId;
+          alert('Cannot move this entry: Load '+oldNum+' would have less '+sizeName(k)+' than already sold ('+oldAlreadySold+').');
+          return;
+        }
+      }
+    }
+    // Check stock on TARGET load
+    for(const k of allKinds){
+      const otherMade=D.bottles.filter(x=>x.load===targetLoadId&&x.id!==r.id).reduce((a,x)=>a+(Number(x[k])||0),0);
+      const totalMadeAfter=otherMade+(nextCounts[k]||0);
+      const alreadySold=sold(targetLoadId,k);
+      if(totalMadeAfter<alreadySold){
+        alert('Cannot reduce '+sizeName(k)+' below already sold quantity ('+alreadySold+') for this load.');
+        return;
+      }
+    }
+    r.load=targetLoadId;r.date=v.date;
+    keys.forEach(k=>{r[k]=nextCounts[k]});
+  }
+  if(ty==='shop')Object.assign(r,{name:v.name,phone:v.phone,address:v.address});
+  if(ty==='payment'){
+    const saleObj=D.sales.find(x=>x.id===v.sale);
+    const amount=n('amount');
+    if(!saleObj){alert('Please choose a valid invoice.');return}
+    if(!saleObj.lines.some(x=>x.load===v.load)){
+      alert('Selected Load is not present in this invoice.');
+      return;
+    }
+    if(!Number.isFinite(amount)||amount<=0){
+      alert('Payment amount must be greater than 0.');
+      return;
+    }
+    const lineValue=saleObj.lines.filter(x=>x.load===v.load).reduce((a,x)=>a+(Number(x.qty)||0)*(Number(x.price)||0),0);
+    const otherCollected=uniquePayments().filter(p=>p.id!==r.id&&p.sale===v.sale&&p.load===v.load).reduce((a,p)=>a+(Number(p.amount)||0),0);
+    const maxAllowed=Math.max(0,lineValue-otherCollected);
+    if(amount>maxAllowed+0.001){
+      alert('Payment exceeds remaining balance for this invoice and Load (Max: '+rs(maxAllowed)+').');
+      return;
+    }
+    Object.assign(r,{sale:v.sale,load:v.load,date:v.date,amount,method:v.method});
+  }
+  if(ty==='sale'){
+    let lines=r.lines.map((x,i)=>({...x,load:v['ll'+i],kind:v['kk'+i],qty:n('qq'+i),price:n('pp'+i)}));
+    if(lines.some(x=>!x.load||!x.kind||!Number.isFinite(x.qty)||x.qty<1||!Number.isFinite(x.price)||x.price<0)){
+      alert('Please fill valid Load, bottle size, quantity, and price for every item.');
+      return;
+    }
+    const grouped={};
+    for(const x of lines){
+      const key=x.load+'|'+x.kind;
+      grouped[key]=(grouped[key]||0)+x.qty;
+    }
+    for(const key of Object.keys(grouped)){
+      const [lid,kind]=key.split('|');
+      const totalMade=made(lid,kind);
+      if(totalMade<=0){
+        const lnum=D.loads.find(l=>l.id===lid)?.number||lid;
+        alert('Load '+lnum+' does not have '+sizeName(kind)+' bottles.');
+        return;
+      }
+      const soldElsewhere=D.sales.filter(s=>s.id!==r.id).flatMap(s=>s.lines||[]).filter(x=>x.load===lid&&x.kind===kind).reduce((a,x)=>a+(Number(x.qty)||0),0);
+      if(soldElsewhere+grouped[key]>totalMade){
+        const lnum=D.loads.find(l=>l.id===lid)?.number||lid;
+        alert('Not enough '+sizeName(kind)+' bottles in Load '+lnum+' (Available: '+Math.max(0,totalMade-soldElsewhere)+').');
+        return;
+      }
+    }
+    const paymentsForSale=uniquePayments().filter(p=>p.sale===r.id);
+    const paidByLoad={};
+    for(const p of paymentsForSale){
+      paidByLoad[p.load]=(paidByLoad[p.load]||0)+(Number(p.amount)||0);
+    }
+    for(const lid of Object.keys(paidByLoad)){
+      const newLoadValue=lines.filter(x=>x.load===lid).reduce((a,x)=>a+x.qty*x.price,0);
+      if(newLoadValue+0.001<paidByLoad[lid]){
+        const lnum=D.loads.find(l=>l.id===lid)?.number||lid;
+        alert('Cannot reduce Load '+lnum+' amount below already paid amount ('+rs(paidByLoad[lid])+').');
+        return;
+      }
+    }
+    const newBill=(v.bill||'').trim();
+    if(!newBill){alert('Bill Number required.');return}
+    if(D.sales.some(s=>s.id!==r.id && String(s.bill||'').trim().toLowerCase()===newBill.toLowerCase())){
+      alert('Bill Number '+newBill+' already exists. Please use a unique Bill Number.');
+      return;
+    }
+    Object.assign(r,{bill:newBill,date:v.date,shop:v.shop,lines});
+  }
+  close();save();
+};
+})();
+</script>
+</body>
+</html>
