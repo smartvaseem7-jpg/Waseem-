@@ -816,7 +816,7 @@ renderEntrySizes();
       const {error:upErr}=await client.from('waseem_app_data').upsert({owner_id:user.id,records:D,updated_at:new Date().toISOString()},{onConflict:'owner_id'});
       if(upErr)throw upErr;
     }
-    localStorage.setItem(K,JSON.stringify(D));
+    localStorage.setItem('waseem_oil_records_v1',JSON.stringify(D));
   }
   window.waseemCloudSave=records=>{
     if(!cloudUser)return;
