@@ -392,7 +392,7 @@ function sizeName(k){
 }
 function kindVol(k){return k==='q250'?.25:k==='q500'?.5:k==='q1000'?1:Number(String(k).slice(7))/1000}
 function save(){localStorage.setItem(REC_K,JSON.stringify(D));render();window.waseemCloudSave?.(D)}
-function made(l,k){return D.bottles.filter(x=>x.load===l).reduce((a,x)=>a+(Number(x[k])||0),0)}
+function made(l,k){return D.bottles.filter(x=>String(x.load)===String(l)).reduce((a,x)=>a+(Number(x[k])||0),0)}
 
 function bottleKinds(){
   const found=new Set();
@@ -416,7 +416,7 @@ function uniquePayments(){
     return true;
   });
 }
-function sold(l,k){return D.sales.flatMap(x=>x.lines||[]).filter(x=>x.load===l&&x.kind===k).reduce((a,x)=>a+(Number(x.qty)||0),0)}
+function sold(l,k){return D.sales.flatMap(x=>x.lines||[]).filter(x=>String(x.load)===String(l)&&x.kind===k).reduce((a,x)=>a+(Number(x.qty)||0),0)}
 function total(s){return (s.lines||[]).reduce((a,x)=>a+(Number(x.qty)||0)*(Number(x.price)||0),0)}
 function paid(s){return uniquePayments().filter(p=>p.sale===s.id).reduce((a,p)=>a+(Number(p.amount)||0),0)}
 function loadSoldValue(loadId){return D.sales.reduce((a,s)=>a+(s.lines||[]).filter(x=>x.load===loadId).reduce((b,x)=>b+(Number(x.qty)||0)*(Number(x.price)||0),0),0)}
