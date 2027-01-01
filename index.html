@@ -91,6 +91,12 @@ hr{border:0;border-top:1px solid var(--l)}
 .due-amt{color:#b42318;font-weight:700}
 .paid-badge{display:inline-block;background:#e3f5ed;color:var(--g);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600}
 .due-badge{display:inline-block;background:#ffe4e6;color:#b42318;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600}
+.pay-history-title{color:#111!important;font-weight:800}
+.shop-pay-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-bottom:14px}
+.shop-pay-card{background:#e8f7f0;border:1.5px solid #6ec4a3;border-radius:16px;padding:14px 16px;box-shadow:0 6px 18px rgba(6,122,85,.08)}
+.shop-pay-card .sp-name{font-family:Montserrat,"Noto Sans Tamil",sans-serif;font-weight:700;font-size:15px;color:#055a3e;margin-bottom:4px}
+.shop-pay-card .sp-bal{font-family:Montserrat,"Noto Sans Tamil",sans-serif;font-weight:800;font-size:20px;color:#067a55}
+.shop-pay-card .sp-meta{font-size:12px;color:#2f5d4b;margin-top:4px}
 
 @media(max-width:900px){.bottle-split{grid-template-columns:1fr}}
 @media(max-width:700px){body{padding:6px}header,main,.topbar{width:100%}main{padding:14px}.card{padding:16px}#stats{grid-template-columns:1fr 1fr}.hero{justify-content:center;text-align:center}.owner-photo-slot{width:270px;height:300px}.hero-photo-wrap{min-width:auto}.bottle-card-compact{max-width:100%}}
@@ -276,7 +282,8 @@ body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authe
       </form>
     </div>
     <div class="card">
-      <h3>Payment History</h3>
+      <h3 class="pay-history-title">Payment History</h3>
+      <div id="shopPayCards" class="shop-pay-cards"></div>
       <div id="payTable" class="scroll"></div>
     </div>
   </section>
@@ -789,6 +796,25 @@ function render(){
     shopPayRows.push(rowData);
     shopPayClasses.push(billDue>.001?'due-row':'');
   });
+  const shopCardsEl=$('#shopPayCards');
+  if(shopCardsEl){
+    const cards=[];
+    D.shops.forEach(sh=>{
+      const openBills=activeSales.filter(s=>sameId(s.shop,sh.id));
+      if(!openBills.length)return;
+      const sTot=openBills.reduce((a,s)=>a+total(s),0);
+      const sPaid=openBills.reduce((a,s)=>a+paid(s),0);
+      const sDue=Math.max(0,sTot-sPaid);
+      cards.push(
+        '<div class="shop-pay-card">'+
+          '<div class="sp-name">'+esc(sh.name)+'</div>'+
+          '<div class="sp-bal">Balance: '+rs(sDue)+'</div>'+
+          '<div class="sp-meta">'+openBills.length+' active bill · Paid '+rs(sPaid)+'</div>'+
+        '</div>'
+      );
+    });
+    shopCardsEl.innerHTML=cards.join('');
+  }
   $('#payTable').innerHTML=rows(['Paid Date','Shop','Bill (Load)','Paid Amount','Bill Total','Balance Due','Method / Note'],shopPayRows,shopPayClasses);
   const doneTotalCost=done.reduce((a,l)=>a+ls(l).cost,0);
   const doneTotalSales=done.reduce((a,l)=>a+ls(l).v,0);
