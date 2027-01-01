@@ -86,6 +86,11 @@ hr{border:0;border-top:1px solid var(--l)}
 .size-qty-card .rm-size{position:absolute;top:6px;right:8px;min-height:22px;height:22px;width:22px;padding:0;border-radius:50%;font-size:11px;line-height:22px;background:#fee4e2;color:#b42318;border:none;box-shadow:none}
 .load-rem-badge{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;color:var(--g);background:#e3f5ed;padding:4px 10px;border-radius:999px}
 .photo-menu-actions{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.due-row{background:#fff1f2!important}
+.due-row:hover{background:#ffe4e6!important}
+.due-amt{color:#b42318;font-weight:700}
+.paid-badge{display:inline-block;background:#e3f5ed;color:var(--g);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600}
+.due-badge{display:inline-block;background:#ffe4e6;color:#b42318;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600}
 
 @media(max-width:900px){.bottle-split{grid-template-columns:1fr}}
 @media(max-width:700px){body{padding:6px}header,main,.topbar{width:100%}main{padding:14px}.card{padding:16px}#stats{grid-template-columns:1fr 1fr}.hero{justify-content:center;text-align:center}.owner-photo-slot{width:270px;height:300px}.hero-photo-wrap{min-width:auto}.bottle-card-compact{max-width:100%}}
@@ -399,7 +404,8 @@ function sizeName(k){
 }
 function kindVol(k){return k==='q250'?.25:k==='q500'?.5:k==='q1000'?1:Number(String(k).slice(7))/1000}
 function save(){localStorage.setItem(REC_K,JSON.stringify(D));render();window.waseemCloudSave?.(D)}
-function made(l,k){return D.bottles.filter(x=>String(x.load)===String(l)).reduce((a,x)=>a+(Number(x[k])||0),0)}
+const sameId=(a,b)=>String(a??'')===String(b??'');
+function made(l,k){return D.bottles.filter(x=>sameId(x.load,l)).reduce((a,x)=>a+(Number(x[k])||0),0)}
 
 function bottleKinds(){
   const found=new Set();
@@ -423,11 +429,11 @@ function uniquePayments(){
     return true;
   });
 }
-function sold(l,k){return D.sales.flatMap(x=>x.lines||[]).filter(x=>String(x.load)===String(l)&&x.kind===k).reduce((a,x)=>a+(Number(x.qty)||0),0)}
+function sold(l,k){return D.sales.flatMap(x=>x.lines||[]).filter(x=>sameId(x.load,l)&&x.kind===k).reduce((a,x)=>a+(Number(x.qty)||0),0)}
 function total(s){return (s.lines||[]).reduce((a,x)=>a+(Number(x.qty)||0)*(Number(x.price)||0),0)}
-function paid(s){return uniquePayments().filter(p=>p.sale===s.id).reduce((a,p)=>a+(Number(p.amount)||0),0)}
-function loadSoldValue(loadId){return D.sales.reduce((a,s)=>a+(s.lines||[]).filter(x=>x.load===loadId).reduce((b,x)=>b+(Number(x.qty)||0)*(Number(x.price)||0),0),0)}
-function loadPaid(loadId){return uniquePayments().filter(p=>p.load===loadId).reduce((a,p)=>a+(Number(p.amount)||0),0)}
+function paid(s){return uniquePayments().filter(p=>sameId(p.sale,s.id)).reduce((a,p)=>a+(Number(p.amount)||0),0)}
+function loadSoldValue(loadId){return D.sales.reduce((a,s)=>a+(s.lines||[]).filter(x=>sameId(x.load,loadId)).reduce((b,x)=>b+(Number(x.qty)||0)*(Number(x.price)||0),0),0)}
+function loadPaid(loadId){return uniquePayments().filter(p=>sameId(p.load,loadId)).reduce((a,p)=>a+(Number(p.amount)||0),0)}
 function loadDue(loadId){return Math.max(0,loadSoldValue(loadId)-loadPaid(loadId))}
 function loadRemainingKg(loadId){
   const l=D.loads.find(x=>String(x.id)===String(loadId));
@@ -437,12 +443,12 @@ function loadRemainingKg(loadId){
 }
 function saleLoadDue(saleId,loadId){
   let s=D.sales.find(x=>x.id===saleId);if(!s)return 0;
-  let value=s.lines.filter(x=>x.load===loadId).reduce((a,x)=>a+x.qty*x.price,0);
-  let collected=uniquePayments().filter(p=>p.sale===saleId&&p.load===loadId).reduce((a,p)=>a+(Number(p.amount)||0),0);
+  let value=s.lines.filter(x=>sameId(x.load,loadId)).reduce((a,x)=>a+x.qty*x.price,0);
+  let collected=uniquePayments().filter(p=>p.sale===saleId&&sameId(p.load,loadId)).reduce((a,p)=>a+(Number(p.amount)||0),0);
   return Math.max(0,value-collected);
 }
 function ls(l){
-  let sale=D.sales.filter(s=>s.lines.some(x=>x.load===l.id)),v=loadSoldValue(l.id),ks=bottleKinds();
+  let sale=D.sales.filter(s=>s.lines.some(x=>sameId(x.load,l.id))),v=loadSoldValue(l.id),ks=bottleKinds();
   let totalMade=ks.reduce((a,k)=>a+made(l.id,k),0);
   let left=ks.reduce((a,k)=>a+Math.max(0,made(l.id,k)-sold(l.id,k)),0);
   let used=ks.reduce((a,k)=>a+made(l.id,k)*kindVol(k),0);
@@ -454,7 +460,18 @@ function ls(l){
   let done=hasBottlesAndSales && left===0 && cashCompleted;
   return{sale,v,paidAmt,left,due,cost:l.purchase+l.transport+l.extra,shops,done};
 }
-function rows(h,arr){return arr.length?'<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+arr.map(x=>'<tr class="editable-row" data-edit-type="'+(x._editType||'')+'" data-edit-id="'+(x._editId||'')+'">'+x.map(y=>'<td>'+y+'</td>').join('')+'</tr>').join('')+'</table>':'<p class="muted">No records yet</p>'}
+function isLoadDone(loadId){
+  const l=D.loads.find(x=>sameId(x.id,loadId));
+  return l ? Boolean(ls(l).done) : false;
+}
+function isSaleCompleted(s){
+  const lines=Array.isArray(s.lines)?s.lines:[];
+  if(!lines.length)return false;
+  const allLoadsDone=lines.every(x=>isLoadDone(x.load));
+  const t=total(s),p=paid(s);
+  return allLoadsDone && t>0 && (t-p)<=.001;
+}
+function rows(h,arr,rowClasses=[]){return arr.length?'<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+arr.map((x,idx)=>'<tr class="editable-row '+(rowClasses[idx]||'')+'" data-edit-type="'+(x._editType||'')+'" data-edit-id="'+(x._editId||'')+'">'+x.map(y=>'<td>'+y+'</td>').join('')+'</tr>').join('')+'</table>':'<p class="muted">No records yet</p>'}
 function options(a,label){return '<option value="">'+label+'</option>'+a.map(x=>'<option value="'+x.id+'">'+esc(x.number||x.name||x.bill)+'</option>').join('')}
 function editRow(t,r,a){a._editType=t;a._editId=r.id;return a}
 
@@ -565,16 +582,16 @@ function setAutoBillNumber(){
 
 /* Cascade Delete Load */
 function deleteLoadCascade(loadId){
-  const l=D.loads.find(x=>x.id===loadId);
+  const l=D.loads.find(x=>sameId(x.id,loadId));
   if(!l)return;
   if(!confirm('Delete Load '+l.number+'? Ithu delete panna, intha Load-oda Bottles, Sale items, Payments ellam alinjidum! Continue?'))return;
   D.loads=D.loads.filter(x=>x.id!==loadId);
-  D.bottles=D.bottles.filter(x=>x.load!==loadId);
+  D.bottles=D.bottles.filter(x=>!sameId(x.load,loadId));
   if(Array.isArray(D.bottlePayments)){
-    D.bottlePayments=D.bottlePayments.filter(x=>x.load!==loadId);
+    D.bottlePayments=D.bottlePayments.filter(x=>!sameId(x.load,loadId));
   }
-  D.payments=D.payments.filter(x=>x.load!==loadId);
-  D.sales=D.sales.map(s=>({...s, lines:s.lines.filter(line=>line.load!==loadId)})).filter(s=>s.lines.length>0);
+  D.payments=D.payments.filter(x=>!sameId(x.load,loadId));
+  D.sales=D.sales.map(s=>({...s, lines:s.lines.filter(line=>!sameId(line.load,loadId))})).filter(s=>s.lines.length>0);
   const validSales=new Set(D.sales.map(s=>s.id));
   D.payments=D.payments.filter(p=>validSales.has(p.sale));
   save();
@@ -661,9 +678,9 @@ function render(){
   const upays=uniquePayments();const salesTotal=D.sales.reduce((a,s)=>a+total(s),0),paidTotal=upays.reduce((a,p)=>a+(+p.amount||0),0),dueTotal=D.sales.reduce((a,s)=>a+Math.max(0,total(s)-paid(s)),0);
   $('#stats').innerHTML=[['Loads',D.loads.length],['Bottles',bottleCount.toLocaleString('en-LK')],['Total Sales',rs(salesTotal)],['Paid / Balance',rs(paidTotal)+' / '+rs(dueTotal)]].map(x=>'<div class="card"><div class="muted">'+x[0]+'</div><div class="stat">'+x[1]+'</div></div>').join('');
 
-  $('#loadAcc').innerHTML=D.loads.length?[...D.loads].reverse().map(l=>{
+    $('#loadAcc').innerHTML=act.length?[...act].reverse().map(l=>{
     const z=ls(l),per=f=>ks.map(k=>sizeName(k)+': '+f(k)).filter(t=>!t.endsWith(': 0')).join(', ')||'0';
-    return '<div class="acc"><span class="tag">'+(z.done?'Completed':'Active')+'</span><b>'+esc(l.number)+'</b> · '+l.litres+' kg'+
+    return '<div class="acc"><span class="tag">Active</span><b>'+esc(l.number)+'</b> · '+l.litres+' kg'+
       '<dl>'+[
         ['Bottles Made',per(k=>made(l.id,k))],
         ['Sold Bottles',per(k=>sold(l.id,k))],
@@ -672,26 +689,32 @@ function render(){
         ['Payment Deducted',rs(loadPaid(l.id))],
         ['Balance Due',rs(z.due)]
       ].map(x=>'<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>').join('')+'</dl></div>';
-  }).join(''):'<p class="muted">No loads yet.</p>';
+  }).join(''):'<p class="muted">No active loads. Completed loads are in History.</p>';
 
-  const shopRows=D.shops.map(sh=>{
-    const ss=D.sales.filter(s=>s.shop===sh.id);
-    const t=ss.reduce((a,s)=>a+total(s),0),p=ss.reduce((a,s)=>a+paid(s),0);
-    return[esc(sh.name),rs(t),rs(p),rs(Math.max(0,t-p))];
+  const shopRows=[];
+  const shopRowClasses=[];
+  D.shops.forEach(sh=>{
+    const ss=D.sales.filter(s=>sameId(s.shop,sh.id) && !isSaleCompleted(s));
+    if(!ss.length)return;
+    const t=ss.reduce((a,s)=>a+total(s),0),p=ss.reduce((a,s)=>a+paid(s),0),due=Math.max(0,t-p);
+    shopRows.push([esc(sh.name),rs(t),rs(p),due>.001?'<span class="due-amt">'+rs(due)+'</span>':rs(0)]);
+    shopRowClasses.push(due>.001?'due-row':'');
   });
-  $('#shopSummary').innerHTML=rows(['Shop','Total Sale','Paid','Balance Due'],shopRows);
+  $('#shopSummary').innerHTML=rows(['Shop','Total Sale','Paid','Balance Due'],shopRows,shopRowClasses);
 
-  $('#loadTable').innerHTML=rows(['Load','Date','Weight (kg)','Purchase','Expenses','Total cost','Status'],D.loads.map(l=>editRow('load',l,[esc(l.number),l.date,l.litres+' kg',rs(l.purchase),rs(l.transport+l.extra),rs(ls(l).cost),ls(l).done?'Completed':'Active'])));
+  const actClasses=act.map(l=>ls(l).due>.001?'due-row':'');
+  $('#loadTable').innerHTML=rows(['Load','Date','Weight (kg)','Purchase','Expenses','Total cost','Status'],act.map(l=>editRow('load',l,[esc(l.number),l.date,l.litres+' kg',rs(l.purchase),rs(l.transport+l.extra),rs(ls(l).cost),'Active'])),actClasses);
   $('#bLoad').innerHTML=options(act,'Choose load');
-  $('#rLoad').innerHTML=options(D.loads,'Choose load');
+  $('#rLoad').innerHTML=options(act,'Choose active load');
   $('#saleShop').innerHTML=options(D.shops,'Choose shop');
-  $('#paidLoad').innerHTML=options(D.loads,'Choose Load for initial payment');
+  $('#paidLoad').innerHTML=options(act,'Choose Load for initial payment');
 
-  if(!D.bottles.length){
-    $('#bottleTable').innerHTML='<p class="muted">No bottling records yet.</p>';
+  const activeBottles=D.bottles.filter(x=>!isLoadDone(x.load));
+  if(!activeBottles.length){
+    $('#bottleTable').innerHTML='<p class="muted">No active bottling records. Completed loads are in History.</p>';
   } else {
     const heads=['Date','Load',...ks.map(k=>sizeName(k))];
-    const bRows=D.bottles.map(x=>editRow('bottle',x,[
+    const bRows=activeBottles.map(x=>editRow('bottle',x,[
       x.date,
       esc(D.loads.find(l=>l.id===x.load)?.number||'—'),
       ...ks.map(k=>Number(x[k])||0)
@@ -700,13 +723,66 @@ function render(){
   }
 
   $('#shopTable').innerHTML=rows(['Shop','Phone','Address'],D.shops.map(x=>editRow('shop',x,[esc(x.name),esc(x.phone),esc(x.address)])));
-  $('#salesTable').innerHTML=rows(['Bill','Date','Shop','Total','Paid','Balance','Print'],D.sales.map(s=>editRow('sale',s,[esc(s.bill),s.date,esc(D.shops.find(x=>x.id===s.shop)?.name),rs(total(s)),rs(paid(s)),rs(Math.max(0,total(s)-paid(s))),'<button type="button" onclick="bill(\''+s.id+'\')">Print</button>'])));
-  $('#paySale').innerHTML=options(D.sales.filter(s=>paid(s)<total(s)-.001),'Choose unpaid bill');
+
+  const activeSales=D.sales.filter(s=>!isSaleCompleted(s));
+  const saleClasses=activeSales.map(s=>Math.max(0,total(s)-paid(s))>.001?'due-row':'');
+  $('#salesTable').innerHTML=rows(
+    ['Bill','Date','Shop','Total Cash','Paid / Received','Balance Due','Status','Print'],
+    activeSales.map(s=>{
+      const t=total(s),p=paid(s),due=Math.max(0,t-p);
+      const badge=due>.001?'<span class="due-badge">Due</span>':'<span class="paid-badge">Settled</span>';
+      return editRow('sale',s,[
+        esc(s.bill),
+        s.date,
+        esc(D.shops.find(x=>sameId(x.id,s.shop))?.name||'—'),
+        rs(t),
+        rs(p),
+        due>.001?'<span class="due-amt">'+rs(due)+'</span>':rs(0),
+        badge,
+        '<button type="button" onclick="event.stopPropagation();bill(\''+s.id+'\')">Print</button>'
+      ]);
+    }),
+    saleClasses
+  );
+
+  const shopPayOptions=[];
+  D.shops.forEach(sh=>{
+    const openBills=activeSales.filter(s=>sameId(s.shop,sh.id) && paid(s)<total(s)-.001);
+    if(!openBills.length)return;
+    const totalDue=openBills.reduce((a,s)=>a+Math.max(0,total(s)-paid(s)),0);
+    const primarySale=openBills[0];
+    shopPayOptions.push('<option value="'+primarySale.id+'">'+esc(sh.name)+' — Due: '+rs(totalDue)+' ('+openBills.length+' bill)</option>');
+  });
+  $('#paySale').innerHTML='<option value="">Choose Shop (Pending Balance)</option>'+shopPayOptions.join('');
   refreshPayLoads();
-  $('#payTable').innerHTML=rows(['Date','Shop','Bill','Load','Deducted','Method'],uniquePayments().map(p=>{
-    let s=D.sales.find(x=>x.id===p.sale),sh=D.shops.find(x=>x.id===s?.shop);
-    return editRow('payment',p,[p.date,esc(sh?.name||'—'),esc(s?.bill||'—'),esc(D.loads.find(l=>l.id===p.load)?.number),rs(p.amount),esc(p.method)]);
-  }));
+
+  const shopPayRows=[];
+  const shopPayClasses=[];
+  D.shops.forEach(sh=>{
+    const allShopSales=D.sales.filter(s=>sameId(s.shop,sh.id));
+    if(!allShopSales.length)return;
+    const allOpen=allShopSales.some(s=>!isSaleCompleted(s));
+    if(!allOpen)return;
+    const shopTotal=allShopSales.reduce((a,s)=>a+total(s),0);
+    const shopPaid=allShopSales.reduce((a,s)=>a+paid(s),0);
+    const shopDue=Math.max(0,shopTotal-shopPaid);
+    const shopPays=uniquePayments().filter(p=>allShopSales.some(s=>s.id===p.sale));
+    const lastPay=shopPays[shopPays.length-1];
+    const billsLabel=allShopSales.filter(s=>!isSaleCompleted(s)).map(s=>s.bill).join(', ');
+    const rowData=[
+      lastPay?.date||'—',
+      esc(sh.name),
+      esc(billsLabel||'—'),
+      rs(shopTotal),
+      rs(shopPaid),
+      shopDue>.001?'<span class="due-amt">'+rs(shopDue)+'</span>':rs(0),
+      shopDue>.001?'<span class="due-badge">Pending</span>':'<span class="paid-badge">Completed</span>'
+    ];
+    if(lastPay){editRow('payment',lastPay,rowData)}
+    shopPayRows.push(rowData);
+    shopPayClasses.push(shopDue>.001?'due-row':'');
+  });
+  $('#payTable').innerHTML=rows(['Last Date','Shop','Open Bills','Total Cash','Paid','Balance Due','Status'],shopPayRows,shopPayClasses);
   const doneTotalCost=done.reduce((a,l)=>a+ls(l).cost,0);
   const doneTotalSales=done.reduce((a,l)=>a+ls(l).v,0);
   const doneTotalPaid=done.reduce((a,l)=>a+loadPaid(l.id),0);
@@ -748,9 +824,14 @@ function render(){
 
 function refreshPayLoads(){
   let s=D.sales.find(x=>x.id===$('#paySale').value);
-  let ids=s?[...new Set(s.lines.map(x=>x.load))]:[];
-  const eligible=D.loads.filter(l=>ids.includes(l.id)&&saleLoadDue(s.id,l.id)>.001);
-  $('#payLoad').innerHTML='<option value="">Choose Load</option>'+eligible.map(l=>'<option value="'+l.id+'">'+esc(l.number)+' (Due: '+rs(saleLoadDue(s.id,l.id))+')</option>').join('');
+  if(!s){$('#payLoad').innerHTML='<option value="">Choose Load</option>';return}
+  let shopOpenSales=D.sales.filter(x=>sameId(x.shop,s.shop) && paid(x)<total(x)-.001);
+  let ids=[...new Set(shopOpenSales.flatMap(x=>x.lines.map(ln=>ln.load)))];
+  const eligible=D.loads.filter(l=>!ls(l).done && ids.includes(l.id));
+  $('#payLoad').innerHTML='<option value="">Choose Load</option>'+eligible.map(l=>{
+    const due=shopOpenSales.reduce((a,x)=>a+saleLoadDue(x.id,l.id),0);
+    return '<option value="'+l.id+'">'+esc(l.number)+' (Due: '+rs(due)+')</option>';
+  }).join('');
 }
 $('#paySale').onchange=refreshPayLoads;
 
@@ -818,7 +899,7 @@ $('#saleForm').onsubmit=e=>{
   let s={id:id(),bill:nextBill,shop:f.shop.value,date:f.date.value,lines,paid:0};
   let firstPaid=+f.paid.value,paidLoad=f.paidLoad.value;
   if(firstPaid>0){
-    let cap=lines.filter(x=>x.load===paidLoad).reduce((a,x)=>a+x.qty*x.price,0);
+    let cap=lines.filter(x=>sameId(x.load,paidLoad)).reduce((a,x)=>a+x.qty*x.price,0);
     if(!paidLoad||firstPaid>cap+.001){alert('Initial payment must match a selected Load');return}
   }
   D.sales.push(s);
@@ -828,8 +909,19 @@ $('#saleForm').onsubmit=e=>{
 
 $('#payForm').onsubmit=e=>{
   e.preventDefault();let f=e.target,s=D.sales.find(x=>x.id===f.sale.value),a=+f.amount.value,loadId=f.load.value;
-  if(!s||!loadId||a>saleLoadDue(s.id,loadId)+.001||!s.lines.some(x=>x.load===loadId)){alert('Amount exceeds load balance');return}
-  D.payments.push({id:id(),sale:s.id,load:loadId,date:f.date.value,amount:a,method:f.method.value});
+  if(!s||!loadId||!(a>0)){alert('Select Shop, Load and valid amount');return}
+  let shopOpenSales=D.sales.filter(x=>sameId(x.shop,s.shop) && paid(x)<total(x)-.001 && x.lines.some(ln=>sameId(ln.load,loadId)));
+  let totalDue=shopOpenSales.reduce((sum,x)=>sum+saleLoadDue(x.id,loadId),0);
+  if(!shopOpenSales.length || a>totalDue+.001){alert('Amount exceeds shop load balance (Max: '+rs(totalDue)+')');return}
+  let rem=a;
+  for(const billSale of shopOpenSales){
+    if(rem<=.001)break;
+    const dAmt=Math.min(rem,saleLoadDue(billSale.id,loadId));
+    if(dAmt>.001){
+      D.payments.push({id:id(),sale:billSale.id,load:loadId,date:f.date.value,amount:dAmt,method:f.method.value});
+      rem-=dAmt;
+    }
+  }
   f.reset();f.date.value=today();save();
 };
 
@@ -840,7 +932,7 @@ function printPage(title,body){
 }
 
 function bill(i){
-  let s=D.sales.find(x=>x.id===i),sh=D.shops.find(x=>x.id===s.shop);
+  let s=D.sales.find(x=>sameId(x.id,i)),sh=D.shops.find(x=>sameId(x.id,s.shop));
   let rr=s.lines.map(x=>'<tr><td>'+esc(D.loads.find(l=>l.id===x.load)?.number)+'</td><td>'+esc(sizeName(x.kind))+'</td><td>'+x.qty+'</td><td>'+rs(x.price)+'</td><td>'+rs(x.qty*x.price)+'</td></tr>').join('');
   printPage(s.bill,'<h1>VM PURE COCONUT OIL — SHOP BILL</h1><p>Bill: '+esc(s.bill)+' | Date: '+s.date+'</p><p>Shop: '+esc(sh?.name||'')+' | '+esc(sh?.phone||'')+'</p><table><tr><th>Load</th><th>Size</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>'+rr+'</table><h3>Total: '+rs(total(s))+'</h3><p>Paid: '+rs(paid(s))+' | Balance: '+rs(Math.max(0,total(s)-paid(s)))+'</p>');
 }
@@ -871,11 +963,11 @@ function buildHistoryDocumentHtml(){
       if(m===0&&so===0)return '';
       return '<tr><td>'+esc(sizeName(k))+'</td><td>'+m+'</td><td>'+so+'</td><td>'+(m-so)+'</td></tr>';
     }).filter(Boolean).join('')||'<tr><td colspan="4">No bottle breakdown</td></tr>';
-    const loadSales=D.sales.filter(s=>s.lines.some(x=>x.load===l.id));
+    const loadSales=D.sales.filter(s=>s.lines.some(x=>sameId(x.load,l.id)));
     const billRows=loadSales.map(s=>{
-      const sh=D.shops.find(x=>x.id===s.shop);
-      const lineAmt=s.lines.filter(x=>x.load===l.id).reduce((a,x)=>a+x.qty*x.price,0);
-      const linePaid=uniquePayments().filter(p=>p.sale===s.id&&p.load===l.id).reduce((a,p)=>a+(Number(p.amount)||0),0);
+      const sh=D.shops.find(x=>sameId(x.id,s.shop));
+      const lineAmt=s.lines.filter(x=>sameId(x.load,l.id)).reduce((a,x)=>a+x.qty*x.price,0);
+      const linePaid=uniquePayments().filter(p=>sameId(p.sale,s.id)&&p.load===l.id).reduce((a,p)=>a+(Number(p.amount)||0),0);
       return '<tr><td>'+esc(s.bill)+'</td><td>'+s.date+'</td><td>'+esc(sh?.name||'—')+'</td><td>'+rs(lineAmt)+'</td><td>'+rs(linePaid)+'</td></tr>';
     }).join('')||'<tr><td colspan="5">No bills</td></tr>';
     return '<div style="border:1px solid #ccc;border-radius:10px;padding:14px;margin-bottom:16px;page-break-inside:avoid">'+
@@ -1294,7 +1386,7 @@ fm.onsubmit=e=>{
   if(ty==='bottle'){
     const oldLoadId=r.load;
     const targetLoadId=v.load;
-    const targetLoad=D.loads.find(x=>x.id===targetLoadId);
+    const targetLoad=D.loads.find(x=>sameId(x.id,targetLoadId));
     if(!targetLoad){alert('Please choose a valid Load.');return}
     const keys=Object.keys(v).filter(k=>k==='q250'||k==='q500'||k==='q1000'||k.startsWith('custom_'));
     const nextCounts={};
@@ -1313,7 +1405,7 @@ fm.onsubmit=e=>{
         const oldRemainingMade=D.bottles.filter(x=>x.load===oldLoadId&&x.id!==r.id).reduce((a,x)=>a+(Number(x[k])||0),0);
         const oldAlreadySold=sold(oldLoadId,k);
         if(oldRemainingMade<oldAlreadySold){
-          const oldNum=D.loads.find(x=>x.id===oldLoadId)?.number||oldLoadId;
+          const oldNum=D.loads.find(x=>sameId(x.id,oldLoadId))?.number||oldLoadId;
           alert('Cannot move this entry: Load '+oldNum+' would have less '+sizeName(k)+' than already sold ('+oldAlreadySold+').');
           return;
         }
@@ -1334,10 +1426,10 @@ fm.onsubmit=e=>{
   }
   if(ty==='shop')Object.assign(r,{name:v.name,phone:v.phone,address:v.address});
   if(ty==='payment'){
-    const saleObj=D.sales.find(x=>x.id===v.sale);
+    const saleObj=D.sales.find(x=>sameId(x.id,v.sale));
     const amount=n('amount');
     if(!saleObj){alert('Please choose a valid invoice.');return}
-    if(!saleObj.lines.some(x=>x.load===v.load)){
+    if(!saleObj.lines.some(x=>sameId(x.load,v.load))){
       alert('Selected Load is not present in this invoice.');
       return;
     }
@@ -1345,8 +1437,8 @@ fm.onsubmit=e=>{
       alert('Payment amount must be greater than 0.');
       return;
     }
-    const lineValue=saleObj.lines.filter(x=>x.load===v.load).reduce((a,x)=>a+(Number(x.qty)||0)*(Number(x.price)||0),0);
-    const otherCollected=uniquePayments().filter(p=>p.id!==r.id&&p.sale===v.sale&&p.load===v.load).reduce((a,p)=>a+(Number(p.amount)||0),0);
+    const lineValue=saleObj.lines.filter(x=>sameId(x.load,v.load)).reduce((a,x)=>a+(Number(x.qty)||0)*(Number(x.price)||0),0);
+    const otherCollected=uniquePayments().filter(p=>p.id!==r.id&&sameId(p.sale,v.sale)&&sameId(p.load,v.load)).reduce((a,p)=>a+(Number(p.amount)||0),0);
     const maxAllowed=Math.max(0,lineValue-otherCollected);
     if(amount>maxAllowed+0.001){
       alert('Payment exceeds remaining balance for this invoice and Load (Max: '+rs(maxAllowed)+').');
@@ -1373,20 +1465,20 @@ fm.onsubmit=e=>{
         alert('Load '+lnum+' does not have '+sizeName(kind)+' bottles.');
         return;
       }
-      const soldElsewhere=D.sales.filter(s=>s.id!==r.id).flatMap(s=>s.lines||[]).filter(x=>x.load===lid&&x.kind===kind).reduce((a,x)=>a+(Number(x.qty)||0),0);
+      const soldElsewhere=D.sales.filter(s=>s.id!==r.id).flatMap(s=>s.lines||[]).filter(x=>sameId(x.load,lid)&&x.kind===kind).reduce((a,x)=>a+(Number(x.qty)||0),0);
       if(soldElsewhere+grouped[key]>totalMade){
         const lnum=D.loads.find(l=>l.id===lid)?.number||lid;
         alert('Not enough '+sizeName(kind)+' bottles in Load '+lnum+' (Available: '+Math.max(0,totalMade-soldElsewhere)+').');
         return;
       }
     }
-    const paymentsForSale=uniquePayments().filter(p=>p.sale===r.id);
+    const paymentsForSale=uniquePayments().filter(p=>sameId(p.sale,r.id));
     const paidByLoad={};
     for(const p of paymentsForSale){
       paidByLoad[p.load]=(paidByLoad[p.load]||0)+(Number(p.amount)||0);
     }
     for(const lid of Object.keys(paidByLoad)){
-      const newLoadValue=lines.filter(x=>x.load===lid).reduce((a,x)=>a+x.qty*x.price,0);
+      const newLoadValue=lines.filter(x=>sameId(x.load,lid)).reduce((a,x)=>a+x.qty*x.price,0);
       if(newLoadValue+0.001<paidByLoad[lid]){
         const lnum=D.loads.find(l=>l.id===lid)?.number||lid;
         alert('Cannot reduce Load '+lnum+' amount below already paid amount ('+rs(paidByLoad[lid])+').');
