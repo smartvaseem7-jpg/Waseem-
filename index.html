@@ -773,28 +773,53 @@ function render(){
   const shopPayClasses=[];
   const activeSaleIds=new Set(activeSales.map(s=>String(s.id)));
   const activePays=uniquePayments()
-    .filter(p=>activeSaleIds.has(String(p.sale)))
-    .sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+    .filter(p=>activeSaleIds.has(String(p.sale)));
+  const paysBySale=new Map();
   activePays.forEach(p=>{
+    const k=String(p.sale);
+    if(!paysBySale.has(k))paysBySale.set(k,[]);
+    paysBySale.get(k).push(p);
+  });
+  const runningAfterByPayId=new Map();
+  paysBySale.forEach((list,saleKey)=>{
+    const s=activeSales.find(x=>String(x.id)===saleKey);
+    if(!s)return;
+    const ordered=[...list].sort((a,b)=>{
+      const dc=String(a.date||'').localeCompare(String(b.date||''));
+      if(dc!==0)return dc;
+      return String(a.id||'').localeCompare(String(b.id||''));
+    });
+    let rem=total(s);
+    ordered.forEach((p,idx)=>{
+      rem=Math.max(0,rem-(Number(p.amount)||0));
+      runningAfterByPayId.set(p.id?String(p.id):saleKey+'#'+idx,rem);
+    });
+  });
+  const sortedActivePays=[...activePays].sort((a,b)=>{
+    const dc=String(b.date||'').localeCompare(String(a.date||''));
+    if(dc!==0)return dc;
+    return String(b.id||'').localeCompare(String(a.id||''));
+  });
+  sortedActivePays.forEach((p,idx)=>{
     const s=activeSales.find(x=>sameId(x.id,p.sale));
     if(!s)return;
     const sh=D.shops.find(x=>sameId(x.id,s.shop));
     const loadNum=D.loads.find(l=>sameId(l.id,p.load))?.number||'—';
     const billTotal=total(s);
-    const billPaid=paid(s);
-    const billDue=Math.max(0,billTotal-billPaid);
+    const key=p.id?String(p.id):String(p.sale)+'#'+idx;
+    const afterBal=runningAfterByPayId.has(key)?runningAfterByPayId.get(key):Math.max(0,billTotal-paid(s));
     const rowData=[
       esc(p.date||'—'),
       esc(sh?.name||'—'),
       esc(s.bill||'—')+' <small class="muted">('+esc(loadNum)+')</small>',
       rs(p.amount),
       rs(billTotal),
-      billDue>.001?'<span class="due-amt">'+rs(billDue)+'</span>':rs(0),
+      afterBal>.001?'<span class="due-amt">'+rs(afterBal)+'</span>':rs(0),
       esc(p.method||'—')
     ];
     editRow('payment',p,rowData);
     shopPayRows.push(rowData);
-    shopPayClasses.push(billDue>.001?'due-row':'');
+    shopPayClasses.push(afterBal>.001?'due-row':'');
   });
   const shopCardsEl=$('#shopPayCards');
   if(shopCardsEl){
