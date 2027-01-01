@@ -403,7 +403,7 @@ function sizeName(k){
   return k;
 }
 function kindVol(k){return k==='q250'?.25:k==='q500'?.5:k==='q1000'?1:Number(String(k).slice(7))/1000}
-function save(){localStorage.setItem(REC_K,JSON.stringify(D));render();window.waseemCloudSave?.(D)}
+async function save(){localStorage.setItem(REC_K,JSON.stringify(D));render();const ok=await window.waseemCloudSave?.(D,true);if(ok===false){alert('Cloud Database-ல் Save ஆகவில்லை. மேலே வரும் Retry Save-ஐ அழுத்தவும். மீண்டும் அதே record-ஐ submit செய்ய வேண்டாம்.');return false;}return true;}
 const sameId=(a,b)=>String(a??'')===String(b??'');
 function made(l,k){return D.bottles.filter(x=>sameId(x.load,l)).reduce((a,x)=>a+(Number(x[k])||0),0)}
 
@@ -756,33 +756,25 @@ function render(){
   $('#paySale').innerHTML='<option value="">Choose Shop (Pending Balance)</option>'+shopPayOptions.join('');
   refreshPayLoads();
 
-  const shopPayRows=[];
-  const shopPayClasses=[];
-  D.shops.forEach(sh=>{
-    const allShopSales=D.sales.filter(s=>sameId(s.shop,sh.id));
-    if(!allShopSales.length)return;
-    const allOpen=allShopSales.some(s=>!isSaleCompleted(s));
-    if(!allOpen)return;
-    const shopTotal=allShopSales.reduce((a,s)=>a+total(s),0);
-    const shopPaid=allShopSales.reduce((a,s)=>a+paid(s),0);
-    const shopDue=Math.max(0,shopTotal-shopPaid);
-    const shopPays=uniquePayments().filter(p=>allShopSales.some(s=>s.id===p.sale));
-    const lastPay=shopPays[shopPays.length-1];
-    const billsLabel=allShopSales.filter(s=>!isSaleCompleted(s)).map(s=>s.bill).join(', ');
-    const rowData=[
-      lastPay?.date||'—',
-      esc(sh.name),
-      esc(billsLabel||'—'),
-      rs(shopTotal),
-      rs(shopPaid),
-      shopDue>.001?'<span class="due-amt">'+rs(shopDue)+'</span>':rs(0),
-      shopDue>.001?'<span class="due-badge">Pending</span>':'<span class="paid-badge">Completed</span>'
-    ];
-    if(lastPay){editRow('payment',lastPay,rowData)}
-    shopPayRows.push(rowData);
-    shopPayClasses.push(shopDue>.001?'due-row':'');
+  // Show each payment transaction separately; never merge older shop bills into one total.
+  const paymentGroups=new Map();
+  uniquePayments().forEach(p=>{
+    const key=p.batchId||p.id||[p.sale,p.load,p.date,p.amount,p.method||''].join('|');
+    if(!paymentGroups.has(key))paymentGroups.set(key,{date:p.date||'—',amount:0,method:p.method||'—',payments:[]});
+    const g=paymentGroups.get(key);g.amount+=Number(p.amount)||0;g.payments.push(p);
   });
-  $('#payTable').innerHTML=rows(['Last Date','Shop','Open Bills','Total Cash','Paid','Balance Due','Status'],shopPayRows,shopPayClasses);
+  const paymentRows=[...paymentGroups.values()].map(g=>{
+    const salesForPayment=[...new Set(g.payments.map(p=>p.sale).filter(Boolean))].map(sid=>D.sales.find(s=>String(s.id)===String(sid))).filter(Boolean);
+    const shop=salesForPayment[0]?D.shops.find(sh=>String(sh.id)===String(salesForPayment[0].shop)):null;
+    const billNames=salesForPayment.map(s=>s.bill).filter(Boolean).join(', ')||'—';
+    const loadNames=[...new Set(g.payments.map(p=>D.loads.find(l=>String(l.id)===String(p.load))?.number).filter(Boolean))].join(', ')||'—';
+    return {date:g.date,shop:shop?.name||'—',bills:billNames,loads:loadNames,amount:g.amount,method:g.method};
+  }).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const paymentTotal=paymentRows.reduce((sum,p)=>sum+p.amount,0);
+  $('#payTable').innerHTML='<div class="stat" style="margin:8px 0 14px">Payments Listed Total: '+rs(paymentTotal)+'</div>'+rows(
+    ['Payment Date','Shop','Bill No.','Load','Amount Received','Method / Note'],
+    paymentRows.map(p=>[p.date,esc(p.shop),esc(p.bills),esc(p.loads),rs(p.amount),esc(p.method)])
+  );
   const doneTotalCost=done.reduce((a,l)=>a+ls(l).cost,0);
   const doneTotalSales=done.reduce((a,l)=>a+ls(l).v,0);
   const doneTotalPaid=done.reduce((a,l)=>a+loadPaid(l.id),0);
@@ -845,14 +837,14 @@ function addLine(){
 }
 $('#addLine').onclick=addLine;addLine();
 
-$('#loadForm').onsubmit=e=>{
+$('#loadForm').onsubmit=async e=>{
   e.preventDefault();let f=e.target,n=f.number.value.trim()||('#'+(getMaxLoadNum()+1));
   if(D.loads.some(x=>x.number===n)){alert('Load number exists. Press Next button.');return}
   D.loads.push({id:id(),number:n,date:f.date.value,litres:+f.litres.value,purchase:+f.purchase.value,transport:+f.transport.value,extra:+f.extra.value});
-  f.reset();f.date.value=today();save();
+  if(await save()){f.reset();f.date.value=today();}
 };
 
-$('#bottleForm').onsubmit=e=>{
+$('#bottleForm').onsubmit=async e=>{
   e.preventDefault();
   const f=e.currentTarget;
   const loadId=f.elements.namedItem('load')?.value||'';
@@ -877,11 +869,9 @@ $('#bottleForm').onsubmit=e=>{
   });
   // KG bottling limit check turned off per user request
   D.bottles.push({id:id(),load:l.id,date,...q});
-  entrySizes=[];
-  renderEntrySizes();
-  f.reset();
-  f.elements.namedItem('date').value=today();
-  save();
+  if(await save()){
+    entrySizes=[];renderEntrySizes();f.reset();f.elements.namedItem('date').value=today();
+  }
 };
 
 $('#shopForm').onsubmit=e=>{
@@ -890,7 +880,7 @@ $('#shopForm').onsubmit=e=>{
   f.reset();save();
 };
 
-$('#saleForm').onsubmit=e=>{
+$('#saleForm').onsubmit=async e=>{
   e.preventDefault();let f=e.target;
   let lines=[...document.querySelectorAll('.line')].map(d=>({load:d.querySelector('.ll').value,kind:d.querySelector('.kk').value,qty:+d.querySelector('.qq').value,price:+d.querySelector('.pp').value}));
   if(!f.shop.value||lines.some(x=>!x.load||!x.kind||x.qty<1||x.price<0)){alert('Fill every bill field');return}
@@ -904,25 +894,25 @@ $('#saleForm').onsubmit=e=>{
   }
   D.sales.push(s);
   if(firstPaid>0)D.payments.push({id:id(),sale:s.id,load:paidLoad,date:s.date,amount:firstPaid,method:'Paid with bill'});
-  f.reset();f.date.value=today();$('#saleLines').innerHTML='';addLine();save();bill(s.id);
+  if(await save()){f.reset();f.date.value=today();$('#saleLines').innerHTML='';addLine();bill(s.id);}
 };
 
-$('#payForm').onsubmit=e=>{
+$('#payForm').onsubmit=async e=>{
   e.preventDefault();let f=e.target,s=D.sales.find(x=>x.id===f.sale.value),a=+f.amount.value,loadId=f.load.value;
   if(!s||!loadId||!(a>0)){alert('Select Shop, Load and valid amount');return}
   let shopOpenSales=D.sales.filter(x=>sameId(x.shop,s.shop) && paid(x)<total(x)-.001 && x.lines.some(ln=>sameId(ln.load,loadId)));
   let totalDue=shopOpenSales.reduce((sum,x)=>sum+saleLoadDue(x.id,loadId),0);
   if(!shopOpenSales.length || a>totalDue+.001){alert('Amount exceeds shop load balance (Max: '+rs(totalDue)+')');return}
-  let rem=a;
+  let rem=a;const batchId=id();
   for(const billSale of shopOpenSales){
     if(rem<=.001)break;
     const dAmt=Math.min(rem,saleLoadDue(billSale.id,loadId));
     if(dAmt>.001){
-      D.payments.push({id:id(),sale:billSale.id,load:loadId,date:f.date.value,amount:dAmt,method:f.method.value});
+      D.payments.push({id:id(),batchId,sale:billSale.id,load:loadId,date:f.date.value,amount:dAmt,method:f.method.value});
       rem-=dAmt;
     }
   }
-  f.reset();f.date.value=today();save();
+  if(await save()){f.reset();f.date.value=today();}
 };
 
 function printPage(title,body){
@@ -1110,29 +1100,32 @@ renderEntrySizes();
   }
   let pendingCloudRecords=null;
   let retryTimer=null;
-  window.waseemCloudSave=(records,immediate=false)=>{
-    if(!cloudUser)return;
+  window.waseemCloudSave=async (records,immediate=false)=>{
+    if(!cloudUser)return false;
     if(!isValidRecordsObject(records)){
       showCloudStatus('Data format தவறாக உள்ளதால் cloud save நிறுத்தப்பட்டது.',true,false);
-      return;
+      return false;
     }
     pendingCloudRecords=normalizeRecords(records);
     clearTimeout(saveTimer);
     clearTimeout(retryTimer);
     const doSave=async()=>{
       try{
-        const {error}=await client.from('waseem_app_data').upsert({owner_id:cloudUser.id,records:pendingCloudRecords,updated_at:new Date().toISOString()},{onConflict:'owner_id'});
+        const payload=pendingCloudRecords;
+        const {error}=await client.from('waseem_app_data').upsert({owner_id:cloudUser.id,records:payload,updated_at:new Date().toISOString()},{onConflict:'owner_id'});
         if(error)throw error;
-        pendingCloudRecords=null;
+        if(pendingCloudRecords===payload)pendingCloudRecords=null;
         localStorage.setItem(OWNER_K,cloudUser.id);
         showCloudStatus('',false);
+        return true;
       }catch(err){
         console.error('WASEEM cloud save failed:',err?.message||err);
-        showCloudStatus('Cloud save தோல்வியடைந்தது: '+(err?.message||'Internet அல்லது Supabase அனுமதியைச் சரிபார்க்கவும்.')+' — data பாதுகாப்பாக local-ல் உள்ளது.',true,true);
+        showCloudStatus('Cloud save தோல்வியடைந்தது: '+(err?.message||'Internet அல்லது Supabase அனுமதியைச் சரிபார்க்கவும்.')+' — local data உள்ளது.',true,true);
+        return false;
       }
     };
-    if(immediate){ doSave(); }
-    else{ saveTimer=setTimeout(doSave,450); }
+    if(immediate)return await doSave();
+    return await new Promise(resolve=>{saveTimer=setTimeout(async()=>resolve(await doSave()),450);});
   };
   window.waseemPhotoLoad=async()=>{
     if(!cloudUser)return localStorage.getItem(IMG_K);
