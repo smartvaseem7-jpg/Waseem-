@@ -1,94 +1,1409 @@
-VM Pure Coconut Oil
-WASEEM Coconut Oil
-உங்கள் கணக்கில் Login செய்து தொடரவும்.
-Email
-Password
-Login
-புதிய கணக்கா? Create account
-Forgot / Reset Password
-VM Pure Coconut Oil
-Logout↻ Refresh
-Home
-Load
-Bottles
-Sales
-Payments
-Shops
-Reports
-History
-VMPURE COCONUT OIL
-Load (kg), bottle, கடை sale, vangina payment — ellam clear-ah.
-📸
-My Photo
-Click panni background-removed PNG podunga
-Upload Photo
-Load-wise Bottles, Shops & Balance
-Shop Balance Summary (Sale − Payment)
-Oil Load Purchase
-Load Number
-Next →
-Date
-Weight (kg)
-Purchase Cost (Rs)
-Transport (Rs)
-Other Expense (Rs)
-Save Load
-Load List (Double-tap to Edit / Delete)
-Bottling Entry
-Load
-Date
-+ Add Bottle Size
-Add
-Save Bottling
-Bottling History
-Shop Sale & Bill
-Shop
-Date
-Bill Number (Auto)
-+ Add bottle line
-Paid now (Rs)
-Paid against Load
-Note
-Save & Print Bill
-Invoices
-Payment Deduction (Sale-la irundhu Kalikka)
-Invoice / Shop Bill
-Oil Load
-Date
-Amount Received (Rs)
-Method / Note
-Deduct Payment
-Payment History
-Shop Register
-Shop name
-Phone
-Address
-Save Shop
-Reports & Backup
-Load
-Print Load Account
-From date
-To date
-Print Sales Report
-Download Backup
-Restore backup JSON
-Completed Load History
-Print History Document
-Download Document (.html)
-புதிய Password அமைக்கவும்
-✕
-Reset link வழியாக வந்தீர்கள். உங்கள் கணக்கிற்கு புதிய password-ஐ உள்ளிடவும்.
-New Password
-Confirm New Password
-Cancel
-Update Password
-Edit record
-✕
-Delete Load
-Cancel
-Save Changes
-My Photo
-✕
-Upload New Photo
-Remove Photo
-Cancel
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VM Pure Coconut Oil</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Montserrat:wght@700;800&family=Noto+Sans+Tamil:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#067a55;--k:#1d1b19;--m:#66645f;--l:#e8e8e4}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#06704e radial-gradient(#ffffff55 1.5px,transparent 2px) 0 0/36px 36px;color:var(--k);font:15px/1.55 Inter,"Noto Sans Tamil",sans-serif;padding:12px;overflow-wrap:anywhere}
+header,main,.topbar{max-width:1440px;width:98%;margin:0 auto}
+h1,h2,h3,.stat{font-family:Montserrat,"Noto Sans Tamil",sans-serif;line-height:1.2}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border-radius:24px 24px 0 0;padding:16px 26px}
+header h2{margin:0;font-size:18px}
+header div{color:var(--m);font-size:13px}
+.topbar{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;background:#fff;padding:10px 18px;border-bottom:1px solid var(--l);position:sticky;top:0;z-index:5;scrollbar-width:thin}
+.topbar button{flex:0 0 auto;white-space:nowrap;min-height:40px;padding:8px 18px;border-radius:999px;border:1px solid var(--l);background:#f6f6f3;color:var(--k);font-weight:600;font-size:13px;cursor:pointer}
+.topbar button.on{background:var(--g);color:#fff;border-color:var(--g)}
+main{background:#fbfbf9;border-radius:0 0 24px 24px;padding:24px 26px}
+button{font:600 14px Inter,"Noto Sans Tamil",sans-serif;min-height:44px;padding:10px 20px;border-radius:40px;border:1px solid var(--k);background:var(--k);color:#fff;cursor:pointer}
+button:hover{opacity:.88}
+button[type=button],.remove{background:#fff;color:var(--k);border-color:var(--l);box-shadow:0 4px 14px #0000000d}
+.topbar button{box-shadow:none}
+section{display:none}
+section.show{display:block}
+.card{background:#fff;border:1px solid var(--l);border-radius:22px;padding:22px;margin-bottom:16px;box-shadow:0 12px 32px #0000000a;min-width:0}
+.card h2,.card h3{margin:0 0 12px}
+
+/* Hero with Large Owner Photo Cutout + Drop Shadow */
+.hero{display:flex;align-items:center;justify-content:space-between;gap:28px;padding:20px 8px 30px;flex-wrap:wrap}
+.hero-text{flex:1 1 320px}
+.hero h1{font-size:clamp(34px,5.2vw,56px);font-weight:800;margin:0 0 12px;letter-spacing:-.02em;text-transform:uppercase}
+.hero h1 span{color:var(--g);display:block}
+.hero p{color:var(--m);margin:0 0 16px;font-size:16px}
+.hero-photo-wrap{position:relative;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:10px;min-width:300px}
+.owner-photo-slot{width:340px;height:380px;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;position:relative;border-radius:24px;transition:transform .2s ease;user-select:none}
+.owner-photo-slot:hover{transform:translateY(-2px)}
+.owner-photo-slot img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 22px 26px rgba(6,80,55,.35)) drop-shadow(0 8px 12px rgba(0,0,0,.24));border:none;background:transparent;display:block}
+.owner-photo-placeholder{width:100%;height:100%;border:2px dashed #c8d4ce;border-radius:24px;background:rgba(6,122,85,.04);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--m);font-size:14px;gap:8px}
+.owner-photo-placeholder .icon{font-size:40px;opacity:.7}
+.photo-actions{display:flex;gap:8px;align-items:center}
+.photo-actions button{min-height:34px;padding:4px 14px;font-size:12px;border-radius:999px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-bottom:14px}
+.load-num-row{display:flex;gap:8px;align-items:center}
+.load-num-row input{flex:1}
+.load-num-row button{flex:0 0 auto;min-height:44px;padding:0 16px;background:var(--g);color:#fff;border-color:var(--g);white-space:nowrap}
+.stat{font-size:22px;font-weight:800;color:var(--g)}
+#stats .card{margin:0}
+.acc{border:1px solid var(--l);border-radius:16px;padding:14px;margin-bottom:12px;background:#fcfcfa}
+.acc dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:10px 0 0}
+.acc dt{color:var(--m);font-size:12px}
+.acc dd{margin:0;font-weight:600}
+.tag{float:right;background:#e3f5ed;color:var(--g);border-radius:20px;padding:3px 12px;font-size:12px}
+label{display:block;font-weight:600;font-size:13px;margin:8px 0 5px}
+input,select{width:100%;min-height:44px;padding:10px 13px;border:1px solid #d8d8d3;border-radius:14px;background:#fff;font:inherit}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--l);font-size:13px}
+th{color:var(--m)}
+.line{border:1px dashed #ccc;border-radius:16px;padding:12px;margin-bottom:12px}
+.muted{color:var(--m);font-size:13px}
+hr{border:0;border-top:1px solid var(--l)}
+.editable-row{cursor:pointer}
+.edit-shade{display:none;position:fixed;inset:0;background:#101a16aa;z-index:1000;align-items:center;justify-content:center;padding:12px}
+.edit-shade.open{display:flex}
+.edit-modal{background:#fff;width:min(700px,100%);max-height:92vh;overflow:auto;border-radius:20px;padding:20px}
+.edit-head,.edit-actions{display:flex;justify-content:space-between;gap:10px}
+.edit-actions{justify-content:flex-end;margin-top:16px}
+.btn-danger{background:#b42318!important;color:#fff!important;border-color:#b42318!important;margin-right:auto}
+.edit-field{min-width:0}
+
+/* Side-by-Side Bottle Page Layout */
+.bottle-split{display:grid;grid-template-columns:minmax(320px,460px) minmax(0,1fr);gap:18px;align-items:start}
+.bottle-split>.card{margin-bottom:0}
+.bottle-card-compact{max-width:none}
+.add-size-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 12px}
+.btn-green{background:var(--g)!important;color:#fff!important;border-color:var(--g)!important}
+.inline-size-adder{display:none;gap:8px;align-items:center;background:#f4faf7;border:1px dashed #9ccbb7;padding:8px 12px;border-radius:14px}
+.inline-size-adder.show{display:flex}
+.inline-size-adder input{width:150px;min-height:38px;padding:6px 12px}
+.inline-size-adder button{min-height:38px;padding:6px 16px;font-size:13px}
+.dynamic-size-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:10px 0 14px}
+.size-qty-card{background:#fcfcfa;border:1px solid var(--l);border-radius:14px;padding:10px 12px;position:relative}
+.size-qty-card .rm-size{position:absolute;top:6px;right:8px;min-height:22px;height:22px;width:22px;padding:0;border-radius:50%;font-size:11px;line-height:22px;background:#fee4e2;color:#b42318;border:none;box-shadow:none}
+.load-rem-badge{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;color:var(--g);background:#e3f5ed;padding:4px 10px;border-radius:999px}
+.photo-menu-actions{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+
+@media(max-width:900px){.bottle-split{grid-template-columns:1fr}}
+@media(max-width:700px){body{padding:6px}header,main,.topbar{width:100%}main{padding:14px}.card{padding:16px}#stats{grid-template-columns:1fr 1fr}.hero{justify-content:center;text-align:center}.owner-photo-slot{width:270px;height:300px}.hero-photo-wrap{min-width:auto}.bottle-card-compact{max-width:100%}}
+@media print{header,.topbar,.noprint{display:none!important}body{background:#fff;padding:0}header,main,.topbar{width:100%;max-width:none}}
+#authGate{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;padding:18px;background:#06704e radial-gradient(#ffffff55 1.5px,transparent 2px) 0 0/36px 36px}
+#authCard{width:min(420px,100%);background:#fff;border-radius:24px;padding:26px;box-shadow:0 18px 55px #003b2a55}
+#authCard h2{margin:0 0 8px;font-family:Montserrat,"Noto Sans Tamil",sans-serif}
+#authCard p{color:var(--m);font-size:13px}
+#authMsg{font-size:13px;min-height:20px;margin:10px 0}
+#recoveryShade{z-index:6000!important}
+body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authenticated)>main,body:not(.authenticated)>.edit-shade:not(.recovery-active){display:none!important}
+</style>
+</head>
+<body>
+<div id="authGate">
+  <div id="authCard">
+    <h2>WASEEM Coconut Oil</h2>
+    <p id="authIntro">உங்கள் கணக்கில் Login செய்து தொடரவும்.</p>
+    <form id="authForm">
+      <label>Email</label><input id="authEmail" type="email" autocomplete="username" required>
+      <label>Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" required>
+      <div id="authMsg"></div>
+      <button id="authSubmit" type="submit" class="btn-green" style="width:100%">Login</button>
+    </form>
+    <p id="authSwitch" style="text-align:center;margin-bottom:0">புதிய கணக்கா? <button id="authMode" type="button" class="remove">Create account</button></p>
+    <p style="text-align:center;margin:8px 0 0"><button id="resetPasswordBtn" type="button" class="remove" style="min-height:36px;padding:6px 14px;font-size:12px">Forgot / Reset Password</button></p>
+  </div>
+</div>
+<header>
+  <div>
+    <h2>VM Pure Coconut Oil</h2>
+    <div id="todayLabel"></div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center"><button type="button" id="signOutBtn" class="noprint remove" style="min-height:38px;padding:6px 14px;font-size:12px">Logout</button><button type="button" class="noprint" onclick="location.reload()">↻ Refresh</button></div>
+</header>
+<div id="cloudStatus" class="noprint" style="display:none;max-width:1440px;width:98%;margin:6px auto 0;padding:10px 18px;border-radius:12px;font-size:13px;font-weight:600;background:#fee4e2;color:#b42318;border:1px solid #fecdca"></div>
+
+<nav class="topbar noprint" id="nav">
+  <button type="button" class="on" data-page="home">Home</button>
+  <button type="button" data-page="loads">Load</button>
+  <button type="button" data-page="bottle">Bottles</button>
+  <button type="button" data-page="sales">Sales</button>
+  <button type="button" data-page="payments">Payments</button>
+  <button type="button" data-page="shops">Shops</button>
+  <button type="button" data-page="reports">Reports</button>
+  <button type="button" data-page="history">History</button>
+</nav>
+
+<main>
+  <section id="home" class="show">
+    <div class="hero">
+      <div class="hero-text">
+        <h1><span>VM</span>PURE COCONUT OIL</h1>
+        <p>Load (kg), bottle, கடை sale, vangina payment — ellam clear-ah.</p>
+      </div>
+      <div class="hero-photo-wrap noprint">
+        <input type="file" id="ownerPhotoInput" accept="image/*" hidden>
+        <div class="owner-photo-slot" id="ownerPhotoSlot" title="Double-tap to change or remove photo">
+          <img id="ownerPhotoImg" alt="Owner Photo" style="display:none">
+          <div class="owner-photo-placeholder" id="ownerPhotoPlaceholder">
+            <span class="icon">📸</span>
+            <b>My Photo</b>
+            <span>Click panni background-removed PNG podunga</span>
+          </div>
+        </div>
+        <div class="photo-actions" id="photoActionsWrap">
+          <button type="button" id="uploadPhotoBtn">Upload Photo</button>
+        </div>
+      </div>
+    </div>
+    <div class="grid" id="stats"></div>
+    <div class="card">
+      <h3>Load-wise Bottles, Shops &amp; Balance</h3>
+      <div id="loadAcc"></div>
+    </div>
+    <div class="card">
+      <h3>Shop Balance Summary (Sale − Payment)</h3>
+      <div id="shopSummary" class="scroll"></div>
+    </div>
+  </section>
+
+  <section id="loads">
+    <div class="card">
+      <h2>Oil Load Purchase</h2>
+      <form id="loadForm">
+        <div class="grid">
+          <div>
+            <label>Load Number</label>
+            <div class="load-num-row">
+              <input name="number" id="loadNumberInput" readonly>
+              <button type="button" id="nextLoadBtn">Next →</button>
+            </div>
+          </div>
+          <div><label>Date</label><input name="date" type="date" required></div>
+          <div><label>Weight (kg)</label><input name="litres" type="number" min=".01" step=".01" placeholder="Enter kg" required></div>
+          <div><label>Purchase Cost (Rs)</label><input name="purchase" type="number" min="0" step=".01" required></div>
+          <div><label>Transport (Rs)</label><input name="transport" type="number" min="0" value="0"></div>
+          <div><label>Other Expense (Rs)</label><input name="extra" type="number" min="0" value="0"></div>
+        </div>
+        <button>Save Load</button>
+      </form>
+    </div>
+    <div class="card">
+      <h3>Load List <small class="muted" style="font-weight:400">(Double-tap to Edit / Delete)</small></h3>
+      <div id="loadTable" class="scroll"></div>
+    </div>
+  </section>
+
+  <section id="bottle">
+    <div class="bottle-split">
+      <div class="card bottle-card-compact">
+        <h2>Bottling Entry</h2>
+        <form id="bottleForm">
+          <div class="grid">
+            <div>
+              <label>Load</label>
+              <select name="load" id="bLoad" required></select>
+              <div id="bLoadRem" class="load-rem-badge" style="display:none"></div>
+            </div>
+            <div>
+              <label>Date</label>
+              <input name="date" type="date" required>
+            </div>
+          </div>
+
+          <div class="add-size-row">
+            <button type="button" id="toggleSizeBtn" class="btn-green">+ Add Bottle Size</button>
+            <div class="inline-size-adder" id="inlineSizeAdder">
+              <input id="newSizeMl" type="number" min="1" step="1" placeholder="Size ml (e.g. 350)">
+              <button type="button" id="addSizeBtn" class="btn-green">Add</button>
+            </div>
+          </div>
+
+          <div id="dynamicSizeInputs"></div>
+
+          <button type="submit">Save Bottling</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Bottling History</h3>
+        <div id="bottleTable" class="scroll"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sales">
+    <div class="card">
+      <h2>Shop Sale &amp; Bill</h2>
+      <form id="saleForm">
+        <div class="grid">
+          <div><label>Shop</label><select name="shop" id="saleShop" required></select></div>
+          <div><label>Date</label><input name="date" type="date" required></div>
+          <div><label>Bill Number (Auto)</label><input name="bill" id="billNumberInput" readonly></div>
+        </div>
+        <div id="saleLines"></div>
+        <button type="button" id="addLine">+ Add bottle line</button>
+        <div class="grid">
+          <div><label>Paid now (Rs)</label><input name="paid" type="number" min="0" value="0"></div>
+          <div><label>Paid against Load</label><select name="paidLoad" id="paidLoad"></select></div>
+          <div><label>Note</label><input name="note"></div>
+        </div>
+        <button>Save &amp; Print Bill</button>
+      </form>
+    </div>
+    <div class="card">
+      <h3>Invoices</h3>
+      <div id="salesTable" class="scroll"></div>
+    </div>
+  </section>
+
+  <section id="payments">
+    <div class="card">
+      <h2>Payment Deduction (Sale-la irundhu Kalikka)</h2>
+      <form id="payForm">
+        <div class="grid">
+          <div><label>Invoice / Shop Bill</label><select name="sale" id="paySale" required></select></div>
+          <div><label>Oil Load</label><select name="load" id="payLoad" required></select></div>
+          <div><label>Date</label><input name="date" type="date" required></div>
+          <div><label>Amount Received (Rs)</label><input name="amount" type="number" min=".01" step=".01" required></div>
+          <div><label>Method / Note</label><input name="method"></div>
+        </div>
+        <button>Deduct Payment</button>
+      </form>
+    </div>
+    <div class="card">
+      <h3>Payment History</h3>
+      <div id="payTable" class="scroll"></div>
+    </div>
+  </section>
+
+  <section id="shops">
+    <div class="card">
+      <h2>Shop Register</h2>
+      <form id="shopForm">
+        <div class="grid">
+          <div><label>Shop name</label><input name="name" required></div>
+          <div><label>Phone</label><input name="phone"></div>
+          <div><label>Address</label><input name="address"></div>
+        </div>
+        <button>Save Shop</button>
+      </form>
+    </div>
+    <div class="card" id="shopTable"></div>
+  </section>
+
+  <section id="reports">
+    <div class="card">
+      <h2>Reports &amp; Backup</h2>
+      <label>Load</label>
+      <select id="rLoad"></select>
+      <button type="button" id="printLoad">Print Load Account</button>
+      <hr>
+      <div class="grid">
+        <div><label>From date</label><input type="date" id="from"></div>
+        <div><label>To date</label><input type="date" id="to"></div>
+      </div>
+      <button type="button" id="printPeriod">Print Sales Report</button>
+      <button type="button" id="backup">Download Backup</button>
+      <label class="noprint">Restore backup JSON<input type="file" id="restore" accept=".json"></label>
+    </div>
+  </section>
+
+  <section id="history">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <h2 style="margin:0">Completed Load History</h2>
+        <div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" id="printHistoryDocBtn" class="btn-green">Print History Document</button>
+          <button type="button" id="downloadHistoryDocBtn">Download Document (.html)</button>
+        </div>
+      </div>
+      <div id="historySummary" class="grid" style="margin-bottom:14px"></div>
+      <div id="historyTable" class="scroll"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Password Recovery Modal -->
+<div id="recoveryShade" class="edit-shade">
+  <div class="edit-modal" style="max-width:400px">
+    <div class="edit-head">
+      <h2 style="margin:0">புதிய Password அமைக்கவும்</h2>
+      <button type="button" id="recoveryClose" class="remove">✕</button>
+    </div>
+    <p class="muted" style="margin:8px 0 12px">Reset link வழியாக வந்தீர்கள். உங்கள் கணக்கிற்கு புதிய password-ஐ உள்ளிடவும்.</p>
+    <form id="recoveryForm">
+      <label>New Password</label>
+      <input id="newPasswordInput" type="password" autocomplete="new-password" minlength="6" required>
+      <label>Confirm New Password</label>
+      <input id="confirmPasswordInput" type="password" autocomplete="new-password" minlength="6" required>
+      <div id="recoveryMsg" style="font-size:13px;min-height:20px;margin:10px 0"></div>
+      <div class="edit-actions">
+        <button type="button" id="recoveryCancel" class="remove">Cancel</button>
+        <button type="submit" id="recoverySubmit" class="btn-green">Update Password</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Record Modal -->
+<div id="editShade" class="edit-shade">
+  <div class="edit-modal">
+    <div class="edit-head">
+      <h2 id="editTitle">Edit record</h2>
+      <button type="button" id="editClose" class="remove">✕</button>
+    </div>
+    <form id="editForm">
+      <div id="editFields" class="grid"></div>
+      <div class="edit-actions">
+        <button type="button" id="editDelete" class="btn-danger" style="display:none">Delete Load</button>
+        <button type="button" id="editCancel" class="remove">Cancel</button>
+        <button type="submit">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Photo Options Modal (opens on double-tap of uploaded photo) -->
+<div id="photoShade" class="edit-shade">
+  <div class="edit-modal" style="max-width:340px">
+    <div class="edit-head">
+      <h3 style="margin:0">My Photo</h3>
+      <button type="button" id="photoMenuClose" class="remove">✕</button>
+    </div>
+    <div class="photo-menu-actions">
+      <button type="button" id="photoMenuUpload" class="btn-green">Upload New Photo</button>
+      <button type="button" id="photoMenuRemove" class="btn-danger" style="margin-right:0">Remove Photo</button>
+      <button type="button" id="photoMenuCancel" class="remove">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const K='waseem_oil_records_v1';
+const PHOTO_K='waseem_owner_photo_v1';
+const REC_K=K;
+const IMG_K=PHOTO_K;
+let D=JSON.parse(localStorage.getItem(REC_K)||'{"loads":[],"bottles":[],"shops":[],"sales":[],"payments":[],"bottlePayments":[]}');
+D.bottlePayments ||= [];
+const $=s=>document.querySelector(s),id=()=>Math.random().toString(36).slice(2)+Date.now(),today=()=>new Date().toISOString().slice(0,10);
+const rs=n=>'Rs '+(Number(n)||0).toLocaleString('en-LK',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const names={q250:'250ml',q500:'500ml',q1000:'1L'};
+function sizeName(k){
+  if(names[k])return names[k];
+  if(String(k).startsWith('custom_')){
+    const ml=Number(String(k).slice(7));
+    return ml===1000?'1L':ml+'ml';
+  }
+  return k;
+}
+function kindVol(k){return k==='q250'?.25:k==='q500'?.5:k==='q1000'?1:Number(String(k).slice(7))/1000}
+function save(){localStorage.setItem(REC_K,JSON.stringify(D));render();window.waseemCloudSave?.(D)}
+function made(l,k){return D.bottles.filter(x=>String(x.load)===String(l)).reduce((a,x)=>a+(Number(x[k])||0),0)}
+
+function bottleKinds(){
+  const found=new Set();
+  D.bottles.forEach(b=>{
+    Object.keys(b).forEach(k=>{
+      if((k==='q250'||k==='q500'||k==='q1000'||k.startsWith('custom_')) && Number(b[k])>0){
+        found.add(k);
+      }
+    });
+  });
+  return [...found].sort((a,b)=>kindVol(a)-kindVol(b));
+}
+
+function uniquePayments(){
+  const seen=new Set();
+  return (Array.isArray(D.payments)?D.payments:[]).filter(p=>{
+    if(!p||typeof p!=='object')return false;
+    const key=p.id?String(p.id):[p.sale,p.load,p.date,p.amount,p.method||''].join('|');
+    if(seen.has(key))return false;
+    seen.add(key);
+    return true;
+  });
+}
+function sold(l,k){return D.sales.flatMap(x=>x.lines||[]).filter(x=>String(x.load)===String(l)&&x.kind===k).reduce((a,x)=>a+(Number(x.qty)||0),0)}
+function total(s){return (s.lines||[]).reduce((a,x)=>a+(Number(x.qty)||0)*(Number(x.price)||0),0)}
+function paid(s){return uniquePayments().filter(p=>p.sale===s.id).reduce((a,p)=>a+(Number(p.amount)||0),0)}
+function loadSoldValue(loadId){return D.sales.reduce((a,s)=>a+(s.lines||[]).filter(x=>x.load===loadId).reduce((b,x)=>b+(Number(x.qty)||0)*(Number(x.price)||0),0),0)}
+function loadPaid(loadId){return uniquePayments().filter(p=>p.load===loadId).reduce((a,p)=>a+(Number(p.amount)||0),0)}
+function loadDue(loadId){return Math.max(0,loadSoldValue(loadId)-loadPaid(loadId))}
+function loadRemainingKg(loadId){
+  const l=D.loads.find(x=>String(x.id)===String(loadId));
+  if(!l)return 0;
+  const used=bottleKinds().reduce((a,k)=>a+made(l.id,k)*kindVol(k),0);
+  return Math.max(0, Number(l.litres)-used);
+}
+function saleLoadDue(saleId,loadId){
+  let s=D.sales.find(x=>x.id===saleId);if(!s)return 0;
+  let value=s.lines.filter(x=>x.load===loadId).reduce((a,x)=>a+x.qty*x.price,0);
+  let collected=uniquePayments().filter(p=>p.sale===saleId&&p.load===loadId).reduce((a,p)=>a+(Number(p.amount)||0),0);
+  return Math.max(0,value-collected);
+}
+function ls(l){
+  let sale=D.sales.filter(s=>s.lines.some(x=>x.load===l.id)),v=loadSoldValue(l.id),ks=bottleKinds();
+  let totalMade=ks.reduce((a,k)=>a+made(l.id,k),0);
+  let left=ks.reduce((a,k)=>a+Math.max(0,made(l.id,k)-sold(l.id,k)),0);
+  let used=ks.reduce((a,k)=>a+made(l.id,k)*kindVol(k),0);
+  let shops=[...new Set(sale.map(s=>D.shops.find(sh=>sh.id===s.shop)?.name).filter(Boolean))];
+  let due=loadDue(l.id);
+  let paidAmt=loadPaid(l.id);
+  let hasBottlesAndSales=sale.length>0 && totalMade>0;
+  let cashCompleted=v>0 && due<=.001 && paidAmt>=v-.001;
+  let done=hasBottlesAndSales && left===0 && cashCompleted;
+  return{sale,v,paidAmt,left,due,cost:l.purchase+l.transport+l.extra,shops,done};
+}
+function rows(h,arr){return arr.length?'<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+arr.map(x=>'<tr class="editable-row" data-edit-type="'+(x._editType||'')+'" data-edit-id="'+(x._editId||'')+'">'+x.map(y=>'<td>'+y+'</td>').join('')+'</tr>').join('')+'</table>':'<p class="muted">No records yet</p>'}
+function options(a,label){return '<option value="">'+label+'</option>'+a.map(x=>'<option value="'+x.id+'">'+esc(x.number||x.name||x.bill)+'</option>').join('')}
+function editRow(t,r,a){a._editType=t;a._editId=r.id;return a}
+
+/* Remaining kg badge on Bottling Entry (disabled per user request) */
+function updateBottleLoadBadge(){
+  const badge=$('#bLoadRem');
+  if(badge) badge.style.display='none';
+}
+$('#bLoad').onchange=updateBottleLoadBadge;
+
+/* Compact Dynamic Bottle Size Entry UI */
+let entrySizes=[];
+function renderEntrySizes(){
+  const box=$('#dynamicSizeInputs');
+  if(!entrySizes.length){
+    box.innerHTML='';
+    return;
+  }
+  box.innerHTML='<div class="dynamic-size-grid">'+entrySizes.map((s,i)=>(
+    '<div class="size-qty-card">'+
+      '<button type="button" class="rm-size" data-idx="'+i+'" title="Remove">✕</button>'+
+      '<label>'+(s.ml===1000?'1L':s.ml+'ml')+' Qty</label>'+
+      '<input type="number" min="0" step="1" class="dyn-qty" data-idx="'+i+'" value="'+s.qty+'" placeholder="Qty">'+
+    '</div>'
+  )).join('')+'</div>';
+  box.querySelectorAll('.rm-size').forEach(btn=>{
+    btn.onclick=()=>{
+      entrySizes.splice(Number(btn.dataset.idx),1);
+      renderEntrySizes();
+    };
+  });
+  box.querySelectorAll('.dyn-qty').forEach(inp=>{
+    inp.oninput=()=>{
+      entrySizes[Number(inp.dataset.idx)].qty=Number(inp.value)||0;
+    };
+  });
+}
+
+$('#toggleSizeBtn').onclick=()=>{
+  const adder=$('#inlineSizeAdder');
+  adder.classList.toggle('show');
+  if(adder.classList.contains('show')){
+    $('#newSizeMl').focus();
+  }
+};
+$('#addSizeBtn').onclick=()=>{
+  const inp=$('#newSizeMl');
+  const ml=Number(inp.value);
+  if(!Number.isInteger(ml)||ml<=0){
+    alert('Valid bottle size (ml) type pannunga. Utharanam: 350, 250, 500, 1000');
+    inp.focus();
+    return;
+  }
+  if(entrySizes.some(s=>s.ml===ml)){
+    alert(ml+'ml already added.');
+    inp.value='';
+    return;
+  }
+  entrySizes.push({ml, qty:0});
+  inp.value='';
+  $('#inlineSizeAdder').classList.remove('show');
+  renderEntrySizes();
+  const allQty=document.querySelectorAll('.dyn-qty');
+  if(allQty.length) allQty[allQty.length-1].focus();
+};
+
+/* Auto Load Number with Next button */
+function getMaxLoadNum(){
+  let max=0;
+  D.loads.forEach(l=>{
+    let m=String(l.number||'').match(/(\d+)/);
+    if(m) max=Math.max(max, Number(m[1]));
+  });
+  return max;
+}
+function setAutoLoadNumber(step=0){
+  const input=$('#loadNumberInput');
+  if(!input)return;
+  if(step===0){
+    const next=Math.max(getMaxLoadNum()+1, D.loads.length+1);
+    input.value='#'+next;
+  } else {
+    let m=String(input.value||'').match(/(\d+)/);
+    let cur=m?Number(m[1]):getMaxLoadNum();
+    let candidate=cur+step;
+    while(D.loads.some(x=>String(x.number)==='#'+candidate)){
+      candidate++;
+    }
+    input.value='#'+candidate;
+  }
+}
+
+/* Auto Bill Number */
+function getMaxBillNum(){
+  let max=0;
+  D.sales.forEach(s=>{
+    let m=String(s.bill||'').match(/(\d+)/);
+    if(m) max=Math.max(max, Number(m[1]));
+  });
+  return max;
+}
+function setAutoBillNumber(){
+  const input=$('#billNumberInput');
+  if(!input)return;
+  const next=Math.max(getMaxBillNum()+1, D.sales.length+1);
+  input.value='BILL-'+String(next).padStart(4,'0');
+}
+
+/* Cascade Delete Load */
+function deleteLoadCascade(loadId){
+  const l=D.loads.find(x=>x.id===loadId);
+  if(!l)return;
+  if(!confirm('Delete Load '+l.number+'? Ithu delete panna, intha Load-oda Bottles, Sale items, Payments ellam alinjidum! Continue?'))return;
+  D.loads=D.loads.filter(x=>x.id!==loadId);
+  D.bottles=D.bottles.filter(x=>x.load!==loadId);
+  if(Array.isArray(D.bottlePayments)){
+    D.bottlePayments=D.bottlePayments.filter(x=>x.load!==loadId);
+  }
+  D.payments=D.payments.filter(x=>x.load!==loadId);
+  D.sales=D.sales.map(s=>({...s, lines:s.lines.filter(line=>line.load!==loadId)})).filter(s=>s.lines.length>0);
+  const validSales=new Set(D.sales.map(s=>s.id));
+  D.payments=D.payments.filter(p=>validSales.has(p.sale));
+  save();
+}
+
+/* Owner Photo: Hide buttons once photo is added; Double-tap photo to Upload / Remove */
+const photoShade=$('#photoShade');
+async function loadOwnerPhoto(){
+  let data=localStorage.getItem(IMG_K);
+  try{
+    if(window.waseemPhotoLoad){
+      const cloudData=await window.waseemPhotoLoad();
+      if(cloudData){
+        data=cloudData;
+        localStorage.setItem(IMG_K,cloudData);
+      }
+    }
+  }catch(err){console.error('Photo load failed, using local fallback:',err.message)}
+  const img=$('#ownerPhotoImg'), ph=$('#ownerPhotoPlaceholder'), wrap=$('#photoActionsWrap');
+  if(data){img.src=data;img.style.display='block';ph.style.display='none';wrap.style.display='none'}
+  else{img.removeAttribute('src');img.style.display='none';ph.style.display='flex';wrap.style.display='flex'}
+}
+$('#ownerPhotoSlot').onclick=()=>{
+  if(!localStorage.getItem(IMG_K)){
+    $('#ownerPhotoInput').click();
+  }
+};
+$('#ownerPhotoSlot').ondblclick=()=>{
+  if(localStorage.getItem(IMG_K)){
+    photoShade.classList.add('open');
+  }
+};
+$('#uploadPhotoBtn').onclick=()=>$('#ownerPhotoInput').click();
+$('#photoMenuClose').onclick=()=>photoShade.classList.remove('open');
+$('#photoMenuCancel').onclick=()=>photoShade.classList.remove('open');
+photoShade.onclick=e=>{if(e.target===photoShade)photoShade.classList.remove('open')};
+$('#photoMenuUpload').onclick=()=>{
+  photoShade.classList.remove('open');
+  $('#ownerPhotoInput').click();
+};
+$('#photoMenuRemove').onclick=async()=>{
+  photoShade.classList.remove('open');
+  if(confirm('Remove photo?')){
+    try{if(window.waseemPhotoDelete)await window.waseemPhotoDelete();localStorage.removeItem(IMG_K);await loadOwnerPhoto()}
+    catch(err){alert('Photo remove failed: '+(err.message||'Please try again'))}
+  }
+};
+$('#ownerPhotoInput').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{
+    if(window.waseemPhotoUpload){const url=await window.waseemPhotoUpload(file);localStorage.setItem(IMG_K,url);await loadOwnerPhoto()}
+    else{const r=new FileReader();r.onload=async()=>{localStorage.setItem(IMG_K,r.result);await loadOwnerPhoto()};r.readAsDataURL(file)}
+  }catch(err){alert('Photo upload failed: '+(err.message||'Please try again'))}
+  finally{e.target.value=''}
+};
+
+function goPage(page){
+  document.querySelectorAll('main section').forEach(s=>s.classList.toggle('show',s.id===page));
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===page));
+  refreshSaleBottleOptions();
+  updateBottleLoadBadge();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function refreshSaleBottleOptions(){
+  const ks=bottleKinds();
+  document.querySelectorAll('.kk').forEach(s=>{
+    let v=s.value;
+    if(!ks.length){
+      s.innerHTML='<option value="">No bottles added yet</option>';
+    } else {
+      s.innerHTML=ks.map(k=>'<option value="'+k+'">'+sizeName(k)+'</option>').join('');
+      if(ks.includes(v))s.value=v;
+    }
+  });
+}
+$('#nav').onclick=e=>{let b=e.target.closest('button[data-page]');if(b)goPage(b.dataset.page)};
+$('#todayLabel').textContent=new Date().toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+$('#nextLoadBtn').onclick=()=>setAutoLoadNumber(1);
+
+function render(){
+  let act=D.loads.filter(l=>!ls(l).done),done=D.loads.filter(l=>ls(l).done);
+  const ks=bottleKinds();
+  const bottleCount=D.bottles.reduce((a,b)=>a+Object.keys(b).filter(k=>k.startsWith('q')||k.startsWith('custom_')).reduce((n,k)=>n+(Number(b[k])||0),0),0);
+  const upays=uniquePayments();const salesTotal=D.sales.reduce((a,s)=>a+total(s),0),paidTotal=upays.reduce((a,p)=>a+(+p.amount||0),0),dueTotal=D.sales.reduce((a,s)=>a+Math.max(0,total(s)-paid(s)),0);
+  $('#stats').innerHTML=[['Loads',D.loads.length],['Bottles',bottleCount.toLocaleString('en-LK')],['Total Sales',rs(salesTotal)],['Paid / Balance',rs(paidTotal)+' / '+rs(dueTotal)]].map(x=>'<div class="card"><div class="muted">'+x[0]+'</div><div class="stat">'+x[1]+'</div></div>').join('');
+
+  $('#loadAcc').innerHTML=D.loads.length?[...D.loads].reverse().map(l=>{
+    const z=ls(l),per=f=>ks.map(k=>sizeName(k)+': '+f(k)).filter(t=>!t.endsWith(': 0')).join(', ')||'0';
+    return '<div class="acc"><span class="tag">'+(z.done?'Completed':'Active')+'</span><b>'+esc(l.number)+'</b> · '+l.litres+' kg'+
+      '<dl>'+[
+        ['Bottles Made',per(k=>made(l.id,k))],
+        ['Sold Bottles',per(k=>sold(l.id,k))],
+        ['Shops Sold',z.shops.length?esc(z.shops.join(', ')):'—'],
+        ['Sales',rs(z.v)],
+        ['Payment Deducted',rs(loadPaid(l.id))],
+        ['Balance Due',rs(z.due)]
+      ].map(x=>'<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>').join('')+'</dl></div>';
+  }).join(''):'<p class="muted">No loads yet.</p>';
+
+  const shopRows=D.shops.map(sh=>{
+    const ss=D.sales.filter(s=>s.shop===sh.id);
+    const t=ss.reduce((a,s)=>a+total(s),0),p=ss.reduce((a,s)=>a+paid(s),0);
+    return[esc(sh.name),rs(t),rs(p),rs(Math.max(0,t-p))];
+  });
+  $('#shopSummary').innerHTML=rows(['Shop','Total Sale','Paid','Balance Due'],shopRows);
+
+  $('#loadTable').innerHTML=rows(['Load','Date','Weight (kg)','Purchase','Expenses','Total cost','Status'],D.loads.map(l=>editRow('load',l,[esc(l.number),l.date,l.litres+' kg',rs(l.purchase),rs(l.transport+l.extra),rs(ls(l).cost),ls(l).done?'Completed':'Active'])));
+  $('#bLoad').innerHTML=options(act,'Choose load');
+  $('#rLoad').innerHTML=options(D.loads,'Choose load');
+  $('#saleShop').innerHTML=options(D.shops,'Choose shop');
+  $('#paidLoad').innerHTML=options(D.loads,'Choose Load for initial payment');
+
+  if(!D.bottles.length){
+    $('#bottleTable').innerHTML='<p class="muted">No bottling records yet.</p>';
+  } else {
+    const heads=['Date','Load',...ks.map(k=>sizeName(k))];
+    const bRows=D.bottles.map(x=>editRow('bottle',x,[
+      x.date,
+      esc(D.loads.find(l=>l.id===x.load)?.number||'—'),
+      ...ks.map(k=>Number(x[k])||0)
+    ]));
+    $('#bottleTable').innerHTML=rows(heads,bRows);
+  }
+
+  $('#shopTable').innerHTML=rows(['Shop','Phone','Address'],D.shops.map(x=>editRow('shop',x,[esc(x.name),esc(x.phone),esc(x.address)])));
+  $('#salesTable').innerHTML=rows(['Bill','Date','Shop','Total','Paid','Balance','Print'],D.sales.map(s=>editRow('sale',s,[esc(s.bill),s.date,esc(D.shops.find(x=>x.id===s.shop)?.name),rs(total(s)),rs(paid(s)),rs(Math.max(0,total(s)-paid(s))),'<button type="button" onclick="bill(\''+s.id+'\')">Print</button>'])));
+  $('#paySale').innerHTML=options(D.sales.filter(s=>paid(s)<total(s)-.001),'Choose unpaid bill');
+  refreshPayLoads();
+  $('#payTable').innerHTML=rows(['Date','Shop','Bill','Load','Deducted','Method'],uniquePayments().map(p=>{
+    let s=D.sales.find(x=>x.id===p.sale),sh=D.shops.find(x=>x.id===s?.shop);
+    return editRow('payment',p,[p.date,esc(sh?.name||'—'),esc(s?.bill||'—'),esc(D.loads.find(l=>l.id===p.load)?.number),rs(p.amount),esc(p.method)]);
+  }));
+  const doneTotalCost=done.reduce((a,l)=>a+ls(l).cost,0);
+  const doneTotalSales=done.reduce((a,l)=>a+ls(l).v,0);
+  const doneTotalPaid=done.reduce((a,l)=>a+loadPaid(l.id),0);
+  const doneTotalProfit=doneTotalSales-doneTotalCost;
+  $('#historySummary').innerHTML=[
+    ['Completed Loads',done.length],
+    ['Total Cost',rs(doneTotalCost)],
+    ['Total Sales / Paid',rs(doneTotalSales)+' / '+rs(doneTotalPaid)],
+    ['Net (Sales − Cost)',rs(doneTotalProfit)]
+  ].map(x=>'<div class="card" style="margin:0"><div class="muted">'+x[0]+'</div><div class="stat">'+x[1]+'</div></div>').join('');
+  $('#historyTable').innerHTML=rows(
+    ['Load','Date','Weight (kg)','Bottles Made / Sold','Shops','Cost','Sales','Paid','Due','Profit/Loss','Status'],
+    done.map(l=>{
+      const z=ls(l);
+      const madeTotal=ks.reduce((a,k)=>a+made(l.id,k),0);
+      const soldTotal=ks.reduce((a,k)=>a+sold(l.id,k),0);
+      const paidVal=loadPaid(l.id);
+      const net=z.v-z.cost;
+      return[
+        esc(l.number),
+        l.date,
+        l.litres+' kg',
+        madeTotal+' / '+soldTotal,
+        z.shops.length?esc(z.shops.join(', ')):'—',
+        rs(z.cost),
+        rs(z.v),
+        rs(paidVal),
+        rs(z.due),
+        rs(net),
+        'Completed'
+      ];
+    })
+  );
+  setAutoLoadNumber(0);
+  setAutoBillNumber();
+  refreshSaleBottleOptions();
+  updateBottleLoadBadge();
+}
+
+function refreshPayLoads(){
+  let s=D.sales.find(x=>x.id===$('#paySale').value);
+  let ids=s?[...new Set(s.lines.map(x=>x.load))]:[];
+  const eligible=D.loads.filter(l=>ids.includes(l.id)&&saleLoadDue(s.id,l.id)>.001);
+  $('#payLoad').innerHTML='<option value="">Choose Load</option>'+eligible.map(l=>'<option value="'+l.id+'">'+esc(l.number)+' (Due: '+rs(saleLoadDue(s.id,l.id))+')</option>').join('');
+}
+$('#paySale').onchange=refreshPayLoads;
+
+function addLine(){
+  let d=document.createElement('div');d.className='line';
+  const ks=bottleKinds();
+  let sz=ks.length?ks.map(k=>'<option value="'+k+'">'+sizeName(k)+'</option>').join(''):'<option value="">No bottles added yet</option>';
+  d.innerHTML='<div class="grid"><div><label>Source load</label><select class="ll">'+options(D.loads.filter(l=>!ls(l).done),'Choose load')+'</select></div><div><label>Bottle size</label><select class="kk">'+sz+'</select></div><div><label>Qty</label><input class="qq" type="number" min="1" value="1"></div><div><label>Unit price (Rs)</label><input class="pp" type="number" min="0" step=".01"></div></div><button type="button" class="remove">Remove</button>';
+  d.querySelector('.remove').onclick=()=>d.remove();
+  $('#saleLines').append(d);
+}
+$('#addLine').onclick=addLine;addLine();
+
+$('#loadForm').onsubmit=e=>{
+  e.preventDefault();let f=e.target,n=f.number.value.trim()||('#'+(getMaxLoadNum()+1));
+  if(D.loads.some(x=>x.number===n)){alert('Load number exists. Press Next button.');return}
+  D.loads.push({id:id(),number:n,date:f.date.value,litres:+f.litres.value,purchase:+f.purchase.value,transport:+f.transport.value,extra:+f.extra.value});
+  f.reset();f.date.value=today();save();
+};
+
+$('#bottleForm').onsubmit=e=>{
+  e.preventDefault();
+  const f=e.currentTarget;
+  const loadId=f.elements.namedItem('load')?.value||'';
+  const l=D.loads.find(x=>String(x.id)===String(loadId));
+  const date=f.elements.namedItem('date')?.value||today();
+  if(!loadId||!l){alert('Please choose a Load.');return}
+  const activeSizes=entrySizes.filter(s=>Number(s.qty)>0);
+  if(!activeSizes.length){
+    alert('Please add at least one bottle size and enter its quantity.');
+    return;
+  }
+  for(const s of activeSizes){
+    if(!Number.isInteger(Number(s.qty))){
+      alert('Bottle quantity முழு எண்ணாக (whole number) மட்டுமே இருக்க வேண்டும்.');
+      return;
+    }
+  }
+  const q={};
+  activeSizes.forEach(s=>{
+    const key=s.ml===250?'q250':s.ml===500?'q500':s.ml===1000?'q1000':'custom_'+s.ml;
+    q[key]=(q[key]||0)+Number(s.qty);
+  });
+  // KG bottling limit check turned off per user request
+  D.bottles.push({id:id(),load:l.id,date,...q});
+  entrySizes=[];
+  renderEntrySizes();
+  f.reset();
+  f.elements.namedItem('date').value=today();
+  save();
+};
+
+$('#shopForm').onsubmit=e=>{
+  e.preventDefault();let f=e.target;
+  D.shops.push({id:id(),name:f.name.value,phone:f.phone.value,address:f.address.value});
+  f.reset();save();
+};
+
+$('#saleForm').onsubmit=e=>{
+  e.preventDefault();let f=e.target;
+  let lines=[...document.querySelectorAll('.line')].map(d=>({load:d.querySelector('.ll').value,kind:d.querySelector('.kk').value,qty:+d.querySelector('.qq').value,price:+d.querySelector('.pp').value}));
+  if(!f.shop.value||lines.some(x=>!x.load||!x.kind||x.qty<1||x.price<0)){alert('Fill every bill field');return}
+  for(let x of lines)if(x.qty>made(x.load,x.kind)-sold(x.load,x.kind)){alert('Not enough bottles in selected load');return}
+  let nextBill=f.bill.value.trim()||('BILL-'+String(Math.max(getMaxBillNum()+1, D.sales.length+1)).padStart(4,'0'));
+  let s={id:id(),bill:nextBill,shop:f.shop.value,date:f.date.value,lines,paid:0};
+  let firstPaid=+f.paid.value,paidLoad=f.paidLoad.value;
+  if(firstPaid>0){
+    let cap=lines.filter(x=>x.load===paidLoad).reduce((a,x)=>a+x.qty*x.price,0);
+    if(!paidLoad||firstPaid>cap+.001){alert('Initial payment must match a selected Load');return}
+  }
+  D.sales.push(s);
+  if(firstPaid>0)D.payments.push({id:id(),sale:s.id,load:paidLoad,date:s.date,amount:firstPaid,method:'Paid with bill'});
+  f.reset();f.date.value=today();$('#saleLines').innerHTML='';addLine();save();bill(s.id);
+};
+
+$('#payForm').onsubmit=e=>{
+  e.preventDefault();let f=e.target,s=D.sales.find(x=>x.id===f.sale.value),a=+f.amount.value,loadId=f.load.value;
+  if(!s||!loadId||a>saleLoadDue(s.id,loadId)+.001||!s.lines.some(x=>x.load===loadId)){alert('Amount exceeds load balance');return}
+  D.payments.push({id:id(),sale:s.id,load:loadId,date:f.date.value,amount:a,method:f.method.value});
+  f.reset();f.date.value=today();save();
+};
+
+function printPage(title,body){
+  let w=window.open('','_blank');if(!w){alert('Allow pop-ups to print');return}
+  w.document.write('<html><head><title>'+title+'</title><style>body{font:13px Arial;padding:22px;color:#183326}table{width:100%;border-collapse:collapse;margin-top:15px}td,th{border:1px solid #aaa;padding:7px;text-align:left}</style></head><body>'+body+'<script>onload=()=>print()<\/script></body></html>');
+  w.document.close();
+}
+
+function bill(i){
+  let s=D.sales.find(x=>x.id===i),sh=D.shops.find(x=>x.id===s.shop);
+  let rr=s.lines.map(x=>'<tr><td>'+esc(D.loads.find(l=>l.id===x.load)?.number)+'</td><td>'+esc(sizeName(x.kind))+'</td><td>'+x.qty+'</td><td>'+rs(x.price)+'</td><td>'+rs(x.qty*x.price)+'</td></tr>').join('');
+  printPage(s.bill,'<h1>VM PURE COCONUT OIL — SHOP BILL</h1><p>Bill: '+esc(s.bill)+' | Date: '+s.date+'</p><p>Shop: '+esc(sh?.name||'')+' | '+esc(sh?.phone||'')+'</p><table><tr><th>Load</th><th>Size</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>'+rr+'</table><h3>Total: '+rs(total(s))+'</h3><p>Paid: '+rs(paid(s))+' | Balance: '+rs(Math.max(0,total(s)-paid(s)))+'</p>');
+}
+
+$('#printLoad').onclick=()=>{
+  let l=D.loads.find(x=>x.id===$('#rLoad').value);if(!l)return alert('Select load');
+  let z=ls(l),r=bottleKinds().map(k=>'<tr><td>'+sizeName(k)+'</td><td>'+made(l.id,k)+'</td><td>'+sold(l.id,k)+'</td><td>'+(made(l.id,k)-sold(l.id,k))+'</td></tr>').join('');
+  printPage('Load account','<h1>LOAD ACCOUNT — '+esc(l.number)+'</h1><p>Date '+l.date+' | Oil '+l.litres+' kg</p><h3>Cost '+rs(z.cost)+'</h3><table><tr><th>Size</th><th>Made</th><th>Sold</th><th>Balance</th></tr>'+r+'</table><h3>Sales '+rs(z.v)+' | Paid '+rs(loadPaid(l.id))+' | Due '+rs(z.due)+'</h3>');
+};
+
+$('#printPeriod').onclick=()=>{
+  let a=$('#from').value,b=$('#to').value,s=D.sales.filter(x=>(!a||x.date>=a)&&(!b||x.date<=b));
+  printPage('Sales report','<h1>SALES REPORT</h1><table><tr><th>Date</th><th>Bill</th><th>Shop</th><th>Sales</th><th>Paid</th><th>Due</th></tr>'+s.map(x=>'<tr><td>'+x.date+'</td><td>'+esc(x.bill)+'</td><td>'+esc(D.shops.find(y=>y.id===x.shop)?.name)+'</td><td>'+rs(total(x))+'</td><td>'+rs(paid(x))+'</td><td>'+rs(Math.max(0,total(x)-paid(x)))+'</td></tr>').join('')+'</table>');
+};
+
+function buildHistoryDocumentHtml(){
+  const ks=bottleKinds();
+  const done=D.loads.filter(l=>ls(l).done);
+  const totalCost=done.reduce((a,l)=>a+ls(l).cost,0);
+  const totalSales=done.reduce((a,l)=>a+ls(l).v,0);
+  const totalPaid=done.reduce((a,l)=>a+loadPaid(l.id),0);
+  const totalDue=done.reduce((a,l)=>a+ls(l).due,0);
+  const totalNet=totalSales-totalCost;
+  const blocks=done.map(l=>{
+    const z=ls(l);
+    const sizeRows=ks.map(k=>{
+      const m=made(l.id,k),so=sold(l.id,k);
+      if(m===0&&so===0)return '';
+      return '<tr><td>'+esc(sizeName(k))+'</td><td>'+m+'</td><td>'+so+'</td><td>'+(m-so)+'</td></tr>';
+    }).filter(Boolean).join('')||'<tr><td colspan="4">No bottle breakdown</td></tr>';
+    const loadSales=D.sales.filter(s=>s.lines.some(x=>x.load===l.id));
+    const billRows=loadSales.map(s=>{
+      const sh=D.shops.find(x=>x.id===s.shop);
+      const lineAmt=s.lines.filter(x=>x.load===l.id).reduce((a,x)=>a+x.qty*x.price,0);
+      const linePaid=uniquePayments().filter(p=>p.sale===s.id&&p.load===l.id).reduce((a,p)=>a+(Number(p.amount)||0),0);
+      return '<tr><td>'+esc(s.bill)+'</td><td>'+s.date+'</td><td>'+esc(sh?.name||'—')+'</td><td>'+rs(lineAmt)+'</td><td>'+rs(linePaid)+'</td></tr>';
+    }).join('')||'<tr><td colspan="5">No bills</td></tr>';
+    return '<div style="border:1px solid #ccc;border-radius:10px;padding:14px;margin-bottom:16px;page-break-inside:avoid">'+
+      '<h2 style="margin:0 0 6px">Load '+esc(l.number)+' — Completed</h2>'+
+      '<p style="margin:0 0 10px;color:#444">Date: '+l.date+' | Weight: '+l.litres+' kg | Shops: '+esc(z.shops.join(', ')||'—')+'</p>'+
+      '<p style="margin:0 0 10px"><b>Purchase:</b> '+rs(l.purchase)+' | <b>Transport:</b> '+rs(l.transport)+' | <b>Other:</b> '+rs(l.extra)+' | <b>Total Cost:</b> '+rs(z.cost)+'</p>'+
+      '<p style="margin:0 0 10px"><b>Total Sales:</b> '+rs(z.v)+' | <b>Paid:</b> '+rs(loadPaid(l.id))+' | <b>Due:</b> '+rs(z.due)+' | <b>Net (Sales − Cost):</b> '+rs(z.v-z.cost)+'</p>'+
+      '<h4 style="margin:10px 0 4px">Bottles Summary</h4>'+
+      '<table><tr><th>Size</th><th>Made</th><th>Sold</th><th>Balance</th></tr>'+sizeRows+'</table>'+
+      '<h4 style="margin:12px 0 4px">Invoices / Payments</h4>'+
+      '<table><tr><th>Bill</th><th>Date</th><th>Shop</th><th>Load Sales</th><th>Paid</th></tr>'+billRows+'</table>'+
+    '</div>';
+  }).join('')||'<p>No completed loads yet.</p>';
+  return '<!doctype html><html><head><meta charset="utf-8"><title>Completed Loads History Document</title><style>body{font:13px Arial,sans-serif;padding:24px;color:#183326}table{width:100%;border-collapse:collapse;margin-top:6px;margin-bottom:10px}th,td{border:1px solid #bbb;padding:6px 8px;text-align:left}th{background:#f2f6f4}.sum{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0 20px;padding:12px;background:#f7faf8;border:1px solid #cfe0d8;border-radius:8px}</style></head><body>'+
+    '<h1>VM PURE COCONUT OIL — COMPLETED LOAD HISTORY DOCUMENT</h1>'+
+    '<p>Generated on: '+new Date().toLocaleString('en-GB')+'</p>'+
+    '<div class="sum"><div><b>Completed Loads:</b> '+done.length+'</div><div><b>Total Cost:</b> '+rs(totalCost)+'</div><div><b>Total Sales:</b> '+rs(totalSales)+'</div><div><b>Total Paid:</b> '+rs(totalPaid)+'</div><div><b>Total Due:</b> '+rs(totalDue)+'</div><div><b>Net (Sales − Cost):</b> '+rs(totalNet)+'</div></div>'+
+    blocks+'</body></html>';
+}
+$('#printHistoryDocBtn')?.addEventListener('click',()=>{
+  printPage('Completed Load History Document',buildHistoryDocumentHtml().replace(/^[\s\S]*?<body>/i,'').replace(/<\/body>[\s\S]*$/i,''));
+});
+$('#downloadHistoryDocBtn')?.addEventListener('click',()=>{
+  const html=buildHistoryDocumentHtml();
+  const a=document.createElement('a');
+  const u=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  a.href=u;a.download='vm-completed-loads-history.html';a.click();URL.revokeObjectURL(u);
+});
+
+$('#backup').onclick=()=>{
+  let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:'application/json'}));
+  a.href=u;a.download='vm-oil-backup.json';a.click();URL.revokeObjectURL(u);
+};
+
+$('#restore').onchange=e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  let r=new FileReader();r.onload=()=>{
+    try{
+      let d=JSON.parse(r.result);
+      if(!d||typeof d!=='object')throw new Error('Invalid JSON');
+      if(!Array.isArray(d.loads)||!Array.isArray(d.sales)||!Array.isArray(d.shops))throw new Error('Missing required arrays');
+      d.bottles=Array.isArray(d.bottles)?d.bottles:[];
+      d.payments=Array.isArray(d.payments)?d.payments:[];
+      d.bottlePayments=Array.isArray(d.bottlePayments)?d.bottlePayments:[];
+      const msg='Replace existing records ('+D.loads.length+' loads, '+D.sales.length+' bills) with backup ('+d.loads.length+' loads, '+d.sales.length+' bills)?';
+      if(confirm(msg)){D=d;save()}
+    }catch{alert('Invalid or corrupted backup JSON file.')}
+    finally{e.target.value=''}
+  };
+  r.readAsText(file);
+};
+
+document.querySelectorAll('form input[type=date]').forEach(x=>x.value=today());
+renderEntrySizes();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=>{
+  const SUPABASE_URL='https://idwtwtedwrbsmhzbradn.supabase.co';
+  const SUPABASE_KEY='sb_publishable_fLaU92vZz6n9XFceGwwE_Q_5VW0gK7J';
+  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}});
+  const gate=document.getElementById('authGate'),form=document.getElementById('authForm');
+  const msg=document.getElementById('authMsg'),submit=document.getElementById('authSubmit');
+  const modeBtn=document.getElementById('authMode'),intro=document.getElementById('authIntro');
+  let creating=false,cloudUser=null,saveTimer=null;
+  const REC_K=(typeof K!=='undefined')?K:'waseem_oil_records_v1';
+  const IMG_K=(typeof PHOTO_K!=='undefined')?PHOTO_K:'waseem_owner_photo_v1';
+  const bucket=client.storage.from('waseem-photos');
+  function say(t,bad=true){msg.textContent=t;msg.style.color=bad?'#b42318':'#067a55'}
+  const OWNER_K='waseem_last_owner_id_v1';
+  function showCloudStatus(text,isError=true,withRetry=false){
+    const el=document.getElementById('cloudStatus');
+    if(!el)return;
+    if(!text){el.style.display='none';el.innerHTML='';return}
+    el.style.display='block';
+    el.style.background=isError?'#fee4e2':'#e3f5ed';
+    el.style.color=isError?'#b42318':'#067a55';
+    el.style.borderColor=isError?'#fecdca':'#9ccbb7';
+    if(withRetry){
+      el.innerHTML='<span>'+esc(text)+'</span> <button type="button" id="retryCloudSaveBtn" style="margin-left:10px;min-height:30px;padding:4px 12px;font-size:12px;border-radius:999px;background:#b42318;color:#fff;border:none;cursor:pointer">Retry Save</button>';
+      document.getElementById('retryCloudSaveBtn')?.addEventListener('click',()=>{
+        window.waseemCloudSave?.(pendingCloudRecords || D, true);
+      });
+    }else{
+      el.textContent=text;
+    }
+  }
+  function isValidRecordsObject(obj){
+    if(!obj || typeof obj !== 'object' || Array.isArray(obj)) return false;
+    const reqKeys=['loads','bottles','shops','sales','payments'];
+    for(const k of reqKeys){
+      if(obj[k] !== undefined && !Array.isArray(obj[k])) return false;
+    }
+    if(obj.bottlePayments !== undefined && !Array.isArray(obj.bottlePayments)) return false;
+    return true;
+  }
+  function normalizeRecords(obj){
+    return {
+      loads: Array.isArray(obj?.loads) ? obj.loads : [],
+      bottles: Array.isArray(obj?.bottles) ? obj.bottles : [],
+      shops: Array.isArray(obj?.shops) ? obj.shops : [],
+      sales: Array.isArray(obj?.sales) ? obj.sales : [],
+      payments: Array.isArray(obj?.payments) ? obj.payments : [],
+      bottlePayments: Array.isArray(obj?.bottlePayments) ? obj.bottlePayments : []
+    };
+  }
+  async function loadCloud(user){
+    const {data,error}=await client.from('waseem_app_data').select('records').eq('owner_id',user.id).maybeSingle();
+    if(error)throw error;
+    if(data?.records !== undefined && data?.records !== null){
+      if(!isValidRecordsObject(data.records)){
+        throw new Error('Supabase data format சரியாக இல்லை. பாதுகாப்புக்காக local data மாற்றப்படவில்லை.');
+      }
+      D=normalizeRecords(data.records);
+      localStorage.setItem(OWNER_K,user.id);
+      localStorage.setItem(REC_K,JSON.stringify(D));
+      showCloudStatus('',false);
+    }else{
+      const lastOwner=localStorage.getItem(OWNER_K);
+      let local=null;
+      try{ local=JSON.parse(localStorage.getItem(REC_K)||'null'); }catch{ local=null; }
+      const hasValidLocal=isValidRecordsObject(local)&&((local.loads?.length||0)+(local.sales?.length||0)+(local.shops?.length||0)+(local.bottles?.length||0)>0);
+      if(hasValidLocal && lastOwner && lastOwner===user.id){
+        D=normalizeRecords(local);
+        const {error:upErr}=await client.from('waseem_app_data').upsert({owner_id:user.id,records:D,updated_at:new Date().toISOString()},{onConflict:'owner_id'});
+        if(upErr)throw upErr;
+        localStorage.setItem(REC_K,JSON.stringify(D));
+        showCloudStatus('',false);
+      }else if(hasValidLocal){
+        // Local data exists: NEVER wipe or overwrite localStorage. Keep it safe in memory & localStorage.
+        D=normalizeRecords(local);
+        showCloudStatus('Cloud database-ல் இந்த கணக்கிற்கு data இல்லை. உங்கள் local data பாதுகாப்பாக வைக்கப்பட்டுள்ளது (தானாக overwrite/upload செய்யப்படவில்லை).',false);
+      }else{
+        D={loads:[],bottles:[],shops:[],sales:[],payments:[],bottlePayments:[]};
+        localStorage.setItem(OWNER_K,user.id);
+        showCloudStatus('இந்த கணக்கிற்கு cloud data இன்னும் இல்லை.',false);
+      }
+    }
+  }
+  let pendingCloudRecords=null;
+  let retryTimer=null;
+  window.waseemCloudSave=(records,immediate=false)=>{
+    if(!cloudUser)return;
+    if(!isValidRecordsObject(records)){
+      showCloudStatus('Data format தவறாக உள்ளதால் cloud save நிறுத்தப்பட்டது.',true,false);
+      return;
+    }
+    pendingCloudRecords=normalizeRecords(records);
+    clearTimeout(saveTimer);
+    clearTimeout(retryTimer);
+    const doSave=async()=>{
+      try{
+        const {error}=await client.from('waseem_app_data').upsert({owner_id:cloudUser.id,records:pendingCloudRecords,updated_at:new Date().toISOString()},{onConflict:'owner_id'});
+        if(error)throw error;
+        pendingCloudRecords=null;
+        localStorage.setItem(OWNER_K,cloudUser.id);
+        showCloudStatus('',false);
+      }catch(err){
+        console.error('WASEEM cloud save failed:',err?.message||err);
+        showCloudStatus('Cloud save தோல்வியடைந்தது: '+(err?.message||'Internet அல்லது Supabase அனுமதியைச் சரிபார்க்கவும்.')+' — data பாதுகாப்பாக local-ல் உள்ளது.',true,true);
+      }
+    };
+    if(immediate){ doSave(); }
+    else{ saveTimer=setTimeout(doSave,450); }
+  };
+  window.waseemPhotoLoad=async()=>{
+    if(!cloudUser)return localStorage.getItem(IMG_K);
+    const path=cloudUser.id+'/owner-photo';
+    const {data,error}=await bucket.list(cloudUser.id,{search:'owner-photo'});
+    if(error)throw error;
+    if(!data.some(x=>x.name==='owner-photo'))return null;
+    return bucket.getPublicUrl(path).data.publicUrl+'?v='+Date.now();
+  };
+  window.waseemPhotoUpload=async file=>{
+    if(!cloudUser)throw new Error('Please login first');
+    if(!file.type.startsWith('image/'))throw new Error('Please select an image');
+    const {error}=await bucket.upload(cloudUser.id+'/owner-photo',file,{upsert:true,contentType:file.type});
+    if(error)throw error;
+    return bucket.getPublicUrl(cloudUser.id+'/owner-photo').data.publicUrl+'?v='+Date.now();
+  };
+  window.waseemPhotoDelete=async()=>{
+    if(!cloudUser)throw new Error('Please login first');
+    const {error}=await bucket.remove([cloudUser.id+'/owner-photo']);if(error)throw error;
+  };
+  async function enter(user){
+    cloudUser=user;
+    try{
+      await loadCloud(user);
+      gate.style.display='none';document.body.classList.add('authenticated');
+      await loadOwnerPhoto();renderEntrySizes();render();
+    }catch(err){cloudUser=null;say('Database error: '+(err.message||'Check Supabase table and permissions.'))}
+  }
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();submit.disabled=true;submit.textContent=creating?'Creating...':'Logging in...';say('');
+    const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
+    try{
+      if(creating){
+        const {data,error}=await client.auth.signUp({email,password});if(error)throw error;
+        if(data.session)await enter(data.user);else say('Account created. Email confirmation irundhaal, email link click pannitu login pannunga.',false);
+      }else{
+        const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;await enter(data.user);
+      }
+    }catch(err){say(err.message||'Login failed')}
+    finally{submit.disabled=false;submit.textContent=creating?'Create account':'Login'}
+  });
+
+  const resetBtn=document.getElementById('resetPasswordBtn');
+  if(resetBtn){
+    resetBtn.addEventListener('click',async()=>{
+      const email=document.getElementById('authEmail').value.trim();
+      if(!email){say('Reset link anuppa Email type pannunga.');return}
+      resetBtn.disabled=true;say('');
+      try{
+        sessionStorage.setItem('waseem_recovery_expected','1');
+        const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname+'?type=recovery'});
+        if(error)throw error;
+        say('Password reset link email-ku anuppappattathu.',false);
+      }catch(err){say(err.message||'Password reset failed')}
+      finally{resetBtn.disabled=false}
+    });
+  }
+  modeBtn.addEventListener('click',()=>{
+    creating=!creating;intro.textContent=creating?'புதிய கணக்கை உருவாக்கவும்.':'உங்கள் கணக்கில் Login செய்து தொடரவும்.';
+    submit.textContent=creating?'Create account':'Login';modeBtn.textContent=creating?'Login':'Create account';
+    document.getElementById('authPassword').autocomplete=creating?'new-password':'current-password';
+    document.getElementById('authSwitch').firstChild.textContent=creating?'ஏற்கனவே கணக்கு உள்ளதா? ':'புதிய கணக்கா? ';say('');
+  });
+
+  const signOutBtn=document.getElementById('signOutBtn');
+  if(signOutBtn){
+    signOutBtn.addEventListener('click',async()=>{
+      try{await client.auth.signOut()}catch(err){console.error(err)}
+      cloudUser=null;
+      document.body.classList.remove('authenticated');
+      gate.style.display='flex';
+    });
+  }
+  const recoveryShade=document.getElementById('recoveryShade');
+  const recoveryForm=document.getElementById('recoveryForm');
+  const recoveryMsg=document.getElementById('recoveryMsg');
+  const recoverySubmit=document.getElementById('recoverySubmit');
+  let recoveryMode=false;
+
+  function setRecoveryMsg(t,bad=true){
+    if(!recoveryMsg)return;
+    recoveryMsg.textContent=t;
+    recoveryMsg.style.color=bad?'#b42318':'#067a55';
+  }
+  function openRecoveryModal(){
+    recoveryMode=true;
+    setRecoveryMsg('');
+    if(recoveryShade){
+      recoveryShade.classList.add('open','recovery-active');
+    }
+    const inp=document.getElementById('newPasswordInput');
+    if(inp)inp.focus();
+  }
+  function closeRecoveryModal(){
+    recoveryMode=false;
+    if(recoveryShade){
+      recoveryShade.classList.remove('open','recovery-active');
+    }
+    if(recoveryForm)recoveryForm.reset();
+    setRecoveryMsg('');
+  }
+  document.getElementById('recoveryClose')?.addEventListener('click',closeRecoveryModal);
+  document.getElementById('recoveryCancel')?.addEventListener('click',closeRecoveryModal);
+  recoveryShade?.addEventListener('click',e=>{if(e.target===recoveryShade)closeRecoveryModal()});
+
+  recoveryForm?.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const p1=document.getElementById('newPasswordInput').value;
+    const p2=document.getElementById('confirmPasswordInput').value;
+    if(p1.length<6){setRecoveryMsg('Password குறைந்தது 6 எழுத்துகள் இருக்க வேண்டும்.');return}
+    if(p1!==p2){setRecoveryMsg('இரண்டு password-களும் ஒரே மாதிரி இல்லை.');return}
+    recoverySubmit.disabled=true;
+    recoverySubmit.textContent='Updating...';
+    setRecoveryMsg('');
+    try{
+      const {data,error}=await client.auth.updateUser({password:p1});
+      if(error)throw error;
+      setRecoveryMsg('Password வெற்றிகரமாக மாற்றப்பட்டது! இப்போது தொடரலாம்.',false);
+      setTimeout(async()=>{
+        closeRecoveryModal();
+        const user=data?.user||(await client.auth.getUser()).data?.user;
+        if(user)await enter(user);
+      },900);
+    }catch(err){
+      setRecoveryMsg(err.message||'Password update செய்ய முடியவில்லை.');
+    }finally{
+      recoverySubmit.disabled=false;
+      recoverySubmit.textContent='Update Password';
+    }
+  });
+
+  let handlingRecoveryCode=false;
+
+  client.auth.onAuthStateChange((event,session)=>{
+    if(event==='PASSWORD_RECOVERY'){
+      openRecoveryModal();
+    }
+  });
+
+  (async()=>{
+    try{
+      const hash=location.hash||'';
+      const search=location.search||'';
+      const params=new URLSearchParams(search);
+      const hashParams=new URLSearchParams(hash.startsWith('#')?hash.slice(1):hash);
+      const code=params.get('code');
+      const explicitRecovery=(
+        hashParams.get('type')==='recovery'||
+        params.get('type')==='recovery'||
+        hash.includes('recovery_token')||
+        sessionStorage.getItem('waseem_recovery_expected')==='1'
+      );
+
+      if(code && !handlingRecoveryCode){
+        handlingRecoveryCode=true;
+        const {data:exData,error:exErr}=await client.auth.exchangeCodeForSession(code);
+        params.delete('code');
+        params.delete('type');
+        const cleanSearch=params.toString();
+        history.replaceState(null,'',location.pathname+(cleanSearch?'?'+cleanSearch:'')+hash);
+        if(exErr)throw exErr;
+        if(exData?.session && explicitRecovery){
+          sessionStorage.removeItem('waseem_recovery_expected');
+          openRecoveryModal();
+          return;
+        }
+        if(exData?.session){
+          await enter(exData.session.user);
+          return;
+        }
+      }
+
+      const {data,error}=await client.auth.getSession();
+      if(error)throw error;
+      if(explicitRecovery && data.session){
+        sessionStorage.removeItem('waseem_recovery_expected');
+        openRecoveryModal();
+        return;
+      }
+      if(data.session)await enter(data.session.user);
+    }catch(err){say(err.message||'Unable to check login session')}
+    finally{handlingRecoveryCode=false}
+  })();
+})();
+</script>
+
+<script>
+(()=>{
+const sh=document.getElementById('editShade'),fs=document.getElementById('editFields'),fm=document.getElementById('editForm'),delBtn=document.getElementById('editDelete');let cur=null;
+const inp=(l,n,v,ty='text',ex='')=>'<div class="edit-field"><label>'+l+'</label><input name="'+n+'" type="'+ty+'" value="'+String(v??'').replace(/"/g,'&quot;')+'" '+ex+' required></div>';
+const sel=(l,n,a,v)=>'<div class="edit-field"><label>'+l+'</label><select name="'+n+'" required><option value="">Choose</option>'+a.map(x=>'<option value="'+x.id+'" '+(x.id===v?'selected':'')+'>'+esc(x.number||x.name||x.bill)+'</option>').join('')+'</select></div>';
+function open(ti,r){
+  cur={type:ti,id:r.id};let h='';document.getElementById('editTitle').textContent='Edit '+ti;
+  delBtn.style.display=(ti==='load')?'inline-flex':'none';
+  if(ti==='load')h=inp('Load Number','number',r.number)+inp('Date','date',r.date,'date')+inp('Weight (kg)','litres',r.litres,'number','min=".01" step=".01"')+inp('Purchase','purchase',r.purchase,'number','min="0" step=".01"')+inp('Transport','transport',r.transport,'number','min="0" step=".01"')+inp('Other','extra',r.extra,'number','min="0" step=".01"');
+  if(ti==='bottle'){
+    h=sel('Load','load',D.loads,r.load)+inp('Date','date',r.date,'date');
+    Object.keys(r).forEach(k=>{
+      if(k==='q250'||k==='q500'||k==='q1000'||k.startsWith('custom_')){
+        h+=inp(sizeName(k),k,r[k]||0,'number','min="0" step="1"');
+      }
+    });
+  }
+  if(ti==='shop')h=inp('Shop Name','name',r.name)+inp('Phone','phone',r.phone)+inp('Address','address',r.address);
+  if(ti==='payment')h=sel('Bill','sale',D.sales,r.sale)+sel('Load','load',D.loads,r.load)+inp('Date','date',r.date,'date')+inp('Amount','amount',r.amount,'number','min=".01" step=".01"')+inp('Method','method',r.method||'');
+  if(ti==='sale'){
+    h=inp('Bill','bill',r.bill)+inp('Date','date',r.date,'date')+sel('Shop','shop',D.shops,r.shop);
+    r.lines.forEach((x,i)=>{
+      let opts=bottleKinds().map(k=>'<option value="'+k+'" '+(x.kind===k?'selected':'')+'>'+sizeName(k)+'</option>').join('');
+      h+='<div class="line" style="grid-column:1/-1"><b>Item '+(i+1)+'</b><div class="grid">'+sel('Load','ll'+i,D.loads,x.load)+'<div class="edit-field"><label>Size</label><select name="kk'+i+'">'+opts+'</select></div>'+inp('Qty','qq'+i,x.qty,'number','min="1"')+inp('Price','pp'+i,x.price,'number','min="0" step=".01"')+'</div></div>';
+    });
+  }
+  fs.innerHTML=h;sh.classList.add('open');
+}
+function close(){sh.classList.remove('open');cur=null}
+document.getElementById('editClose').onclick=close;document.getElementById('editCancel').onclick=close;sh.onclick=e=>{if(e.target===sh)close()};
+delBtn.onclick=()=>{
+  if(!cur||cur.type!=='load')return;
+  const loadId=cur.id;
+  close();
+  deleteLoadCascade(loadId);
+};
+document.addEventListener('dblclick',e=>{
+  let tr=e.target.closest('tr.editable-row');if(!tr)return;
+  let a={load:D.loads,bottle:D.bottles,sale:D.sales,payment:D.payments,shop:D.shops}[tr.dataset.editType],r=a?.find(x=>x.id===tr.dataset.editId);
+  if(r)open(tr.dataset.editType,r);
+});
+fm.onsubmit=e=>{
+  e.preventDefault();if(!cur)return;
+  let v=Object.fromEntries(new FormData(fm)),n=k=>Number(v[k]),a={load:D.loads,bottle:D.bottles,sale:D.sales,payment:D.payments,shop:D.shops}[cur.type],r=a.find(x=>x.id===cur.id),ty=cur.type;
+  if(ty==='load'){
+    const newLitres=n('litres');
+    const usedVol=bottleKinds().reduce((a,k)=>a+made(r.id,k)*kindVol(k),0);
+    if(newLitres<=0){alert('Weight (kg) must be greater than 0.');return}
+    if(newLitres+0.001<usedVol){
+      alert('Cannot reduce load weight below already bottled oil ('+usedVol.toFixed(2)+' kg).');
+      return;
+    }
+    if(loadPaid(r.id)>loadSoldValue(r.id)+0.001){
+      alert('Invalid load balance: payments exceed sold value.');
+      return;
+    }
+    const newNum=(v.number||'').trim();
+    if(!newNum){alert('Load Number required.');return}
+    if(D.loads.some(x=>x.id!==r.id && String(x.number).trim().toLowerCase()===newNum.toLowerCase())){
+      alert('Load Number '+newNum+' already exists. Please use a unique Load Number.');
+      return;
+    }
+    Object.assign(r,{number:newNum,date:v.date,litres:newLitres,purchase:n('purchase'),transport:n('transport'),extra:n('extra')});
+  }
+  if(ty==='bottle'){
+    const oldLoadId=r.load;
+    const targetLoadId=v.load;
+    const targetLoad=D.loads.find(x=>x.id===targetLoadId);
+    if(!targetLoad){alert('Please choose a valid Load.');return}
+    const keys=Object.keys(v).filter(k=>k==='q250'||k==='q500'||k==='q1000'||k.startsWith('custom_'));
+    const nextCounts={};
+    for(const k of keys){
+      const numVal=Number(v[k]);
+      if(!Number.isFinite(numVal)||numVal<0||!Number.isInteger(numVal)){
+        alert(sizeName(k)+' quantity முழு எண்ணாக (whole number >= 0) மட்டுமே இருக்க வேண்டும்.');
+        return;
+      }
+      nextCounts[k]=numVal;
+    }
+    const allKinds=new Set([...bottleKinds(),...keys]);
+    // Check stock on OLD load if load changed
+    if(oldLoadId && oldLoadId!==targetLoadId){
+      for(const k of allKinds){
+        const oldRemainingMade=D.bottles.filter(x=>x.load===oldLoadId&&x.id!==r.id).reduce((a,x)=>a+(Number(x[k])||0),0);
+        const oldAlreadySold=sold(oldLoadId,k);
+        if(oldRemainingMade<oldAlreadySold){
+          const oldNum=D.loads.find(x=>x.id===oldLoadId)?.number||oldLoadId;
+          alert('Cannot move this entry: Load '+oldNum+' would have less '+sizeName(k)+' than already sold ('+oldAlreadySold+').');
+          return;
+        }
+      }
+    }
+    // Check stock on TARGET load
+    for(const k of allKinds){
+      const otherMade=D.bottles.filter(x=>x.load===targetLoadId&&x.id!==r.id).reduce((a,x)=>a+(Number(x[k])||0),0);
+      const totalMadeAfter=otherMade+(nextCounts[k]||0);
+      const alreadySold=sold(targetLoadId,k);
+      if(totalMadeAfter<alreadySold){
+        alert('Cannot reduce '+sizeName(k)+' below already sold quantity ('+alreadySold+') for this load.');
+        return;
+      }
+    }
+    r.load=targetLoadId;r.date=v.date;
+    keys.forEach(k=>{r[k]=nextCounts[k]});
+  }
+  if(ty==='shop')Object.assign(r,{name:v.name,phone:v.phone,address:v.address});
+  if(ty==='payment'){
+    const saleObj=D.sales.find(x=>x.id===v.sale);
+    const amount=n('amount');
+    if(!saleObj){alert('Please choose a valid invoice.');return}
+    if(!saleObj.lines.some(x=>x.load===v.load)){
+      alert('Selected Load is not present in this invoice.');
+      return;
+    }
+    if(!Number.isFinite(amount)||amount<=0){
+      alert('Payment amount must be greater than 0.');
+      return;
+    }
+    const lineValue=saleObj.lines.filter(x=>x.load===v.load).reduce((a,x)=>a+(Number(x.qty)||0)*(Number(x.price)||0),0);
+    const otherCollected=uniquePayments().filter(p=>p.id!==r.id&&p.sale===v.sale&&p.load===v.load).reduce((a,p)=>a+(Number(p.amount)||0),0);
+    const maxAllowed=Math.max(0,lineValue-otherCollected);
+    if(amount>maxAllowed+0.001){
+      alert('Payment exceeds remaining balance for this invoice and Load (Max: '+rs(maxAllowed)+').');
+      return;
+    }
+    Object.assign(r,{sale:v.sale,load:v.load,date:v.date,amount,method:v.method});
+  }
+  if(ty==='sale'){
+    let lines=r.lines.map((x,i)=>({...x,load:v['ll'+i],kind:v['kk'+i],qty:n('qq'+i),price:n('pp'+i)}));
+    if(lines.some(x=>!x.load||!x.kind||!Number.isFinite(x.qty)||x.qty<1||!Number.isFinite(x.price)||x.price<0)){
+      alert('Please fill valid Load, bottle size, quantity, and price for every item.');
+      return;
+    }
+    const grouped={};
+    for(const x of lines){
+      const key=x.load+'|'+x.kind;
+      grouped[key]=(grouped[key]||0)+x.qty;
+    }
+    for(const key of Object.keys(grouped)){
+      const [lid,kind]=key.split('|');
+      const totalMade=made(lid,kind);
+      if(totalMade<=0){
+        const lnum=D.loads.find(l=>l.id===lid)?.number||lid;
+        alert('Load '+lnum+' does not have '+sizeName(kind)+' bottles.');
+        return;
+      }
+      const soldElsewhere=D.sales.filter(s=>s.id!==r.id).flatMap(s=>s.lines||[]).filter(x=>x.load===lid&&x.kind===kind).reduce((a,x)=>a+(Number(x.qty)||0),0);
+      if(soldElsewhere+grouped[key]>totalMade){
+        const lnum=D.loads.find(l=>l.id===lid)?.number||lid;
+        alert('Not enough '+sizeName(kind)+' bottles in Load '+lnum+' (Available: '+Math.max(0,totalMade-soldElsewhere)+').');
+        return;
+      }
+    }
+    const paymentsForSale=uniquePayments().filter(p=>p.sale===r.id);
+    const paidByLoad={};
+    for(const p of paymentsForSale){
+      paidByLoad[p.load]=(paidByLoad[p.load]||0)+(Number(p.amount)||0);
+    }
+    for(const lid of Object.keys(paidByLoad)){
+      const newLoadValue=lines.filter(x=>x.load===lid).reduce((a,x)=>a+x.qty*x.price,0);
+      if(newLoadValue+0.001<paidByLoad[lid]){
+        const lnum=D.loads.find(l=>l.id===lid)?.number||lid;
+        alert('Cannot reduce Load '+lnum+' amount below already paid amount ('+rs(paidByLoad[lid])+').');
+        return;
+      }
+    }
+    const newBill=(v.bill||'').trim();
+    if(!newBill){alert('Bill Number required.');return}
+    if(D.sales.some(s=>s.id!==r.id && String(s.bill||'').trim().toLowerCase()===newBill.toLowerCase())){
+      alert('Bill Number '+newBill+' already exists. Please use a unique Bill Number.');
+      return;
+    }
+    Object.assign(r,{bill:newBill,date:v.date,shop:v.shop,lines});
+  }
+  close();save();
+};
+})();
+</script>
+</body>
+</html>
