@@ -310,7 +310,14 @@ body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authe
 
   <section id="history">
     <div class="card">
-      <h2>Completed Load History</h2>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <h2 style="margin:0">Completed Load History</h2>
+        <div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" id="printHistoryDocBtn" class="btn-green">Print History Document</button>
+          <button type="button" id="downloadHistoryDocBtn">Download Document (.html)</button>
+        </div>
+      </div>
+      <div id="historySummary" class="grid" style="margin-bottom:14px"></div>
       <div id="historyTable" class="scroll"></div>
     </div>
   </section>
@@ -436,10 +443,16 @@ function saleLoadDue(saleId,loadId){
 }
 function ls(l){
   let sale=D.sales.filter(s=>s.lines.some(x=>x.load===l.id)),v=loadSoldValue(l.id),ks=bottleKinds();
-  let left=ks.reduce((a,k)=>a+made(l.id,k)-sold(l.id,k),0);
+  let totalMade=ks.reduce((a,k)=>a+made(l.id,k),0);
+  let left=ks.reduce((a,k)=>a+Math.max(0,made(l.id,k)-sold(l.id,k)),0);
   let used=ks.reduce((a,k)=>a+made(l.id,k)*kindVol(k),0);
   let shops=[...new Set(sale.map(s=>D.shops.find(sh=>sh.id===s.shop)?.name).filter(Boolean))];
-  return{sale,v,left,due:loadDue(l.id),cost:l.purchase+l.transport+l.extra,shops,done:l.litres-used<.001&&left===0&&loadDue(l.id)<=.001&&sale.length>0};
+  let due=loadDue(l.id);
+  let paidAmt=loadPaid(l.id);
+  let hasBottlesAndSales=sale.length>0 && totalMade>0;
+  let cashCompleted=v>0 && due<=.001 && paidAmt>=v-.001;
+  let done=hasBottlesAndSales && left===0 && cashCompleted;
+  return{sale,v,paidAmt,left,due,cost:l.purchase+l.transport+l.extra,shops,done};
 }
 function rows(h,arr){return arr.length?'<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+arr.map(x=>'<tr class="editable-row" data-edit-type="'+(x._editType||'')+'" data-edit-id="'+(x._editId||'')+'">'+x.map(y=>'<td>'+y+'</td>').join('')+'</tr>').join('')+'</table>':'<p class="muted">No records yet</p>'}
 function options(a,label){return '<option value="">'+label+'</option>'+a.map(x=>'<option value="'+x.id+'">'+esc(x.number||x.name||x.bill)+'</option>').join('')}
@@ -694,7 +707,39 @@ function render(){
     let s=D.sales.find(x=>x.id===p.sale),sh=D.shops.find(x=>x.id===s?.shop);
     return editRow('payment',p,[p.date,esc(sh?.name||'—'),esc(s?.bill||'—'),esc(D.loads.find(l=>l.id===p.load)?.number),rs(p.amount),esc(p.method)]);
   }));
-  $('#historyTable').innerHTML=rows(['Load','Date','Weight (kg)','Cost','Sales','Status'],done.map(l=>[esc(l.number),l.date,l.litres+' kg',rs(ls(l).cost),rs(ls(l).v),'Completed']));
+  const doneTotalCost=done.reduce((a,l)=>a+ls(l).cost,0);
+  const doneTotalSales=done.reduce((a,l)=>a+ls(l).v,0);
+  const doneTotalPaid=done.reduce((a,l)=>a+loadPaid(l.id),0);
+  const doneTotalProfit=doneTotalSales-doneTotalCost;
+  $('#historySummary').innerHTML=[
+    ['Completed Loads',done.length],
+    ['Total Cost',rs(doneTotalCost)],
+    ['Total Sales / Paid',rs(doneTotalSales)+' / '+rs(doneTotalPaid)],
+    ['Net (Sales − Cost)',rs(doneTotalProfit)]
+  ].map(x=>'<div class="card" style="margin:0"><div class="muted">'+x[0]+'</div><div class="stat">'+x[1]+'</div></div>').join('');
+  $('#historyTable').innerHTML=rows(
+    ['Load','Date','Weight (kg)','Bottles Made / Sold','Shops','Cost','Sales','Paid','Due','Profit/Loss','Status'],
+    done.map(l=>{
+      const z=ls(l);
+      const madeTotal=ks.reduce((a,k)=>a+made(l.id,k),0);
+      const soldTotal=ks.reduce((a,k)=>a+sold(l.id,k),0);
+      const paidVal=loadPaid(l.id);
+      const net=z.v-z.cost;
+      return[
+        esc(l.number),
+        l.date,
+        l.litres+' kg',
+        madeTotal+' / '+soldTotal,
+        z.shops.length?esc(z.shops.join(', ')):'—',
+        rs(z.cost),
+        rs(z.v),
+        rs(paidVal),
+        rs(z.due),
+        rs(net),
+        'Completed'
+      ];
+    })
+  );
   setAutoLoadNumber(0);
   setAutoBillNumber();
   refreshSaleBottleOptions();
@@ -810,6 +855,55 @@ $('#printPeriod').onclick=()=>{
   let a=$('#from').value,b=$('#to').value,s=D.sales.filter(x=>(!a||x.date>=a)&&(!b||x.date<=b));
   printPage('Sales report','<h1>SALES REPORT</h1><table><tr><th>Date</th><th>Bill</th><th>Shop</th><th>Sales</th><th>Paid</th><th>Due</th></tr>'+s.map(x=>'<tr><td>'+x.date+'</td><td>'+esc(x.bill)+'</td><td>'+esc(D.shops.find(y=>y.id===x.shop)?.name)+'</td><td>'+rs(total(x))+'</td><td>'+rs(paid(x))+'</td><td>'+rs(Math.max(0,total(x)-paid(x)))+'</td></tr>').join('')+'</table>');
 };
+
+function buildHistoryDocumentHtml(){
+  const ks=bottleKinds();
+  const done=D.loads.filter(l=>ls(l).done);
+  const totalCost=done.reduce((a,l)=>a+ls(l).cost,0);
+  const totalSales=done.reduce((a,l)=>a+ls(l).v,0);
+  const totalPaid=done.reduce((a,l)=>a+loadPaid(l.id),0);
+  const totalDue=done.reduce((a,l)=>a+ls(l).due,0);
+  const totalNet=totalSales-totalCost;
+  const blocks=done.map(l=>{
+    const z=ls(l);
+    const sizeRows=ks.map(k=>{
+      const m=made(l.id,k),so=sold(l.id,k);
+      if(m===0&&so===0)return '';
+      return '<tr><td>'+esc(sizeName(k))+'</td><td>'+m+'</td><td>'+so+'</td><td>'+(m-so)+'</td></tr>';
+    }).filter(Boolean).join('')||'<tr><td colspan="4">No bottle breakdown</td></tr>';
+    const loadSales=D.sales.filter(s=>s.lines.some(x=>x.load===l.id));
+    const billRows=loadSales.map(s=>{
+      const sh=D.shops.find(x=>x.id===s.shop);
+      const lineAmt=s.lines.filter(x=>x.load===l.id).reduce((a,x)=>a+x.qty*x.price,0);
+      const linePaid=uniquePayments().filter(p=>p.sale===s.id&&p.load===l.id).reduce((a,p)=>a+(Number(p.amount)||0),0);
+      return '<tr><td>'+esc(s.bill)+'</td><td>'+s.date+'</td><td>'+esc(sh?.name||'—')+'</td><td>'+rs(lineAmt)+'</td><td>'+rs(linePaid)+'</td></tr>';
+    }).join('')||'<tr><td colspan="5">No bills</td></tr>';
+    return '<div style="border:1px solid #ccc;border-radius:10px;padding:14px;margin-bottom:16px;page-break-inside:avoid">'+
+      '<h2 style="margin:0 0 6px">Load '+esc(l.number)+' — Completed</h2>'+
+      '<p style="margin:0 0 10px;color:#444">Date: '+l.date+' | Weight: '+l.litres+' kg | Shops: '+esc(z.shops.join(', ')||'—')+'</p>'+
+      '<p style="margin:0 0 10px"><b>Purchase:</b> '+rs(l.purchase)+' | <b>Transport:</b> '+rs(l.transport)+' | <b>Other:</b> '+rs(l.extra)+' | <b>Total Cost:</b> '+rs(z.cost)+'</p>'+
+      '<p style="margin:0 0 10px"><b>Total Sales:</b> '+rs(z.v)+' | <b>Paid:</b> '+rs(loadPaid(l.id))+' | <b>Due:</b> '+rs(z.due)+' | <b>Net (Sales − Cost):</b> '+rs(z.v-z.cost)+'</p>'+
+      '<h4 style="margin:10px 0 4px">Bottles Summary</h4>'+
+      '<table><tr><th>Size</th><th>Made</th><th>Sold</th><th>Balance</th></tr>'+sizeRows+'</table>'+
+      '<h4 style="margin:12px 0 4px">Invoices / Payments</h4>'+
+      '<table><tr><th>Bill</th><th>Date</th><th>Shop</th><th>Load Sales</th><th>Paid</th></tr>'+billRows+'</table>'+
+    '</div>';
+  }).join('')||'<p>No completed loads yet.</p>';
+  return '<!doctype html><html><head><meta charset="utf-8"><title>Completed Loads History Document</title><style>body{font:13px Arial,sans-serif;padding:24px;color:#183326}table{width:100%;border-collapse:collapse;margin-top:6px;margin-bottom:10px}th,td{border:1px solid #bbb;padding:6px 8px;text-align:left}th{background:#f2f6f4}.sum{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0 20px;padding:12px;background:#f7faf8;border:1px solid #cfe0d8;border-radius:8px}</style></head><body>'+
+    '<h1>VM PURE COCONUT OIL — COMPLETED LOAD HISTORY DOCUMENT</h1>'+
+    '<p>Generated on: '+new Date().toLocaleString('en-GB')+'</p>'+
+    '<div class="sum"><div><b>Completed Loads:</b> '+done.length+'</div><div><b>Total Cost:</b> '+rs(totalCost)+'</div><div><b>Total Sales:</b> '+rs(totalSales)+'</div><div><b>Total Paid:</b> '+rs(totalPaid)+'</div><div><b>Total Due:</b> '+rs(totalDue)+'</div><div><b>Net (Sales − Cost):</b> '+rs(totalNet)+'</div></div>'+
+    blocks+'</body></html>';
+}
+$('#printHistoryDocBtn')?.addEventListener('click',()=>{
+  printPage('Completed Load History Document',buildHistoryDocumentHtml().replace(/^[\s\S]*?<body>/i,'').replace(/<\/body>[\s\S]*$/i,''));
+});
+$('#downloadHistoryDocBtn')?.addEventListener('click',()=>{
+  const html=buildHistoryDocumentHtml();
+  const a=document.createElement('a');
+  const u=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  a.href=u;a.download='vm-completed-loads-history.html';a.click();URL.revokeObjectURL(u);
+});
 
 $('#backup').onclick=()=>{
   let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:'application/json'}));
