@@ -222,6 +222,7 @@ body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authe
             </div>
           </div>
 
+          <div id="costFields"></div>
           <div class="add-size-row">
             <button type="button" id="toggleSizeBtn" class="btn-green">+ Add Bottle Size</button>
             <div class="inline-size-adder" id="inlineSizeAdder">
@@ -469,7 +470,7 @@ function ls(l){
   let hasBottlesAndSales=sale.length>0 && totalMade>0;
   let cashCompleted=v>0 && due<=.001 && paidAmt>=v-.001;
   let done=hasBottlesAndSales && left===0 && cashCompleted;
-  return{sale,v,paidAmt,left,due,cost:l.purchase+l.transport+l.extra,shops,done};
+  return{sale,v,paidAmt,left,due,cost:l.purchase+l.transport+l.extra+pack(l.id),shops,done};
 }
 function isLoadDone(loadId){
   const l=D.loads.find(x=>sameId(x.id,loadId));
@@ -495,7 +496,25 @@ $('#bLoad').onchange=updateBottleLoadBadge;
 
 /* Compact Dynamic Bottle Size Entry UI */
 let entrySizes=[];
+function sizeKey(ml){return ml===250?'q250':ml===500?'q500':ml===1000?'q1000':'custom_'+ml}
+function lastCost(k){for(let i=D.bottles.length-1;i>=0;i--){const c=D.bottles[i].pk?.[k];if(c)return c}return{b:0,l:0}}
+function renderCosts(){
+  $('#costFields').innerHTML=entrySizes.map((x,i)=>{
+    const k=sizeKey(x.ml),c=lastCost(k);x.b??=c.b;x.l??=c.l;
+    const f=(n,t)=>'<div><label>'+t+'</label><input type="number" min="0" step=".01" value="'+x[n]+'" oninput="entrySizes['+i+']['+"'"+n+"'"+']=Number(this.value)||0"></div>';
+    return '<div class="grid">'+f('b',sizeName(k)+' bottle price (1)')+f('l',sizeName(k)+' label price (1)')+'</div>';
+  }).join('');
+}
+// oru load-oda empty bottle + label selavu
+function pack(loadId){return D.bottles.filter(x=>sameId(x.load,loadId)).reduce((t,r)=>t+Object.entries(r.pk||{}).reduce((a,[k,c])=>a+(Number(r[k])||0)*(c.b+c.l),0),0)}
+function renderProfit(){
+  let el=$('#profitBox');
+  if(!el){el=document.createElement('div');el.id='profitBox';el.className='card';$('#reports').prepend(el)}
+  const t=D.loads.map(l=>{const z=ls(l);return[esc(l.number),rs(l.purchase+l.transport+l.extra),rs(pack(l.id)),rs(z.cost),rs(z.v),rs(z.v-z.cost),z.left,rs(D.sales.reduce((a,s)=>a+saleLoadDue(s.id,l.id),0))]});
+  el.innerHTML='<h2>Laabam / Nattam</h2>'+(t.length?'<div class="scroll"><table><tr>'+['Load','Oil+Transport+Other','Bottle+Label','Motha Selavu','Sales','Laabam','Vikka Vendiya Bottle','Vara Vendiya Baaki'].map(h=>'<th>'+h+'</th>').join('')+'</tr>'+t.map(r=>'<tr><td>'+r.join('</td><td>')+'</td></tr>').join('')+'</table></div>':'<p class="muted">No records yet</p>');
+}
 function renderEntrySizes(){
+  renderCosts();
   const box=$('#dynamicSizeInputs');
   if(!entrySizes.length){
     box.innerHTML='';
@@ -693,7 +712,7 @@ function render(){
   const ks=bottleKinds();
   const bottleCount=D.bottles.reduce((a,b)=>a+Object.keys(b).filter(k=>k.startsWith('q')||k.startsWith('custom_')).reduce((n,k)=>n+(Number(b[k])||0),0),0);
   const upays=uniquePayments();const salesTotal=D.sales.reduce((a,s)=>a+total(s),0),paidTotal=upays.reduce((a,p)=>a+(+p.amount||0),0),dueTotal=D.sales.reduce((a,s)=>a+Math.max(0,total(s)-paid(s)),0);
-  $('#stats').innerHTML=[['Loads',D.loads.length],['Bottles',bottleCount.toLocaleString('en-LK')],['Total Sales',rs(salesTotal)],['Paid / Balance',rs(paidTotal)+' / '+rs(dueTotal)]].map(x=>'<div class="card"><div class="muted">'+x[0]+'</div><div class="stat">'+x[1]+'</div></div>').join('');
+  $('#stats').innerHTML=[['Loads',D.loads.length],['Bottles',bottleCount.toLocaleString('en-LK')],['Total Sales',rs(salesTotal)],['Paid / Balance',rs(paidTotal)+' / '+rs(dueTotal)],['Laabam',rs(salesTotal-D.loads.reduce((a,l)=>a+ls(l).cost,0))]].map(x=>'<div class="card"><div class="muted">'+x[0]+'</div><div class="stat">'+x[1]+'</div></div>').join('');
 
     $('#loadAcc').innerHTML=act.length?[...act].reverse().map(l=>{
     const z=ls(l),per=f=>ks.map(k=>sizeName(k)+': '+f(k)).filter(t=>!t.endsWith(': 0')).join(', ')||'0';
@@ -821,6 +840,7 @@ function render(){
   const shopCardsEl=$('#shopPayCards');
   if(shopCardsEl)shopCardsEl.innerHTML='';
   $('#payTable').innerHTML=shopBlocks.join('')||'<p class="muted">No records yet</p>';
+  renderProfit();
   const doneTotalCost=done.reduce((a,l)=>a+ls(l).cost,0);
   const doneTotalSales=done.reduce((a,l)=>a+ls(l).v,0);
   const doneTotalPaid=done.reduce((a,l)=>a+loadPaid(l.id),0);
@@ -914,7 +934,8 @@ $('#bottleForm').onsubmit=e=>{
     q[key]=(q[key]||0)+Number(s.qty);
   });
   // KG bottling limit check turned off per user request
-  D.bottles.push({id:id(),load:l.id,date,...q});
+  const pk={};activeSizes.forEach(x=>{pk[sizeKey(x.ml)]={b:x.b||0,l:x.l||0}});
+  D.bottles.push({id:id(),load:l.id,date,...q,pk});
   entrySizes=[];
   renderEntrySizes();
   f.reset();
@@ -1386,7 +1407,7 @@ function open(ti,r){
     h=sel('Load','load',D.loads,r.load)+inp('Date','date',r.date,'date');
     Object.keys(r).forEach(k=>{
       if(k==='q250'||k==='q500'||k==='q1000'||k.startsWith('custom_')){
-        h+=inp(sizeName(k),k,r[k]||0,'number','min="0" step="1"');
+        h+=inp(sizeName(k),k,r[k]||0,'number','min="0" step="1"')+inp(sizeName(k)+' bottle price','pb_'+k,r.pk?.[k]?.b||0,'number','min="0" step=".01"')+inp(sizeName(k)+' label price','pl_'+k,r.pk?.[k]?.l||0,'number','min="0" step=".01"');
       }
     });
   }
@@ -1476,6 +1497,7 @@ fm.onsubmit=e=>{
       }
     }
     r.load=targetLoadId;r.date=v.date;
+    r.pk={};keys.forEach(k=>{r.pk[k]={b:Number(v['pb_'+k])||0,l:Number(v['pl_'+k])||0}});
     keys.forEach(k=>{r[k]=nextCounts[k]});
   }
   if(ty==='shop')Object.assign(r,{name:v.name,phone:v.phone,address:v.address});
