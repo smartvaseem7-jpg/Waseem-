@@ -108,6 +108,7 @@ hr{border:0;border-top:1px solid var(--l)}
 #authMsg{font-size:13px;min-height:20px;margin:10px 0}
 #recoveryShade{z-index:6000!important}
 body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authenticated)>main,body:not(.authenticated)>.edit-shade:not(.recovery-active){display:none!important}
+#billNumberInput{background:#eef3f0;font-weight:700;pointer-events:none}
 </style>
 </head>
 <body>
@@ -259,7 +260,7 @@ body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authe
         <div class="grid">
           <div><label>Shop</label><select name="shop" id="saleShop" required></select></div>
           <div><label>Date</label><input name="date" type="date" required></div>
-          <div><label>Bill Number (Auto)</label><input name="bill" id="billNumberInput" readonly></div>
+          <div><label>Bill Number (Auto)</label><input name="bill" id="billNumberInput" readonly tabindex="-1"></div>
         </div>
         <div id="saleLines"></div>
         <button type="button" id="addLine">+ Add bottle line</button>
@@ -646,7 +647,7 @@ function setAutoBillNumber(){
 function deleteLoadCascade(loadId){
   const l=D.loads.find(x=>sameId(x.id,loadId));
   if(!l)return;
-  if(!confirm('Delete Load '+l.number+'? Ithu delete panna, intha Load-oda Bottles, Sale items, Payments ellam alinjidum! Continue?'))return;
+  if(!confirm('Delete Load '+l.number+'? This will also delete this load\'s bottles, sale items and payments. Continue?'))return;
   D.loads=D.loads.filter(x=>x.id!==loadId);
   D.bottles=D.bottles.filter(x=>!sameId(x.load,loadId));
   if(Array.isArray(D.bottlePayments)){
@@ -926,7 +927,7 @@ $('#loadForm').onsubmit=async e=>{
   e.preventDefault();let f=e.target,n=f.number.value.trim()||('#'+(getMaxLoadNum()+1));
   if(D.loads.some(x=>x.number===n)){alert('Load number exists. Press Next button.');return}
   D.loads.push({id:id(),number:n,date:f.date.value,litres:+f.litres.value,purchase:+f.purchase.value,transport:+f.transport.value,extra:+f.extra.value});
-  if(await save()){f.reset();f.date.value=today();}
+  if(await save()){f.reset();f.date.value=today();setAutoLoadNumber(0);}
 };
 
 $('#bottleForm').onsubmit=async e=>{
@@ -986,7 +987,7 @@ if(s.discount<0||s.discount>gross(s)){alert('Discount cannot be more than the bi
   D.sales.push(s);
   if(firstPaid>0)D.payments.push({id:id(),sale:s.id,load:paidLoad,date:s.date,amount:firstPaid,method:'Paid with bill'});
   if(await save()){
-    f.reset();f.date.value=today();$('#saleLines').innerHTML='';addLine();
+    f.reset();f.date.value=today();$('#saleLines').innerHTML='';addLine();setAutoBillNumber();
     try{bill(s.id)}catch(err){console.error('Bill print error:',err)}
   }
 };
