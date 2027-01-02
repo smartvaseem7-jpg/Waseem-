@@ -430,7 +430,7 @@ async function save(){
   }catch(err){
     console.error('Save failed:',err);
     alert('Cloud save ஆகவில்லை. Internet-ஐ சரிபார்த்து மீண்டும் முயற்சிக்கவும். Data இந்த browser-ல் local-ஆக உள்ளது.');
-    return false;
+    return true; // data local-la irukku; form-a reset pannu
   }
 }
 const sameId=(a,b)=>String(a??'')===String(b??'');
@@ -825,28 +825,37 @@ function render(){
     const sale=D.sales.find(x=>sameId(x.id,p.sale));
     if(!sale)return;
     const key=p.batchId?'batch:'+String(p.batchId):'single:'+String(p.id||[p.sale,p.date,p.amount,p.method||''].join('|'));
-    if(!paymentGroups.has(key))paymentGroups.set(key,{date:p.date||'',shopId:sale.shop,shopName:D.shops.find(sh=>sameId(sh.id,sale.shop))?.name||'—',bills:new Set(),loads:new Set(),amount:0,method:p.method||''});
+    if(!paymentGroups.has(key))paymentGroups.set(key,{date:p.date||'',shopId:sale.shop,shopName:D.shops.find(sh=>sameId(sh.id,sale.shop))?.name||'—',bills:new Set(),loads:new Set(),amount:0,method:p.method||'',ids:[]});
     const g=paymentGroups.get(key);
     g.bills.add(sale.bill||'—');
     const load=D.loads.find(l=>sameId(l.id,p.load));
     if(load)g.loads.add(load.number||'—');
     g.amount+=Number(p.amount)||0;
+    g.ids.push(p.id);
     if(!g.method&&p.method)g.method=p.method;
   });
   const paymentRows=[...paymentGroups.values()].sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-  const payTotal=paymentRows.reduce((sum,p)=>sum+p.amount,0);
-  const shopPayCards=$('#shopPayCards');
-  if(shopPayCards){
-    shopPayCards.innerHTML=D.shops.map(sh=>{
-      const entries=paymentRows.filter(p=>sameId(p.shopId,sh.id));
-      if(!entries.length)return '';
-      return '<div class="shop-pay-card"><div class="sp-name">'+esc(sh.name)+'</div><div class="sp-bal">'+rs(entries.reduce((a,p)=>a+p.amount,0))+'</div><div class="sp-meta">'+entries.length+' payment transaction(s)</div></div>';
+  const shopCardsEl=$('#shopPayCards');
+  if(shopCardsEl)shopCardsEl.innerHTML='';
+  // Shop box: pazhaya payment mela, pudhusu keela
+  $('#payTable').innerHTML=D.shops.map(sh=>{
+    const bills=D.sales.filter(x=>sameId(x.shop,sh.id));
+    if(!bills.length)return '';
+    const billed=bills.reduce((a,x)=>a+total(x),0),due=bills.reduce((a,x)=>a+Math.max(0,total(x)-paid(x)),0);
+    let soFar=0;
+    const trs=paymentRows.filter(p=>sameId(p.shopId,sh.id)).map(p=>{
+      // andha date varaikkum potta bill - munnadi kudutha kaasu
+      const upto=bills.filter(x=>String(x.date)<=String(p.date)).reduce((a,x)=>a+total(x),0);
+      const before=Math.max(0,upto-soFar),after=Math.max(0,before-p.amount);
+      soFar+=p.amount;
+      const edit=p.ids.length===1?' class="editable-row" data-edit-type="payment" data-edit-id="'+p.ids[0]+'"':'';
+      return '<tr'+edit+'><td>'+[esc(p.date||'—'),esc([...p.bills].join(', ')),esc([...p.loads].join(', ')||'—'),rs(before),'<b>'+rs(p.amount)+'</b>',after>.001?'<span class="due-amt">'+rs(after)+'</span>':rs(0),esc(p.method||'—')].join('</td><td>')+'</td></tr>';
     }).join('');
-  }
-  $('#payTable').innerHTML=paymentRows.length
-    ?'<div style="margin-bottom:10px"><b>Total Received (listed payments): '+rs(payTotal)+'</b></div><div class="scroll"><table><tr>'+['Payment Date','Shop','Bill No.','Load','Amount Received','Method / Note'].map(h=>'<th>'+h+'</th>').join('')+'</tr>'+
-      paymentRows.map(p=>'<tr><td>'+esc(p.date||'—')+'</td><td>'+esc(p.shopName)+'</td><td>'+esc([...p.bills].join(', '))+'</td><td>'+esc([...p.loads].join(', ')||'—')+'</td><td><b>'+rs(p.amount)+'</b></td><td>'+esc(p.method||'—')+'</td></tr>').join('')+'</table></div>'
-    :'<p class="muted">No records yet</p>';
+    return '<div style="margin:14px 0;padding:12px;border:1px solid #ddd;border-radius:14px">'+
+      '<h3 style="margin:0 0 6px">'+esc(sh.name)+' · '+(due>.001?'<span class="due-amt">Meethi '+rs(due)+'</span>':'<span class="paid-badge">Paid ✅</span>')+'</h3>'+
+      '<p style="margin:0 0 8px">Motha Bill: '+rs(billed)+' · Kudutha Kaasu: '+rs(billed-due)+'</p>'+
+      (trs?'<div class="scroll"><table><tr>'+['Date','Bill','Load','Munnadi Balance','Paid','Meethi','Method / Note'].map(h=>'<th>'+h+'</th>').join('')+'</tr>'+trs+'</table></div>':'<p class="muted">Innum payment varala</p>')+'</div>';
+  }).join('')||'<p class="muted">No records yet</p>';
   renderProfit();renderStock();
   const doneTotalCost=done.reduce((a,l)=>a+ls(l).cost,0);
   const doneTotalSales=done.reduce((a,l)=>a+ls(l).v,0);
