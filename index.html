@@ -114,14 +114,14 @@ body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authe
 <div id="authGate">
   <div id="authCard">
     <h2>WASEEM Coconut Oil</h2>
-    <p id="authIntro">உங்கள் கணக்கில் Login செய்து தொடரவும்.</p>
+    <p id="authIntro">Log in to your account to continue.</p>
     <form id="authForm">
       <label>Email</label><input id="authEmail" type="email" autocomplete="username" required>
       <label>Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" required>
       <div id="authMsg"></div>
       <button id="authSubmit" type="submit" class="btn-green" style="width:100%">Login</button>
     </form>
-    <p id="authSwitch" style="text-align:center;margin-bottom:0">புதிய கணக்கா? <button id="authMode" type="button" class="remove">Create account</button></p>
+    <p id="authSwitch" style="text-align:center;margin-bottom:0">New here? <button id="authMode" type="button" class="remove">Create account</button></p>
     <p style="text-align:center;margin:8px 0 0"><button id="resetPasswordBtn" type="button" class="remove" style="min-height:36px;padding:6px 14px;font-size:12px">Forgot / Reset Password</button></p>
   </div>
 </div>
@@ -150,7 +150,7 @@ body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authe
     <div class="hero">
       <div class="hero-text">
         <h1><span>VM</span>PURE COCONUT OIL</h1>
-        <p>Load (kg), bottle, கடை sale, vangina payment — ellam clear-ah.</p>
+        <p>Loads (kg), bottles, shop sales and payments, all in one place.</p>
       </div>
       <div class="hero-photo-wrap noprint">
         <input type="file" id="ownerPhotoInput" accept="image/*" hidden>
@@ -159,7 +159,7 @@ body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authe
           <div class="owner-photo-placeholder" id="ownerPhotoPlaceholder">
             <span class="icon">📸</span>
             <b>My Photo</b>
-            <span>Click panni background-removed PNG podunga</span>
+            <span>Click to add a PNG with the background removed</span>
           </div>
         </div>
         <div class="photo-actions" id="photoActionsWrap">
@@ -243,11 +243,11 @@ body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authe
   <div class="card"><h2>Empty Bottle &amp; Label Stock</h2>
 <form id="stockForm"><div class="grid">
 <div><label>Date</label><input name="date" type="date" required></div>
-<div><label>Porul</label><select name="item"><option value="bottle">Empty Bottle</option><option value="label">Label</option></select></div>
+<div><label>Item</label><select name="item"><option value="bottle">Empty Bottle</option><option value="label">Label</option></select></div>
 <div><label>Size (ml)</label><input name="ml" type="number" min="1" step="1" required></div>
-<div><label>Entry</label><select name="type"><option value="buy">Vaanginadhu</option><option value="damage">Damage</option></select></div>
+<div><label>Entry</label><select name="type"><option value="buy">Purchase</option><option value="damage">Damage</option></select></div>
 <div><label>Qty</label><input name="qty" type="number" min="1" step="1" required></div>
-<div><label>Oru piece price (Rs)</label><input name="price" type="number" min="0" step=".01"></div>
+<div><label>Price per piece (Rs)</label><input name="price" type="number" min="0" step=".01"></div>
 </div><p id="stockTotal" class="muted"></p><button>Save Stock</button></form>
 <div id="stockBox"></div></div>
 </section>
@@ -280,7 +280,7 @@ body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authe
 
   <section id="payments">
     <div class="card">
-      <h2>Payment Deduction (Sale-la irundhu Kalikka)</h2>
+      <h2>Payment Deduction (from Sales)</h2>
       <form id="payForm">
         <div class="grid">
           <div><label>Invoice / Shop Bill</label><select name="sale" id="paySale" required></select></div>
@@ -350,10 +350,10 @@ body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authe
 <div id="recoveryShade" class="edit-shade">
   <div class="edit-modal" style="max-width:400px">
     <div class="edit-head">
-      <h2 style="margin:0">புதிய Password அமைக்கவும்</h2>
+      <h2 style="margin:0">Set a new password</h2>
       <button type="button" id="recoveryClose" class="remove">✕</button>
     </div>
-    <p class="muted" style="margin:8px 0 12px">Reset link வழியாக வந்தீர்கள். உங்கள் கணக்கிற்கு புதிய password-ஐ உள்ளிடவும்.</p>
+    <p class="muted" style="margin:8px 0 12px">You opened a reset link. Enter a new password for your account.</p>
     <form id="recoveryForm">
       <label>New Password</label>
       <input id="newPasswordInput" type="password" autocomplete="new-password" minlength="6" required>
@@ -429,7 +429,7 @@ async function save(){
     return true;
   }catch(err){
     console.error('Save failed:',err);
-    alert('Cloud save ஆகவில்லை. Internet-ஐ சரிபார்த்து மீண்டும் முயற்சிக்கவும். Data இந்த browser-ல் local-ஆக உள்ளது.');
+    alert('Cloud save failed. Check your internet and press Retry. Your data is saved in this browser.');
     return true; // data local-la irukku; form-a reset pannu
   }
 }
@@ -525,15 +525,15 @@ function renderStock(){
   const S=D.stock||[],keys=[...new Set(S.map(x=>x.item+'|'+x.k))].sort();
   const table=(h,r)=>'<div class="scroll"><table><tr><th>'+h.join('</th><th>')+'</th></tr>'+r.map(c=>'<tr><td>'+c.join('</td><td>')+'</td></tr>').join('')+'</table></div>';
   const name=(i,k)=>sizeName(k)+(i==='bottle'?' Bottle':' Label');
-  $('#stockBox').innerHTML=!S.length?'<p class="muted">Innum stock podala</p>':
-    '<h3>Meethi Stock</h3>'+table(['Porul','Meethi','Avg Price','Stock Madhippu'],keys.map(x=>{const[i,k]=x.split('|'),n=stockLeft(i,k),v=avgPrice(i,k);return[name(i,k),n<100?'<span class="due-amt">'+n+' ⚠</span>':n,rs(v),rs(Math.max(0,n)*v)]}))+
-    '<h3>Stock History</h3>'+table(['Date','Porul','Entry','Qty','Price','Total',''],[...S].sort((x,y)=>x.date.localeCompare(y.date)).map(x=>[esc(x.date),name(x.item,x.k),x.type==='buy'?'Vaanginadhu':'Damage',x.qty,x.type==='buy'?rs(x.price):'—',x.type==='buy'?rs(x.qty*x.price):'—','<button type="button" onclick="delStock(\''+x.id+'\')">✕</button>']));
+  $('#stockBox').innerHTML=!S.length?'<p class="muted">No stock added yet</p>':
+    '<h3>Stock Remaining</h3>'+table(['Item','Remaining','Avg Price','Stock Value'],keys.map(x=>{const[i,k]=x.split('|'),n=stockLeft(i,k),v=avgPrice(i,k);return[name(i,k),n<100?'<span class="due-amt">'+n+' ⚠</span>':n,rs(v),rs(Math.max(0,n)*v)]}))+
+    '<h3>Stock History</h3>'+table(['Date','Item','Entry','Qty','Price','Total',''],[...S].sort((x,y)=>x.date.localeCompare(y.date)).map(x=>[esc(x.date),name(x.item,x.k),x.type==='buy'?'Purchase':'Damage',x.qty,x.type==='buy'?rs(x.price):'—',x.type==='buy'?rs(x.qty*x.price):'—','<button type="button" onclick="delStock(\''+x.id+'\')">✕</button>']));
 }
-window.delStock=i=>{if(!confirm('Indha stock entry-a azhikkavaa?'))return;D.stock=D.stock.filter(x=>x.id!==i);save()};
+window.delStock=i=>{if(!confirm('Delete this stock entry?'))return;D.stock=D.stock.filter(x=>x.id!==i);save()};
 $('#stockForm').oninput=e=>{const f=e.currentTarget;$('#stockTotal').textContent=f.type.value==='buy'?'Total: '+rs(f.qty.value*f.price.value):''};
 $('#stockForm').onsubmit=e=>{
   e.preventDefault();const f=e.target,type=f.type.value,k=sizeKey(+f.ml.value),qty=+f.qty.value,price=+f.price.value;
-  if(type==='buy'&&!(price>0)){alert('Oru piece price podunga');return}
+  if(type==='buy'&&!(price>0)){alert('Enter the price per piece');return}
   (D.stock??=[]).push({id:id(),date:f.date.value,item:f.item.value,type,k,qty,price:type==='buy'?price:0});
   f.qty.value='';f.price.value='';$('#stockTotal').textContent='';save();
 };
@@ -544,7 +544,7 @@ function renderProfit(){
   let el=$('#profitBox');
   if(!el){el=document.createElement('div');el.id='profitBox';el.className='card';$('#reports').prepend(el)}
   const t=D.loads.map(l=>{const z=ls(l);return[esc(l.number),rs(l.purchase+l.transport+l.extra),rs(pack(l.id)),rs(z.cost),rs(z.v),rs(z.v-z.cost),z.left,rs(D.sales.reduce((a,s)=>a+saleLoadDue(s.id,l.id),0))]});
-  el.innerHTML='<h2>Laabam / Nattam</h2>'+(t.length?'<div class="scroll"><table><tr>'+['Load','Oil+Transport+Other','Bottle+Label','Motha Selavu','Sales','Laabam','Vikka Vendiya Bottle','Vara Vendiya Baaki'].map(h=>'<th>'+h+'</th>').join('')+'</tr>'+t.map(r=>'<tr><td>'+r.join('</td><td>')+'</td></tr>').join('')+'</table></div>':'<p class="muted">No records yet</p>');
+  el.innerHTML='<h2>Profit / Loss</h2>'+(t.length?'<div class="scroll"><table><tr>'+['Load','Oil+Transport+Other','Bottle+Label','Total Cost','Sales','Profit','Unsold Bottles','Balance to Collect'].map(h=>'<th>'+h+'</th>').join('')+'</tr>'+t.map(r=>'<tr><td>'+r.join('</td><td>')+'</td></tr>').join('')+'</table></div>':'<p class="muted">No records yet</p>');
 }
 function renderEntrySizes(){
   const box=$('#dynamicSizeInputs');
@@ -583,7 +583,7 @@ $('#addSizeBtn').onclick=()=>{
   const inp=$('#newSizeMl');
   const ml=Number(inp.value);
   if(!Number.isInteger(ml)||ml<=0){
-    alert('Valid bottle size (ml) type pannunga. Utharanam: 350, 250, 500, 1000');
+    alert('Enter a valid bottle size (ml). Example: 350, 250, 500, 1000');
     inp.focus();
     return;
   }
@@ -744,15 +744,18 @@ function render(){
   const ks=bottleKinds();
   const bottleCount=D.bottles.reduce((a,b)=>a+Object.keys(b).filter(k=>k.startsWith('q')||k.startsWith('custom_')).reduce((n,k)=>n+(Number(b[k])||0),0),0);
   const upays=uniquePayments();const salesTotal=D.sales.reduce((a,s)=>a+total(s),0),paidTotal=upays.reduce((a,p)=>a+(+p.amount||0),0),dueTotal=D.sales.reduce((a,s)=>a+Math.max(0,total(s)-paid(s)),0);
-  $('#stats').innerHTML=[['Loads',D.loads.length],['Bottles',bottleCount.toLocaleString('en-LK')],['Total Sales',rs(salesTotal)],['Paid / Balance',rs(paidTotal)+' / '+rs(dueTotal)],['Laabam',rs(salesTotal-damageCost()-D.loads.reduce((a,l)=>a+ls(l).cost,0))]].map(x=>'<div class="card"><div class="muted">'+x[0]+'</div><div class="stat">'+x[1]+'</div></div>').join('');
+  $('#stats').innerHTML=[['Loads',D.loads.length],['Bottles',bottleCount.toLocaleString('en-LK')],['Total Sales',rs(salesTotal)],['Paid / Balance',rs(paidTotal)+' / '+rs(dueTotal)],['Profit',rs(salesTotal-damageCost()-D.loads.reduce((a,l)=>a+ls(l).cost,0))]].map(x=>'<div class="card"><div class="muted">'+x[0]+'</div><div class="stat">'+x[1]+'</div></div>').join('');
 
     $('#loadAcc').innerHTML=act.length?[...act].reverse().map(l=>{
     const z=ls(l),sizes=ks.filter(k=>made(l.id,k)||sold(l.id,k));
-    const cell=(t,v,c)=>'<div style="flex:1;min-width:90px"><div class="muted">'+t+'</div><b class="'+(c||'')+'">'+v+'</b></div>';
-    return '<div class="acc"><div style="display:flex;justify-content:space-between"><b>Load '+esc(l.number)+' · '+l.litres+' kg</b><span class="tag">Active</span></div>'+
-      (sizes.length?'<table style="width:100%;margin:8px 0"><tr><th>Size</th><th>Made</th><th>Sold</th><th>Meethi</th></tr>'+sizes.map(k=>'<tr><td>'+sizeName(k)+'</td><td>'+made(l.id,k)+'</td><td>'+sold(l.id,k)+'</td><td><b>'+(made(l.id,k)-sold(l.id,k))+'</b></td></tr>').join('')+'</table>':'<p class="muted">Innum bottle podala</p>')+
-      '<div style="display:flex;flex-wrap:wrap;gap:8px">'+cell('Sales',rs(z.v))+cell('Vandha Kaasu',rs(loadPaid(l.id)))+cell('Baaki',rs(z.due),z.due>.001?'due-amt':'')+'</div>'+
-      '<div class="muted" style="margin-top:6px">Shops: '+(z.shops.length?esc(z.shops.join(', ')):'—')+'</div></div>';
+    const sum=f=>sizes.reduce((a,k)=>a+f(l.id,k),0),profit=z.v-z.cost;
+    const line=(t,v,c)=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #8883"><span>'+t+'</span><b class="'+(c||'')+'">'+v+'</b></div>';
+    return '<div class="acc" style="margin-bottom:14px;padding:14px"><div style="display:flex;justify-content:space-between"><b>Load '+esc(l.number)+' · '+l.litres+' kg</b><span class="tag">Active</span></div>'+
+      line('Bottles Made',sum(made))+line('Bottles Sold',sum(sold))+line('Bottles Left',sum(made)-sum(sold))+
+      (sizes.length?'<div class="muted" style="padding:6px 0">'+sizes.map(k=>sizeName(k)+': '+sold(l.id,k)+' sold of '+made(l.id,k)).join('<br>')+'</div>':'')+
+      line('Total Sales',rs(z.v))+line('Paid',rs(loadPaid(l.id)))+line('Balance',rs(z.due),z.due>.001?'due-amt':'')+
+      line(profit<0?'Loss':'Profit',rs(Math.abs(profit)),profit<0?'due-amt':'')+
+      '<div class="muted" style="margin-top:8px">Shops: '+(z.shops.length?esc(z.shops.join(', ')):'—')+'</div></div>';
   }).join(''):'<p class="muted">No active loads. Completed loads are in History.</p>';
 
   const shopRows=[];
@@ -852,9 +855,9 @@ function render(){
       return '<tr'+edit+'><td>'+[esc(p.date||'—'),esc([...p.bills].join(', ')),esc([...p.loads].join(', ')||'—'),rs(before),'<b>'+rs(p.amount)+'</b>',after>.001?'<span class="due-amt">'+rs(after)+'</span>':rs(0),esc(p.method||'—')].join('</td><td>')+'</td></tr>';
     }).join('');
     return '<div style="margin:14px 0;padding:12px;border:1px solid #ddd;border-radius:14px">'+
-      '<h3 style="margin:0 0 6px">'+esc(sh.name)+' · '+(due>.001?'<span class="due-amt">Meethi '+rs(due)+'</span>':'<span class="paid-badge">Paid ✅</span>')+'</h3>'+
-      '<p style="margin:0 0 8px">Motha Bill: '+rs(billed)+' · Kudutha Kaasu: '+rs(billed-due)+'</p>'+
-      (trs?'<div class="scroll"><table><tr>'+['Date','Bill','Load','Munnadi Balance','Paid','Meethi','Method / Note'].map(h=>'<th>'+h+'</th>').join('')+'</tr>'+trs+'</table></div>':'<p class="muted">Innum payment varala</p>')+'</div>';
+      '<h3 style="margin:0 0 6px">'+esc(sh.name)+' · '+(due>.001?'<span class="due-amt">Balance '+rs(due)+'</span>':'<span class="paid-badge">Paid ✅</span>')+'</h3>'+
+      '<p style="margin:0 0 8px">Total Billed: '+rs(billed)+' · Total Paid: '+rs(billed-due)+'</p>'+
+      (trs?'<div class="scroll"><table><tr>'+['Date','Bill','Load','Previous Balance','Paid','Remaining','Method / Note'].map(h=>'<th>'+h+'</th>').join('')+'</tr>'+trs+'</table></div>':'<p class="muted">No payments yet</p>')+'</div>';
   }).join('')||'<p class="muted">No records yet</p>';
   renderProfit();renderStock();
   const doneTotalCost=done.reduce((a,l)=>a+ls(l).cost,0);
@@ -940,7 +943,7 @@ $('#bottleForm').onsubmit=async e=>{
   }
   for(const s of activeSizes){
     if(!Number.isInteger(Number(s.qty))){
-      alert('Bottle quantity முழு எண்ணாக (whole number) மட்டுமே இருக்க வேண்டும்.');
+      alert('Bottle quantity must be a whole number.');
       return;
     }
   }
@@ -951,7 +954,7 @@ $('#bottleForm').onsubmit=async e=>{
   });
   // KG bottling limit check turned off per user request
   const pk={},short=[];activeSizes.forEach(x=>{const k=sizeKey(x.ml);pk[k]={b:avgPrice('bottle',k),l:avgPrice('label',k)};const n=q[k];if(stockLeft('bottle',k)<n||stockLeft('label',k)<n)short.push(sizeName(k))});
-  if(short.length&&!confirm('Stock pathaadhu: '+short.join(', ')+'. Appadiye save pannavaa?'))return;
+  if(short.length&&!confirm('Not enough stock: '+short.join(', ')+'. Save anyway?'))return;
   D.bottles.push({id:id(),load:l.id,date,...q,pk,st:true});
   if(await save()){
     entrySizes=[];
@@ -974,7 +977,7 @@ $('#saleForm').onsubmit=async e=>{
   for(let x of lines)if(x.qty>made(x.load,x.kind)-sold(x.load,x.kind)){alert('Not enough bottles in selected load');return}
   let nextBill=f.bill.value.trim()||('BILL-'+String(Math.max(getMaxBillNum()+1, D.sales.length+1)).padStart(4,'0'));
   let s={id:id(),bill:nextBill,shop:f.shop.value,date:f.date.value,lines,paid:0,discount:+f.discount.value||0};
-if(s.discount<0||s.discount>gross(s)){alert('Discount bill amount-a vida adhigama irukka koodaadhu');return}
+if(s.discount<0||s.discount>gross(s)){alert('Discount cannot be more than the bill amount');return}
   let firstPaid=+f.paid.value,paidLoad=f.paidLoad.value;
   if(firstPaid>0){
     let cap=lines.filter(x=>sameId(x.load,paidLoad)).reduce((a,x)=>a+lineVal(s,x),0);
@@ -1178,7 +1181,7 @@ renderEntrySizes();
     if(error)throw error;
     if(data?.records !== undefined && data?.records !== null){
       if(!isValidRecordsObject(data.records)){
-        throw new Error('Supabase data format சரியாக இல்லை. பாதுகாப்புக்காக local data மாற்றப்படவில்லை.');
+        throw new Error('Invalid Supabase data format. Local data was not changed, to keep it safe.');
       }
       D=normalizeRecords(data.records);
       localStorage.setItem(OWNER_K,user.id);
@@ -1198,11 +1201,11 @@ renderEntrySizes();
       }else if(hasValidLocal){
         // Local data exists: NEVER wipe or overwrite localStorage. Keep it safe in memory & localStorage.
         D=normalizeRecords(local);
-        showCloudStatus('Cloud database-ல் இந்த கணக்கிற்கு data இல்லை. உங்கள் local data பாதுகாப்பாக வைக்கப்பட்டுள்ளது (தானாக overwrite/upload செய்யப்படவில்லை).',false);
+        showCloudStatus('No cloud data for this account. Your local data is kept safe (not overwritten or uploaded).',false);
       }else{
         D={loads:[],bottles:[],shops:[],sales:[],payments:[],bottlePayments:[]};
         localStorage.setItem(OWNER_K,user.id);
-        showCloudStatus('இந்த கணக்கிற்கு cloud data இன்னும் இல்லை.',false);
+        showCloudStatus('No cloud data for this account yet.',false);
       }
     }
   }
@@ -1211,7 +1214,7 @@ renderEntrySizes();
   window.waseemCloudSave=async(records,immediate=false)=>{
     if(!cloudUser)throw new Error('Please login first');
     if(!isValidRecordsObject(records)){
-      showCloudStatus('Data format தவறாக உள்ளதால் cloud save நிறுத்தப்பட்டது.',true,false);
+      showCloudStatus('Cloud save stopped because the data format is invalid.',true,false);
       throw new Error('Invalid data format');
     }
     const snapshot=normalizeRecords(records);
@@ -1233,13 +1236,13 @@ renderEntrySizes();
       try{return await doSave()}
       catch(err){
         console.error('WASEEM cloud save failed:',err?.message||err);
-        showCloudStatus('Cloud save தோல்வியடைந்தது: '+(err?.message||'Internet அல்லது Supabase அனுமதியைச் சரிபார்க்கவும்.')+' — data local-ல் உள்ளது.',true,true);
+        showCloudStatus('Cloud save failed: '+(err?.message||'Check your internet or Supabase permissions.')+' — your data is on this device.',true,true);
         throw err;
       }
     }
     saveTimer=setTimeout(()=>{doSave().catch(err=>{
       console.error('WASEEM cloud save failed:',err?.message||err);
-      showCloudStatus('Cloud save தோல்வியடைந்தது: '+(err?.message||'Internet அல்லது Supabase அனுமதியைச் சரிபார்க்கவும்.')+' — data local-ல் உள்ளது.',true,true);
+      showCloudStatus('Cloud save failed: '+(err?.message||'Check your internet or Supabase permissions.')+' — your data is on this device.',true,true);
     })},450);
     return true;
   };
@@ -1276,7 +1279,7 @@ renderEntrySizes();
     try{
       if(creating){
         const {data,error}=await client.auth.signUp({email,password});if(error)throw error;
-        if(data.session)await enter(data.user);else say('Account created. Email confirmation irundhaal, email link click pannitu login pannunga.',false);
+        if(data.session)await enter(data.user);else say('Account created. If email confirmation is required, click the link in your email, then log in.',false);
       }else{
         const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;await enter(data.user);
       }
@@ -1288,7 +1291,7 @@ renderEntrySizes();
   if(resetBtn){
     resetBtn.addEventListener('click',async()=>{
       const email=document.getElementById('authEmail').value.trim();
-      if(!email){say('Reset link anuppa Email type pannunga.');return}
+      if(!email){say('Enter your email to get a reset link.');return}
       resetBtn.disabled=true;say('');
       try{
         sessionStorage.setItem('waseem_recovery_expected','1');
@@ -1300,10 +1303,10 @@ renderEntrySizes();
     });
   }
   modeBtn.addEventListener('click',()=>{
-    creating=!creating;intro.textContent=creating?'புதிய கணக்கை உருவாக்கவும்.':'உங்கள் கணக்கில் Login செய்து தொடரவும்.';
+    creating=!creating;intro.textContent=creating?'Create a new account.':'Log in to your account to continue.';
     submit.textContent=creating?'Create account':'Login';modeBtn.textContent=creating?'Login':'Create account';
     document.getElementById('authPassword').autocomplete=creating?'new-password':'current-password';
-    document.getElementById('authSwitch').firstChild.textContent=creating?'ஏற்கனவே கணக்கு உள்ளதா? ':'புதிய கணக்கா? ';say('');
+    document.getElementById('authSwitch').firstChild.textContent=creating?'Already have an account? ':'New here? ';say('');
   });
 
   const signOutBtn=document.getElementById('signOutBtn');
@@ -1351,22 +1354,22 @@ renderEntrySizes();
     e.preventDefault();
     const p1=document.getElementById('newPasswordInput').value;
     const p2=document.getElementById('confirmPasswordInput').value;
-    if(p1.length<6){setRecoveryMsg('Password குறைந்தது 6 எழுத்துகள் இருக்க வேண்டும்.');return}
-    if(p1!==p2){setRecoveryMsg('இரண்டு password-களும் ஒரே மாதிரி இல்லை.');return}
+    if(p1.length<6){setRecoveryMsg('Password must be at least 6 characters.');return}
+    if(p1!==p2){setRecoveryMsg('The two passwords do not match.');return}
     recoverySubmit.disabled=true;
     recoverySubmit.textContent='Updating...';
     setRecoveryMsg('');
     try{
       const {data,error}=await client.auth.updateUser({password:p1});
       if(error)throw error;
-      setRecoveryMsg('Password வெற்றிகரமாக மாற்றப்பட்டது! இப்போது தொடரலாம்.',false);
+      setRecoveryMsg('Password changed. You can continue now.',false);
       setTimeout(async()=>{
         closeRecoveryModal();
         const user=data?.user||(await client.auth.getUser()).data?.user;
         if(user)await enter(user);
       },900);
     }catch(err){
-      setRecoveryMsg(err.message||'Password update செய்ய முடியவில்லை.');
+      setRecoveryMsg(err.message||'Could not update the password.');
     }finally{
       recoverySubmit.disabled=false;
       recoverySubmit.textContent='Update Password';
@@ -1502,7 +1505,7 @@ fm.onsubmit=e=>{
     for(const k of keys){
       const numVal=Number(v[k]);
       if(!Number.isFinite(numVal)||numVal<0||!Number.isInteger(numVal)){
-        alert(sizeName(k)+' quantity முழு எண்ணாக (whole number >= 0) மட்டுமே இருக்க வேண்டும்.');
+        alert(sizeName(k)+' quantity must be a whole number (0 or more).');
         return;
       }
       nextCounts[k]=numVal;
@@ -1589,7 +1592,7 @@ fm.onsubmit=e=>{
     }
     for(const lid of Object.keys(paidByLoad)){
       const draft={lines,discount:+v.disc||0};
-    if(draft.discount<0||draft.discount>gross(draft)){alert('Discount sariyaa illa');return}
+    if(draft.discount<0||draft.discount>gross(draft)){alert('Invalid discount');return}
     const newLoadValue=lines.filter(x=>sameId(x.load,lid)).reduce((a,x)=>a+lineVal(draft,x),0);
       if(newLoadValue+0.001<paidByLoad[lid]){
         const lnum=D.loads.find(l=>l.id===lid)?.number||lid;
@@ -1604,7 +1607,7 @@ fm.onsubmit=e=>{
       return;
     }
     const disc=+v.disc||0;
-    if(disc<0||disc>gross({lines})){alert('Discount sariyaa illa');return}
+    if(disc<0||disc>gross({lines})){alert('Invalid discount');return}
     Object.assign(r,{bill:newBill,date:v.date,shop:v.shop,lines,discount:disc});
   }
   close();save();
