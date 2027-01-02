@@ -769,8 +769,6 @@ function render(){
   $('#paySale').innerHTML='<option value="">Choose Shop (Pending Balance)</option>'+shopPayOptions.join('');
   refreshPayLoads();
 
-  const shopPayRows=[];
-  const shopPayClasses=[];
   const activeSaleIds=new Set(activeSales.map(s=>String(s.id)));
   const activePays=uniquePayments()
     .filter(p=>activeSaleIds.has(String(p.sale)));
@@ -780,67 +778,45 @@ function render(){
     if(!paysBySale.has(k))paysBySale.set(k,[]);
     paysBySale.get(k).push(p);
   });
-  const runningAfterByPayId=new Map();
-  paysBySale.forEach((list,saleKey)=>{
-    const s=activeSales.find(x=>String(x.id)===saleKey);
-    if(!s)return;
-    const ordered=[...list].sort((a,b)=>{
-      const dc=String(a.date||'').localeCompare(String(b.date||''));
-      if(dc!==0)return dc;
-      return String(a.id||'').localeCompare(String(b.id||''));
+  // Shop > bill > payments (pazhaya payment mela, pudhusu keela)
+  const shopBlocks=[];
+  D.shops.forEach(sh=>{
+    const bills=activeSales.filter(s=>sameId(s.shop,sh.id));
+    if(!bills.length)return;
+    const shopDue=bills.reduce((a,s)=>a+Math.max(0,total(s)-paid(s)),0);
+    const badge=d=>d>.001?'<span class="due-amt">Meethi '+rs(d)+'</span>':'<span class="paid-badge">Paid ✅</span>';
+    let html='<div style="margin:14px 0;padding:12px;border:1px solid #ddd;border-radius:14px">'+
+      '<h3 style="margin:0 0 8px">'+esc(sh.name)+' · '+badge(shopDue)+'</h3>';
+    bills.forEach(s=>{
+      const billTotal=total(s);
+      let rem=billTotal;
+      const data=[],cls=[];
+      // sort stable: ore date-na entry panna order appadiye irukkum
+      activePays.filter(x=>sameId(x.sale,s.id))
+        .sort((x,y)=>String(x.date||'').localeCompare(String(y.date||'')))
+        .forEach(x=>{
+          const before=rem;
+          rem=Math.max(0,rem-(Number(x.amount)||0));
+          const row=[
+            esc(x.date||'—'),
+            esc(D.loads.find(l=>sameId(l.id,x.load))?.number||'—'),
+            rs(before),
+            rs(x.amount),
+            rem>.001?'<span class="due-amt">'+rs(rem)+'</span>':rs(0),
+            esc(x.method||'—')
+          ];
+          editRow('payment',x,row);
+          data.push(row);
+          cls.push(rem>.001?'due-row':'');
+        });
+      html+='<p style="margin:10px 0 4px"><b>'+esc(s.bill||'—')+'</b> · Bill: '+rs(billTotal)+' · Paid: '+rs(paid(s))+' · '+badge(Math.max(0,billTotal-paid(s)))+'</p>'+
+        (data.length?'<div class="scroll">'+rows(['Date','Load','Munnadi Balance','Paid','Meethi','Method / Note'],data,cls)+'</div>':'<p class="muted">Innum payment varala</p>');
     });
-    let rem=total(s);
-    ordered.forEach((p,idx)=>{
-      rem=Math.max(0,rem-(Number(p.amount)||0));
-      runningAfterByPayId.set(p.id?String(p.id):saleKey+'#'+idx,rem);
-    });
-  });
-  const sortedActivePays=[...activePays].sort((a,b)=>{
-    const dc=String(b.date||'').localeCompare(String(a.date||''));
-    if(dc!==0)return dc;
-    return String(b.id||'').localeCompare(String(a.id||''));
-  });
-  sortedActivePays.forEach((p,idx)=>{
-    const s=activeSales.find(x=>sameId(x.id,p.sale));
-    if(!s)return;
-    const sh=D.shops.find(x=>sameId(x.id,s.shop));
-    const loadNum=D.loads.find(l=>sameId(l.id,p.load))?.number||'—';
-    const billTotal=total(s);
-    const key=p.id?String(p.id):String(p.sale)+'#'+idx;
-    const afterBal=runningAfterByPayId.has(key)?runningAfterByPayId.get(key):Math.max(0,billTotal-paid(s));
-    const rowData=[
-      esc(p.date||'—'),
-      esc(sh?.name||'—'),
-      esc(s.bill||'—')+' <small class="muted">('+esc(loadNum)+')</small>',
-      rs(p.amount),
-      rs(billTotal),
-      afterBal>.001?'<span class="due-amt">'+rs(afterBal)+'</span>':rs(0),
-      esc(p.method||'—')
-    ];
-    editRow('payment',p,rowData);
-    shopPayRows.push(rowData);
-    shopPayClasses.push(afterBal>.001?'due-row':'');
+    shopBlocks.push(html+'</div>');
   });
   const shopCardsEl=$('#shopPayCards');
-  if(shopCardsEl){
-    const cards=[];
-    D.shops.forEach(sh=>{
-      const openBills=activeSales.filter(s=>sameId(s.shop,sh.id));
-      if(!openBills.length)return;
-      const sTot=openBills.reduce((a,s)=>a+total(s),0);
-      const sPaid=openBills.reduce((a,s)=>a+paid(s),0);
-      const sDue=Math.max(0,sTot-sPaid);
-      cards.push(
-        '<div class="shop-pay-card">'+
-          '<div class="sp-name">'+esc(sh.name)+'</div>'+
-          '<div class="sp-bal">Balance: '+rs(sDue)+'</div>'+
-          '<div class="sp-meta">'+openBills.length+' active bill · Paid '+rs(sPaid)+'</div>'+
-        '</div>'
-      );
-    });
-    shopCardsEl.innerHTML=cards.join('');
-  }
-  $('#payTable').innerHTML=rows(['Paid Date','Shop','Bill (Load)','Paid Amount','Bill Total','Balance Due','Method / Note'],shopPayRows,shopPayClasses);
+  if(shopCardsEl)shopCardsEl.innerHTML='';
+  $('#payTable').innerHTML=shopBlocks.join('')||'<p class="muted">No records yet</p>';
   const doneTotalCost=done.reduce((a,l)=>a+ls(l).cost,0);
   const doneTotalSales=done.reduce((a,l)=>a+ls(l).v,0);
   const doneTotalPaid=done.reduce((a,l)=>a+loadPaid(l.id),0);
