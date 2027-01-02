@@ -222,7 +222,6 @@ body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authe
             </div>
           </div>
 
-          <div id="costFields"></div>
           <div class="add-size-row">
             <button type="button" id="toggleSizeBtn" class="btn-green">+ Add Bottle Size</button>
             <div class="inline-size-adder" id="inlineSizeAdder">
@@ -241,7 +240,17 @@ body:not(.authenticated)>header,body:not(.authenticated)>.topbar,body:not(.authe
         <div id="bottleTable" class="scroll"></div>
       </div>
     </div>
-  </section>
+  <div class="card"><h2>Empty Bottle &amp; Label Stock</h2>
+<form id="stockForm"><div class="grid">
+<div><label>Date</label><input name="date" type="date" required></div>
+<div><label>Porul</label><select name="item"><option value="bottle">Empty Bottle</option><option value="label">Label</option></select></div>
+<div><label>Size (ml)</label><input name="ml" type="number" min="1" step="1" required></div>
+<div><label>Entry</label><select name="type"><option value="buy">Vaanginadhu</option><option value="damage">Damage</option></select></div>
+<div><label>Qty</label><input name="qty" type="number" min="1" step="1" required></div>
+<div><label>Oru piece price (Rs)</label><input name="price" type="number" min="0" step=".01"></div>
+</div><p id="stockTotal" class="muted"></p><button>Save Stock</button></form>
+<div id="stockBox"></div></div>
+</section>
 
   <section id="sales">
     <div class="card">
@@ -497,14 +506,27 @@ $('#bLoad').onchange=updateBottleLoadBadge;
 /* Compact Dynamic Bottle Size Entry UI */
 let entrySizes=[];
 function sizeKey(ml){return ml===250?'q250':ml===500?'q500':ml===1000?'q1000':'custom_'+ml}
-function lastCost(k){for(let i=D.bottles.length-1;i>=0;i--){const c=D.bottles[i].pk?.[k];if(c)return c}return{b:0,l:0}}
-function renderCosts(){
-  $('#costFields').innerHTML=entrySizes.map((x,i)=>{
-    const k=sizeKey(x.ml),c=lastCost(k);x.b??=c.b;x.l??=c.l;
-    const f=(n,t)=>'<div><label>'+t+'</label><input type="number" min="0" step=".01" value="'+x[n]+'" oninput="entrySizes['+i+']['+"'"+n+"'"+']=Number(this.value)||0"></div>';
-    return '<div class="grid">'+f('b',sizeName(k)+' bottle price (1)')+f('l',sizeName(k)+' label price (1)')+'</div>';
-  }).join('');
+function stockRows(item,k){return (D.stock||[]).filter(x=>x.item===item&&x.k===k)}
+function avgPrice(item,k){const b=stockRows(item,k).filter(x=>x.type==='buy'),q=b.reduce((a,x)=>a+x.qty,0);return q?b.reduce((a,x)=>a+x.qty*x.price,0)/q:0}
+function stockLeft(item,k){const e=stockRows(item,k).reduce((a,x)=>a+(x.type==='buy'?x.qty:-x.qty),0);return e-D.bottles.filter(x=>x.st).reduce((a,x)=>a+(Number(x[k])||0),0)}
+function damageCost(){return (D.stock||[]).filter(x=>x.type==='damage').reduce((a,x)=>a+x.qty*avgPrice(x.item,x.k),0)}
+function renderStock(){
+  const S=D.stock||[],keys=[...new Set(S.map(x=>x.item+'|'+x.k))].sort();
+  const table=(h,r)=>'<div class="scroll"><table><tr><th>'+h.join('</th><th>')+'</th></tr>'+r.map(c=>'<tr><td>'+c.join('</td><td>')+'</td></tr>').join('')+'</table></div>';
+  const name=(i,k)=>sizeName(k)+(i==='bottle'?' Bottle':' Label');
+  $('#stockBox').innerHTML=!S.length?'<p class="muted">Innum stock podala</p>':
+    '<h3>Meethi Stock</h3>'+table(['Porul','Meethi','Avg Price','Stock Madhippu'],keys.map(x=>{const[i,k]=x.split('|'),n=stockLeft(i,k),v=avgPrice(i,k);return[name(i,k),n<100?'<span class="due-amt">'+n+' ⚠</span>':n,rs(v),rs(Math.max(0,n)*v)]}))+
+    '<h3>Stock History</h3>'+table(['Date','Porul','Entry','Qty','Price','Total',''],[...S].sort((x,y)=>x.date.localeCompare(y.date)).map(x=>[esc(x.date),name(x.item,x.k),x.type==='buy'?'Vaanginadhu':'Damage',x.qty,x.type==='buy'?rs(x.price):'—',x.type==='buy'?rs(x.qty*x.price):'—','<button type="button" onclick="delStock(\''+x.id+'\')">✕</button>']));
 }
+window.delStock=i=>{if(!confirm('Indha stock entry-a azhikkavaa?'))return;D.stock=D.stock.filter(x=>x.id!==i);save()};
+$('#stockForm').oninput=e=>{const f=e.currentTarget;$('#stockTotal').textContent=f.type.value==='buy'?'Total: '+rs(f.qty.value*f.price.value):''};
+$('#stockForm').onsubmit=e=>{
+  e.preventDefault();const f=e.target,type=f.type.value,k=sizeKey(+f.ml.value),qty=+f.qty.value,price=+f.price.value;
+  if(type==='buy'&&!(price>0)){alert('Oru piece price podunga');return}
+  (D.stock??=[]).push({id:id(),date:f.date.value,item:f.item.value,type,k,qty,price:type==='buy'?price:0});
+  f.qty.value='';f.price.value='';$('#stockTotal').textContent='';save();
+};
+$('#stockForm').date.value=today();
 // oru load-oda empty bottle + label selavu
 function pack(loadId){return D.bottles.filter(x=>sameId(x.load,loadId)).reduce((t,r)=>t+Object.entries(r.pk||{}).reduce((a,[k,c])=>a+(Number(r[k])||0)*(c.b+c.l),0),0)}
 function renderProfit(){
@@ -514,7 +536,6 @@ function renderProfit(){
   el.innerHTML='<h2>Laabam / Nattam</h2>'+(t.length?'<div class="scroll"><table><tr>'+['Load','Oil+Transport+Other','Bottle+Label','Motha Selavu','Sales','Laabam','Vikka Vendiya Bottle','Vara Vendiya Baaki'].map(h=>'<th>'+h+'</th>').join('')+'</tr>'+t.map(r=>'<tr><td>'+r.join('</td><td>')+'</td></tr>').join('')+'</table></div>':'<p class="muted">No records yet</p>');
 }
 function renderEntrySizes(){
-  renderCosts();
   const box=$('#dynamicSizeInputs');
   if(!entrySizes.length){
     box.innerHTML='';
@@ -712,19 +733,15 @@ function render(){
   const ks=bottleKinds();
   const bottleCount=D.bottles.reduce((a,b)=>a+Object.keys(b).filter(k=>k.startsWith('q')||k.startsWith('custom_')).reduce((n,k)=>n+(Number(b[k])||0),0),0);
   const upays=uniquePayments();const salesTotal=D.sales.reduce((a,s)=>a+total(s),0),paidTotal=upays.reduce((a,p)=>a+(+p.amount||0),0),dueTotal=D.sales.reduce((a,s)=>a+Math.max(0,total(s)-paid(s)),0);
-  $('#stats').innerHTML=[['Loads',D.loads.length],['Bottles',bottleCount.toLocaleString('en-LK')],['Total Sales',rs(salesTotal)],['Paid / Balance',rs(paidTotal)+' / '+rs(dueTotal)],['Laabam',rs(salesTotal-D.loads.reduce((a,l)=>a+ls(l).cost,0))]].map(x=>'<div class="card"><div class="muted">'+x[0]+'</div><div class="stat">'+x[1]+'</div></div>').join('');
+  $('#stats').innerHTML=[['Loads',D.loads.length],['Bottles',bottleCount.toLocaleString('en-LK')],['Total Sales',rs(salesTotal)],['Paid / Balance',rs(paidTotal)+' / '+rs(dueTotal)],['Laabam',rs(salesTotal-damageCost()-D.loads.reduce((a,l)=>a+ls(l).cost,0))]].map(x=>'<div class="card"><div class="muted">'+x[0]+'</div><div class="stat">'+x[1]+'</div></div>').join('');
 
     $('#loadAcc').innerHTML=act.length?[...act].reverse().map(l=>{
-    const z=ls(l),per=f=>ks.map(k=>sizeName(k)+': '+f(k)).filter(t=>!t.endsWith(': 0')).join(', ')||'0';
-    return '<div class="acc"><span class="tag">Active</span><b>'+esc(l.number)+'</b> · '+l.litres+' kg'+
-      '<dl>'+[
-        ['Bottles Made',per(k=>made(l.id,k))],
-        ['Sold Bottles',per(k=>sold(l.id,k))],
-        ['Shops Sold',z.shops.length?esc(z.shops.join(', ')):'—'],
-        ['Sales',rs(z.v)],
-        ['Payment Deducted',rs(loadPaid(l.id))],
-        ['Balance Due',rs(z.due)]
-      ].map(x=>'<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>').join('')+'</dl></div>';
+    const z=ls(l),sizes=ks.filter(k=>made(l.id,k)||sold(l.id,k));
+    const cell=(t,v,c)=>'<div style="flex:1;min-width:90px"><div class="muted">'+t+'</div><b class="'+(c||'')+'">'+v+'</b></div>';
+    return '<div class="acc"><div style="display:flex;justify-content:space-between"><b>Load '+esc(l.number)+' · '+l.litres+' kg</b><span class="tag">Active</span></div>'+
+      (sizes.length?'<table style="width:100%;margin:8px 0"><tr><th>Size</th><th>Made</th><th>Sold</th><th>Meethi</th></tr>'+sizes.map(k=>'<tr><td>'+sizeName(k)+'</td><td>'+made(l.id,k)+'</td><td>'+sold(l.id,k)+'</td><td><b>'+(made(l.id,k)-sold(l.id,k))+'</b></td></tr>').join('')+'</table>':'<p class="muted">Innum bottle podala</p>')+
+      '<div style="display:flex;flex-wrap:wrap;gap:8px">'+cell('Sales',rs(z.v))+cell('Vandha Kaasu',rs(loadPaid(l.id)))+cell('Baaki',rs(z.due),z.due>.001?'due-amt':'')+'</div>'+
+      '<div class="muted" style="margin-top:6px">Shops: '+(z.shops.length?esc(z.shops.join(', ')):'—')+'</div></div>';
   }).join(''):'<p class="muted">No active loads. Completed loads are in History.</p>';
 
   const shopRows=[];
@@ -840,7 +857,7 @@ function render(){
   const shopCardsEl=$('#shopPayCards');
   if(shopCardsEl)shopCardsEl.innerHTML='';
   $('#payTable').innerHTML=shopBlocks.join('')||'<p class="muted">No records yet</p>';
-  renderProfit();
+  renderProfit();renderStock();
   const doneTotalCost=done.reduce((a,l)=>a+ls(l).cost,0);
   const doneTotalSales=done.reduce((a,l)=>a+ls(l).v,0);
   const doneTotalPaid=done.reduce((a,l)=>a+loadPaid(l.id),0);
@@ -934,8 +951,9 @@ $('#bottleForm').onsubmit=e=>{
     q[key]=(q[key]||0)+Number(s.qty);
   });
   // KG bottling limit check turned off per user request
-  const pk={};activeSizes.forEach(x=>{pk[sizeKey(x.ml)]={b:x.b||0,l:x.l||0}});
-  D.bottles.push({id:id(),load:l.id,date,...q,pk});
+  const pk={},short=[];activeSizes.forEach(x=>{const k=sizeKey(x.ml);pk[k]={b:avgPrice('bottle',k),l:avgPrice('label',k)};const n=q[k];if(stockLeft('bottle',k)<n||stockLeft('label',k)<n)short.push(sizeName(k))});
+  if(short.length&&!confirm('Stock pathaadhu: '+short.join(', ')+'. Appadiye save pannavaa?'))return;
+  D.bottles.push({id:id(),load:l.id,date,...q,pk,st:true});
   entrySizes=[];
   renderEntrySizes();
   f.reset();
@@ -1147,7 +1165,8 @@ renderEntrySizes();
       shops: Array.isArray(obj?.shops) ? obj.shops : [],
       sales: Array.isArray(obj?.sales) ? obj.sales : [],
       payments: Array.isArray(obj?.payments) ? obj.payments : [],
-      bottlePayments: Array.isArray(obj?.bottlePayments) ? obj.bottlePayments : []
+      bottlePayments: Array.isArray(obj?.bottlePayments) ? obj.bottlePayments : [],
+      stock: Array.isArray(obj?.stock) ? obj.stock : []
     };
   }
   async function loadCloud(user){
@@ -1407,7 +1426,7 @@ function open(ti,r){
     h=sel('Load','load',D.loads,r.load)+inp('Date','date',r.date,'date');
     Object.keys(r).forEach(k=>{
       if(k==='q250'||k==='q500'||k==='q1000'||k.startsWith('custom_')){
-        h+=inp(sizeName(k),k,r[k]||0,'number','min="0" step="1"')+inp(sizeName(k)+' bottle price','pb_'+k,r.pk?.[k]?.b||0,'number','min="0" step=".01"')+inp(sizeName(k)+' label price','pl_'+k,r.pk?.[k]?.l||0,'number','min="0" step=".01"');
+        h+=inp(sizeName(k),k,r[k]||0,'number','min="0" step="1"');
       }
     });
   }
@@ -1497,7 +1516,7 @@ fm.onsubmit=e=>{
       }
     }
     r.load=targetLoadId;r.date=v.date;
-    r.pk={};keys.forEach(k=>{r.pk[k]={b:Number(v['pb_'+k])||0,l:Number(v['pl_'+k])||0}});
+    r.pk??={};keys.forEach(k=>{r.pk[k]??={b:avgPrice('bottle',k),l:avgPrice('label',k)}});
     keys.forEach(k=>{r[k]=nextCounts[k]});
   }
   if(ty==='shop')Object.assign(r,{name:v.name,phone:v.phone,address:v.address});
